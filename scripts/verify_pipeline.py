@@ -186,12 +186,12 @@ def main():
     print("\n" + "=" * 60)
     print("VERIFICACIÓN COMPLETA — TODOS LOS CHECKS PASARON ✅")
     print("=" * 60)
-    print(f"\nResumen:")
+    print("\nResumen:")
     print(f"  - ODE baseline MSE:       {mse:.2f}")
-    print(f"  - Parámetros congelados:  ✅ (CON-1)")
+    print("  - Parámetros congelados:  ✅ (CON-1)")
     print(f"  - WindEstimator τ_w ≈ 0:  ✅ (max |τ̂_w| = {tau_w_max:.6f})")
     print(f"  - PAHMEstimatorModel:      ✅ (diff = {diff:.4f})")
-    print(f"  - Backprop:                ✅ (solo WindEstimator)")
+    print("  - Backprop:                ✅ (solo WindEstimator)")
 
 
 if __name__ == "__main__":

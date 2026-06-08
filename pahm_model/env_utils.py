@@ -25,7 +25,7 @@ def get_device() -> torch.device:
     Priority: CUDA > MPS > CPU.
     """
     if torch.cuda.is_available():
-        return torch.device("cuda")
+        return torch.device(f"cuda:{torch.cuda.current_device()}")
     if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")

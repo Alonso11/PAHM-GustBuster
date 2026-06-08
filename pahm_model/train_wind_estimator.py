@@ -53,7 +53,7 @@ def main():
     print("=== Stage 1 Wind Estimator Training ===")
     print(f"Config: {args.config}")
     print(f"Seed: {cfg.seed}")
-    print("Device: cpu")
+    print(f"Device: {cfg.model.device}")
     print(f"Freeze physics: {cfg.model.freeze_physics}")
     print(f"Cell type: {cfg.model.cell_type}")
     print(f"Hidden size: {cfg.model.hidden_size}")
@@ -65,7 +65,7 @@ def main():
 
     torch.manual_seed(cfg.seed)
 
-    model = PAHMFastModel(device="cpu", dt=cfg.ode.dt)
+    model = PAHMFastModel(device=cfg.model.device, dt=cfg.ode.dt)
     print("\nPhysics params before freeze:")
     print(f"  alpha={model.cell.alpha.item():.4f}, "
           f"beta={model.cell.beta.item():.4f}, "

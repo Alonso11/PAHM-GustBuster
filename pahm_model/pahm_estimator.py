@@ -49,6 +49,7 @@ class PAHMEstimatorModel(nn.Module):
         num_layers: int = 1,
         cell_type: str = "GRU",
         freeze_physics: bool = True,
+        device: str = "cpu",
     ) -> None:
         super().__init__()
 
@@ -61,10 +62,12 @@ class PAHMEstimatorModel(nn.Module):
         )
 
         # --- Physics ODE cell (frozen in Stage 1) ---
-        self.ode_model = PAHMFastModel(device="cpu", dt=dt)
+        self.ode_model = PAHMFastModel(device=device, dt=dt)
 
         if freeze_physics:
             self.ode_model.freeze_physics()
+
+        self.to(device)
 
     # ------------------------------------------------------------------
     # Helpers

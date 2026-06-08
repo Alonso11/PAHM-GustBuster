@@ -20,6 +20,17 @@ DEFAULT_CONFIG_PATH = os.path.join(
 )
 
 
+def resolve_device(device: str) -> str:
+    """Resolve 'auto' to actual device, otherwise return as-is."""
+    if device != "auto":
+        return device
+    try:
+        from env_utils import get_device
+        return str(get_device())
+    except ImportError:
+        return "cpu"
+
+
 @dataclass
 class DataConfig:
     """Dataset and split parameters."""
@@ -45,6 +56,7 @@ class ModelConfig:
     window_size: int = 100
     use_residual: bool = False
     freeze_physics: bool = True
+    device: str = "auto"
 
 
 @dataclass
@@ -117,6 +129,7 @@ def load_config(path=None):
         window_size=raw.get("window_size", cfg.model.window_size),
         use_residual=raw.get("use_residual", cfg.model.use_residual),
         freeze_physics=raw.get("freeze_physics", cfg.model.freeze_physics),
+        device=resolve_device(raw.get("device", cfg.model.device)),
     )
 
     cfg.training = TrainingConfig(
@@ -146,6 +159,7 @@ if __name__ == "__main__":
     print(f"Cell type: {cfg.model.cell_type}")
     print(f"Hidden size: {cfg.model.hidden_size}")
     print(f"Window size: {cfg.model.window_size}")
+    print(f"Device: {cfg.model.device}")
     print(f"LR: {cfg.training.learning_rate}")
     print(f"Lambda 1: {cfg.loss.lambda_1}, Lambda 2: {cfg.loss.lambda_2}")
     print(f"Freeze physics: {cfg.model.freeze_physics}")

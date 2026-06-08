@@ -37,6 +37,8 @@ class PAHMHybridODE(nn.Module):
         self._current_control_spline = None
         self.use_residual = True
 
+        self.to(device)  # move all parameters to the target device
+
     @property
     def alpha(self): return torch.exp(self.log_alpha)
     @property

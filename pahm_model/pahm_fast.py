@@ -114,6 +114,7 @@ class PAHMFastModel(nn.Module):
         super().__init__()
         self.cell = PAHMPhysicsCell(dt=dt)
         self.device = device
+        self.to(device)  # move all parameters to the target device
         
     def forward(self, t, u_sequences, initial_state=None, tau_ext=None):
         """

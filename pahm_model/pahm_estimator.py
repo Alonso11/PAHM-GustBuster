@@ -132,6 +132,11 @@ class PAHMEstimatorModel(nn.Module):
 
         outputs: list[torch.Tensor] = [state.unsqueeze(1)]
 
+        # El WindEstimator se usa en modo stateful (step a paso) en vez de
+        # llamar forward() con seq_len=1, porque si recibe un solo paso no
+        # activa la recurrencia de la GRU — sería equivalente a una red
+        # feed-forward.  Con step() el hidden state se mantiene entre pasos
+        # y la GRU funciona como filtro temporal.
         hidden = self.wind_estimator.init_hidden(batch_size, u_sequences.device)
         tau_w_list: list[torch.Tensor] = []
 
@@ -144,6 +149,10 @@ class PAHMEstimatorModel(nn.Module):
             state = self.ode_model.cell(state, u_sequences[:, i, :], tau_w)
             outputs.append(state.unsqueeze(1))
 
+        # Guardamos τ̂_w para que la función de pérdida (WindLoss) pueda
+        # calcular los términos de parsimonia λ₁·||τ̂_w||² y de suavizado
+        # λ₂·||Δτ̂_w||².  Si no se pasa tau_w a WindLoss, la regularización
+        # se desactiva (los términos son siempre cero).
         self._last_tau_w = torch.stack(tau_w_list, dim=1)
 
         return torch.cat(outputs, dim=1)

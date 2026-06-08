@@ -184,6 +184,11 @@ def main():
 
             theta_pred = model(t, u)  # (batch, seq_len, 2)
 
+            # Pérdida regularizada: pasamos tau_w real para que los términos
+            # de parsimonia λ₁·||τ̂_w||² y suavizado λ₂·||Δτ̂_w||² se
+            # calculen.  Si tau_w=None, la regularización se desactiva
+            # y solo se optimiza MSE (reconstrucción), que no fuerza al
+            # estimador a ser pequeño ni suave.
             loss_total, components = loss_fn(
                 theta_obs=theta_true[:, 1:, :],
                 theta_hat=theta_pred[:, 1:, :1],
@@ -211,6 +216,7 @@ def main():
 
                 theta_pred = model(t, u)
 
+                # Misma pérdida regularizada que en training
                 loss_total, components = loss_fn(
                     theta_obs=theta_true[:, 1:, :],
                     theta_hat=theta_pred[:, 1:, :1],

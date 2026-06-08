@@ -140,6 +140,28 @@ class WindEstimator(nn.Module):
     # ------------------------------------------------------------------
     # Stateful step (for autoregressive rollout)
     # ------------------------------------------------------------------
+    #
+    # Por qué existe `step()` además de `forward()`:
+    #
+    #   `forward()` procesa una secuencia completa de una sola vez
+    #   (batch, seq_len, 4) → (batch, seq_len, 1).  Sirve para inferencia
+    #   en lote o evaluación.
+    #
+    #   `step()` procesa un solo paso (batch, 4) → (batch, 1) y recibe
+    #   el hidden state anterior, devolviendo el nuevo.  Esto es necesario
+    #   en el rollout autoregresivo de PAHMEstimatorModel:
+    #
+    #       for i in range(seq_len):
+    #           tau_w, hidden = wind_estimator.step(features, hidden)
+    #           state = ode_cell(state, u[i], tau_w)
+    #
+    #   Si en ese loop llamáramos `forward(features.unsqueeze(1))` con
+    #   seq_len=1, la GRU nunca usaría su recurrencia — sería equivalente
+    #   a una red feed-forward.  Con `step()` el hidden state se mantiene
+    #   a lo largo del tiempo, y la GRU funciona como un verdadero filtro
+    #   temporal.  (Esto es análogo a usar un GRUCell en lugar de GRU).
+    #
+    # ------------------------------------------------------------------
 
     def init_hidden(self, batch_size: int, device: torch.device):
         """Return a zero hidden state for the recurrent cell.

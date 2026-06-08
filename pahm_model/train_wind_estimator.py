@@ -131,6 +131,34 @@ def build_mask(lengths: torch.Tensor, seq_len: int, device: str) -> torch.Tensor
     return valid.unsqueeze(-1).float()                            # (batch, T, 1)
 
 
+def make_checkpoint(model, optimizer, scheduler, epoch, best_val_loss,
+                    epochs_no_improve, val_loss, cfg, device):
+    """Snapshot completo para **reanudar** el entrenamiento (no solo pesos).
+
+    Incluye los estados de modelo, optimizador y scheduler, además de los
+    contadores de early-stopping (`best_val_loss`, `epochs_no_improve`), de
+    modo que un reinicio continúe exactamente desde esta época en lugar de
+    empezar de cero.
+    """
+    return {
+        "epoch": epoch,
+        "model_state_dict": model.state_dict(),
+        "optimizer_state_dict": optimizer.state_dict(),
+        "scheduler_state_dict": scheduler.state_dict(),
+        "best_val_loss": best_val_loss,
+        "epochs_no_improve": epochs_no_improve,
+        "val_loss": val_loss,
+        "config": {
+            "seed": cfg.seed,
+            "cell_type": cfg.model.cell_type,
+            "hidden_size": cfg.model.hidden_size,
+            "num_layers": cfg.model.num_layers,
+            "device": device,
+            "dt": cfg.ode.dt,
+        },
+    }
+
+
 def build_dataloaders(cfg, device: str):
     """Create train/val DataLoaders using predefined splits."""
     full_dataset = PAHMDataset(
@@ -192,37 +220,46 @@ def main():
         torch.cuda.manual_seed_all(cfg.seed)
 
     # --- W&B ---
-    run_id = None
-    if _WANDB_AVAILABLE:
-        resume_id_path = os.path.join(cfg.checkpoint_dir, "wandb_run_id.txt")
-        if os.path.exists(resume_id_path):
-            with open(resume_id_path) as f:
-                run_id = f.read().strip()
-        wandb.init(
-            project="pahm-stage1",
-            config={
-                "seed": cfg.seed,
-                "cell_type": cfg.model.cell_type,
-                "hidden_size": cfg.model.hidden_size,
-                "num_layers": cfg.model.num_layers,
-                "window_size": cfg.model.window_size,
-                "freeze_physics": cfg.model.freeze_physics,
-                "learning_rate": cfg.training.learning_rate,
-                "weight_decay": cfg.training.weight_decay,
-                "num_epochs": cfg.training.num_epochs,
-                "warmup_epochs": cfg.training.warmup_epochs,
-                "lambda_1": cfg.loss.lambda_1,
-                "lambda_2": cfg.loss.lambda_2,
-                "dt": cfg.ode.dt,
-                "device": device,
-            },
-            id=run_id,
-            resume="must" if run_id else None,
-        )
-        if run_id is None:
-            os.makedirs(cfg.checkpoint_dir, exist_ok=True)
-            with open(resume_id_path, "w") as f:
-                f.write(wandb.run.id)
+    # Envuelto en try/except para no tumbar un entrenamiento headless si W&B
+    # no está logueado o falla la red.  resume="allow" reanuda el run previo si
+    # existe (consistente con el resume del entrenamiento) y, si no, crea uno
+    # nuevo en vez de abortar como haría resume="must".
+    use_wandb = _WANDB_AVAILABLE
+    if use_wandb:
+        try:
+            run_id = None
+            resume_id_path = os.path.join(cfg.checkpoint_dir, "wandb_run_id.txt")
+            if os.path.exists(resume_id_path):
+                with open(resume_id_path) as f:
+                    run_id = f.read().strip()
+            wandb.init(
+                project="pahm-stage1",
+                config={
+                    "seed": cfg.seed,
+                    "cell_type": cfg.model.cell_type,
+                    "hidden_size": cfg.model.hidden_size,
+                    "num_layers": cfg.model.num_layers,
+                    "window_size": cfg.model.window_size,
+                    "freeze_physics": cfg.model.freeze_physics,
+                    "learning_rate": cfg.training.learning_rate,
+                    "weight_decay": cfg.training.weight_decay,
+                    "num_epochs": cfg.training.num_epochs,
+                    "warmup_epochs": cfg.training.warmup_epochs,
+                    "lambda_1": cfg.loss.lambda_1,
+                    "lambda_2": cfg.loss.lambda_2,
+                    "dt": cfg.ode.dt,
+                    "device": device,
+                },
+                id=run_id,
+                resume="allow" if run_id else None,
+            )
+            if run_id is None:
+                os.makedirs(cfg.checkpoint_dir, exist_ok=True)
+                with open(resume_id_path, "w") as f:
+                    f.write(wandb.run.id)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  [W&B] no se pudo inicializar ({exc}); se continúa sin logging.")
+            use_wandb = False
 
     print("=== Stage 1 Wind Estimator Training ===")
     print(f"Config:        {args.config}")
@@ -281,17 +318,33 @@ def main():
         lambda_2=cfg.loss.lambda_2,
     )
 
-    # --- Training loop ---
+    # --- Reanudación (resume) ---
+    # Si existe 'last.pt' se continúa el entrenamiento desde donde quedó:
+    # se restauran pesos, optimizador, scheduler y los contadores de
+    # early-stopping.  Así un corte no obliga a re-entrenar desde cero.
     best_val_loss = float("inf")
     epochs_no_improve = 0
+    start_epoch = 0
     patience = cfg.training.patience
+
+    last_ckpt_path = os.path.join(cfg.checkpoint_dir, "last.pt")
+    if os.path.exists(last_ckpt_path):
+        ckpt = torch.load(last_ckpt_path, map_location=device, weights_only=False)
+        model.load_state_dict(ckpt["model_state_dict"])
+        optimizer.load_state_dict(ckpt["optimizer_state_dict"])
+        scheduler.load_state_dict(ckpt["scheduler_state_dict"])
+        best_val_loss = ckpt["best_val_loss"]
+        epochs_no_improve = ckpt["epochs_no_improve"]
+        start_epoch = ckpt["epoch"] + 1
+        print(f"Resuming from '{last_ckpt_path}' at epoch {start_epoch} "
+              f"(best_val_loss={best_val_loss:.6f})")
 
     print(f"\n{'Epoch':>6}  {'Train Loss':>12}  {'Val Loss':>12}  "
           f"{'L_recon':>10}  {'L_pars':>10}  {'L_smth':>10}  "
           f"{'LR':>10}  {'Time':>8}")
     print("-" * 88)
 
-    for epoch in range(cfg.training.num_epochs):
+    for epoch in range(start_epoch, cfg.training.num_epochs):
         epoch_start = time.time()
 
         # --- Train ---
@@ -376,7 +429,7 @@ def main():
               f"{current_lr:>10.2e}  {elapsed:>7.1f}s")
 
         # --- W&B logging ---
-        if _WANDB_AVAILABLE and wandb.run is not None:
+        if use_wandb and wandb.run is not None:
             wandb.log(
                 {
                     "epoch": epoch,
@@ -393,55 +446,32 @@ def main():
         # --- LR scheduler ---
         scheduler.step()
 
-        # --- Checkpoint periódico (cada 10 épocas) ---
-        if (epoch + 1) % 10 == 0:
-            periodic_path = os.path.join(
-                cfg.checkpoint_dir, f"checkpoint_epoch_{epoch:04d}.pt"
-            )
-            os.makedirs(cfg.checkpoint_dir, exist_ok=True)
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "val_loss": avg_val_loss,
-                    "config": {
-                        "seed": cfg.seed,
-                        "cell_type": cfg.model.cell_type,
-                        "hidden_size": cfg.model.hidden_size,
-                        "num_layers": cfg.model.num_layers,
-                        "device": device,
-                        "dt": cfg.ode.dt,
-                    },
-                },
-                periodic_path,
-            )
-
-        # --- Early stopping + best checkpoint ---
+        # --- Early stopping ---
         if avg_val_loss < best_val_loss:
             best_val_loss = avg_val_loss
             epochs_no_improve = 0
-            checkpoint_path = os.path.join(cfg.checkpoint_dir, "best_model.pt")
-            os.makedirs(cfg.checkpoint_dir, exist_ok=True)
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "best_val_loss": best_val_loss,
-                    "config": {
-                        "seed": cfg.seed,
-                        "cell_type": cfg.model.cell_type,
-                        "hidden_size": cfg.model.hidden_size,
-                        "num_layers": cfg.model.num_layers,
-                        "device": device,
-                        "dt": cfg.ode.dt,
-                    },
-                },
-                checkpoint_path,
-            )
+            is_best = True
         else:
             epochs_no_improve += 1
+            is_best = False
+
+        # --- Checkpoints ---
+        # 'last.pt' (estado completo) se sobreescribe cada época: es el punto de
+        # reanudación.  'best_model.pt' guarda el mejor por val_loss y, cada 10
+        # épocas, un checkpoint periódico.
+        os.makedirs(cfg.checkpoint_dir, exist_ok=True)
+        ckpt = make_checkpoint(
+            model, optimizer, scheduler, epoch,
+            best_val_loss=best_val_loss,
+            epochs_no_improve=epochs_no_improve,
+            val_loss=avg_val_loss, cfg=cfg, device=device,
+        )
+        torch.save(ckpt, last_ckpt_path)
+        if is_best:
+            torch.save(ckpt, os.path.join(cfg.checkpoint_dir, "best_model.pt"))
+        if (epoch + 1) % 10 == 0:
+            torch.save(ckpt, os.path.join(
+                cfg.checkpoint_dir, f"checkpoint_epoch_{epoch:04d}.pt"))
 
         if epochs_no_improve >= patience:
             print(f"\nEarly stopping after {epoch + 1} epochs (no improvement for {patience})")
@@ -453,7 +483,7 @@ def main():
     print(f"Checkpoint:    {os.path.join(cfg.checkpoint_dir, 'best_model.pt')}")
     print(f"Device used:   {device}")
 
-    if _WANDB_AVAILABLE and wandb.run is not None:
+    if use_wandb and wandb.run is not None:
         wandb.finish()
 
 

@@ -77,6 +77,41 @@ uv run python scripts/compute_residuals.py
 | **NFR-6b** | Reproducibilidad con seed fija (seed=425) | `test_wind_estimator.py` (Leo) |
 | **NFR-6c** | Shape del output consistente (batch, seq_len, 1) | `test_wind_estimator.py` (Leo)
 
+### Rendimiento del entrenamiento: batching + bucketing por longitud
+
+El `forward` del estimador (`PAHMEstimatorModel`) es un **rollout autoregresivo
+paso a paso** (un bucle de Python sobre la longitud de la secuencia, ~7 000
+pasos en promedio). El costo lo domina ese bucle, no el tamaño de cada operación,
+así que el entrenamiento está **limitado por la latencia de lanzamiento de
+kernels** (la GPU queda al ~14 % de uso con `batch_size=1`).
+
+Para acelerar sin cambiar la física se introdujeron tres piezas en
+`train_wind_estimator.py` / `wind_loss.py` (config: `batch_size > 1`):
+
+- **Máscara de padding en `WindLoss`** — con `batch_size > 1`, `collate_fn`
+  rellena con ceros las secuencias cortas hasta igualar la más larga del batch.
+  `build_mask()` arma una máscara `(batch, seq_len-1, 1)` desde `lengths` y los
+  tres términos de la pérdida (reconstrucción, parsimonia, suavizado) promedian
+  **solo sobre pasos reales**, de modo que el relleno no contamina el gradiente.
+- **`BucketBatchSampler`** — agrupa en cada batch secuencias de longitud
+  parecida. Como el costo del batch lo fija la secuencia más larga, juntar
+  longitudes dispares (p. ej. 24 k con 4 k) desperdiciaría miles de pasos de
+  padding. El bucketing minimiza ese desperdicio y baraja solo el *orden* de los
+  batches por época para conservar algo de aleatoriedad.
+
+**Efecto medido** (26 trayectorias de entrenamiento, `batch_size=4`):
+
+| Configuración | Pasos de bucle / época | Tiempo / época |
+|---|---|---|
+| `batch_size=1` (base) | 171 776 | ~600 s |
+| `batch_size=4`, aleatorio | 67 512 (2.5×) | — |
+| **`batch_size=4` + bucketing** | **52 198 (3.3×)** | **~256 s (≈2.4× más rápido)** |
+
+Nota: la utilización de GPU sigue en ~14 % (el cuello es estructural del rollout
+secuencial); la ganancia es de *wall-clock* por época, no de uso de GPU. La
+validación corre a `batch_size=1` y es el siguiente cuello (~40 % del tiempo de
+época).
+
 ---
 
 ## 1. Estructura del Repositorio

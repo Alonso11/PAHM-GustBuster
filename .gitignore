@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+wandb/
+R1/
+R2/
+R3/
+proy2.pdf

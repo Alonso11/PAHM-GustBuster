@@ -9,4 +9,6 @@ results/**/*.npy
 results/stage1/eda/*/
 results/stage1/baselines/plots/
 results/stage1/baselines/predictions/
+results/stage1/residuals/plots/
+results/stage1/residuals/arrays/
 *.egg-info/

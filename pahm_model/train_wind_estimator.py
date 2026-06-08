@@ -14,12 +14,13 @@ Usage:
 import argparse
 import json
 import os
+import random
 import sys
 import time
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Sampler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -54,6 +55,76 @@ def load_splits(splits_path: str) -> tuple[list[str], list[str], list[str]]:
     return data["splits"]["train"], data["splits"]["val"], data["splits"]["test"]
 
 
+class BucketBatchSampler(Sampler):
+    """Agrupa secuencias de longitud parecida en cada batch.
+
+    El cuello de botella del entrenamiento es el bucle Python paso a paso del
+    rollout autoregresivo: su costo lo fija la secuencia **más larga** del
+    batch (las cortas se rellenan con padding hasta esa longitud).  Con
+    ``shuffle`` aleatorio, juntar una secuencia de 24k pasos con otras de 4k
+    obliga a recorrer 24k pasos para las cuatro → padding desperdiciado.
+
+    Este sampler ordena los índices por longitud y los corta en batches de
+    longitud homogénea, de modo que el padding dentro de cada batch es mínimo.
+    En cada época baraja el *orden* de los batches (no su contenido) para
+    conservar algo de aleatoriedad sin volver a mezclar longitudes dispares.
+    """
+
+    def __init__(
+        self,
+        lengths: list[int],
+        batch_size: int,
+        shuffle: bool = True,
+        seed: int = 425,
+    ) -> None:
+        self.batch_size = batch_size
+        self.shuffle = shuffle
+        self.rng = random.Random(seed)
+
+        order = sorted(range(len(lengths)), key=lambda i: lengths[i])
+        self.batches = [
+            order[i:i + batch_size] for i in range(0, len(order), batch_size)
+        ]
+
+    def __iter__(self):
+        batches = list(self.batches)
+        if self.shuffle:
+            self.rng.shuffle(batches)
+        yield from batches
+
+    def __len__(self) -> int:
+        return len(self.batches)
+
+
+def build_mask(lengths: torch.Tensor, seq_len: int, device: str) -> torch.Tensor:
+    """Construye la máscara de validez para la pérdida con batch_size > 1.
+
+    Los tensores de pérdida cubren los pasos ``1..seq_len-1`` (longitud
+    ``T = seq_len - 1``).  Para una secuencia con ``L`` pasos reales, la
+    posición ``k`` corresponde al paso original ``k+1`` y es válida solo si
+    ``k + 1 <= L - 1``, es decir ``k < L - 1``.  El resto es padding y se
+    enmascara con 0.
+
+    Parameters
+    ----------
+    lengths:
+        ``(batch,)`` — número de pasos reales por secuencia (de ``collate_fn``).
+    seq_len:
+        Longitud (con padding) de las secuencias del batch.
+    device:
+        Dispositivo destino de la máscara.
+
+    Returns
+    -------
+    torch.Tensor
+        ``(batch, seq_len - 1, 1)`` con 1.0 en pasos reales y 0.0 en padding.
+    """
+    T = seq_len - 1
+    steps = torch.arange(T, device=device).unsqueeze(0)           # (1, T)
+    valid = steps < (lengths.to(device).unsqueeze(1) - 1)         # (batch, T)
+    return valid.unsqueeze(-1).float()                            # (batch, T, 1)
+
+
 def build_dataloaders(cfg, device: str):
     """Create train/val DataLoaders using predefined splits."""
     full_dataset = PAHMDataset(
@@ -69,10 +140,21 @@ def build_dataloaders(cfg, device: str):
     train_dataset = FilteredDataset(full_dataset, set(train_files))
     val_dataset = FilteredDataset(full_dataset, set(val_files))
 
-    train_loader = DataLoader(
-        train_dataset,
+    # Bucketing por longitud: agrupamos secuencias de tamaño parecido en cada
+    # batch para minimizar el padding y, con ello, los pasos de bucle
+    # desperdiciados en el rollout autoregresivo.
+    train_lengths = [
+        train_dataset[i][0].shape[0] for i in range(len(train_dataset))
+    ]
+    train_sampler = BucketBatchSampler(
+        train_lengths,
         batch_size=cfg.data.batch_size,
         shuffle=True,
+        seed=cfg.seed,
+    )
+    train_loader = DataLoader(
+        train_dataset,
+        batch_sampler=train_sampler,
         collate_fn=collate_fn,
     )
     val_loader = DataLoader(
@@ -82,8 +164,9 @@ def build_dataloaders(cfg, device: str):
         collate_fn=collate_fn,
     )
 
-    print(f"  Train files: {len(train_dataset)}")
-    print(f"  Val files:   {len(val_dataset)}")
+    print(f"  Train files:   {len(train_dataset)}")
+    print(f"  Val files:     {len(val_dataset)}")
+    print(f"  Train batches: {len(train_sampler)} (bucketing, batch_size={cfg.data.batch_size})")
     return train_loader, val_loader
 
 
@@ -184,6 +267,12 @@ def main():
 
             theta_pred = model(t, u)  # (batch, seq_len, 2)
 
+            # Máscara de validez para soportar batch_size > 1.  Los tensores
+            # de pérdida cubren los pasos 1..seq_len-1; la posición k (paso
+            # original k+1) es real solo si k < length-1.  Así el padding de
+            # las secuencias cortas no contamina la pérdida.
+            mask = build_mask(lengths, seq_len, device)
+
             # Pérdida regularizada: pasamos tau_w real para que los términos
             # de parsimonia λ₁·||τ̂_w||² y suavizado λ₂·||Δτ̂_w||² se
             # calculen.  Si tau_w=None, la regularización se desactiva
@@ -193,6 +282,7 @@ def main():
                 theta_obs=theta_true[:, 1:, :],
                 theta_hat=theta_pred[:, 1:, :1],
                 tau_w=model._last_tau_w,
+                mask=mask,
             )
 
             loss_total.backward()
@@ -216,11 +306,13 @@ def main():
 
                 theta_pred = model(t, u)
 
-                # Misma pérdida regularizada que en training
+                # Misma pérdida regularizada (y misma máscara) que en training
+                mask = build_mask(lengths, seq_len, device)
                 loss_total, components = loss_fn(
                     theta_obs=theta_true[:, 1:, :],
                     theta_hat=theta_pred[:, 1:, :1],
                     tau_w=model._last_tau_w,
+                    mask=mask,
                 )
 
                 val_losses.append(loss_total.item())

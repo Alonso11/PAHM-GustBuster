@@ -17,7 +17,7 @@
     "max_angle": 120,
     "prepadding": 1500,
     "extension": null,
-    "batch_size": 1,
+    "batch_size": 4,
 
     "_comment_model": "Model architecture",
     "cell_type": "gru",

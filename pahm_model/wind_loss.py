@@ -19,9 +19,23 @@ import torch
 import torch.nn as nn
 
 
+def _masked_mean(x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """Media de ``x`` solo sobre las posiciones válidas (``mask == 1``).
+
+    Permite entrenar con ``batch_size > 1``: las secuencias cortas se
+    rellenan con ceros (padding) para igualar longitudes, y esos pasos
+    no deben contribuir a la pérdida.  ``mask`` es 1.0 en pasos reales y
+    0.0 en padding, broadcastable contra ``x``.
+    """
+    mask = mask.to(x.dtype)
+    denom = mask.sum().clamp(min=1.0)
+    return (x * mask).sum() / denom
+
+
 def mse_loss(
     theta_obs: torch.Tensor,
     theta_hat: torch.Tensor,
+    mask: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Reconstruction loss: MSE between observed and predicted angle.
 
@@ -31,16 +45,26 @@ def mse_loss(
         Ground truth angle ``(batch, seq_len, 1)``.
     theta_hat:
         Predicted angle ``(batch, seq_len, 1)``.
+    mask:
+        Optional validity mask ``(batch, seq_len, 1)`` (1 = paso real,
+        0 = padding).  Si es *None* se promedia sobre todo el tensor.
 
     Returns
     -------
     torch.Tensor
-        Scalar MSE (mean over batch, sequence, and angle dimension).
+        Scalar MSE (mean over valid steps and angle dimension).
     """
-    return torch.mean((theta_obs - theta_hat) ** 2)
+    sq = (theta_obs - theta_hat) ** 2
+    if mask is None:
+        return torch.mean(sq)
+    return _masked_mean(sq, mask)
 
 
-def parsimony_loss(tau_w: torch.Tensor, lambda_1: float = 1.0) -> torch.Tensor:
+def parsimony_loss(
+    tau_w: torch.Tensor,
+    lambda_1: float = 1.0,
+    mask: torch.Tensor | None = None,
+) -> torch.Tensor:
     """Parsimony term: encourages tau_w to stay small.
 
     Parameters
@@ -49,16 +73,25 @@ def parsimony_loss(tau_w: torch.Tensor, lambda_1: float = 1.0) -> torch.Tensor:
         Wind torque estimate ``(batch, seq_len, 1)``.
     lambda_1:
         Weight for this term (from config).
+    mask:
+        Optional validity mask ``(batch, seq_len, 1)``.
 
     Returns
     -------
     torch.Tensor
-        ``lambda_1 * mean(tau_w^2)``.
+        ``lambda_1 * mean(tau_w^2)`` over valid steps.
     """
-    return lambda_1 * torch.mean(tau_w ** 2)
+    sq = tau_w ** 2
+    if mask is None:
+        return lambda_1 * torch.mean(sq)
+    return lambda_1 * _masked_mean(sq, mask)
 
 
-def smoothness_loss(tau_w: torch.Tensor, lambda_2: float = 0.01) -> torch.Tensor:
+def smoothness_loss(
+    tau_w: torch.Tensor,
+    lambda_2: float = 0.01,
+    mask: torch.Tensor | None = None,
+) -> torch.Tensor:
     """Smoothness term: penalises large step-to-step changes in tau_w.
 
     Computes ``tau_w[t+1] - tau_w[t]`` along the sequence dimension
@@ -70,6 +103,9 @@ def smoothness_loss(tau_w: torch.Tensor, lambda_2: float = 0.01) -> torch.Tensor
         Wind torque estimate ``(batch, seq_len, 1)``.
     lambda_2:
         Weight for this term (from config).
+    mask:
+        Optional validity mask ``(batch, seq_len, 1)``.  Una diferencia
+        ``t->t+1`` solo cuenta si ambos extremos son pasos reales.
 
     Returns
     -------
@@ -77,7 +113,10 @@ def smoothness_loss(tau_w: torch.Tensor, lambda_2: float = 0.01) -> torch.Tensor
         Scalar smoothness penalty.
     """
     diff = tau_w[:, 1:, :] - tau_w[:, :-1, :]  # (batch, seq_len-1, 1)
-    return lambda_2 * torch.mean(diff ** 2)
+    if mask is None:
+        return lambda_2 * torch.mean(diff ** 2)
+    mask_diff = mask[:, 1:, :] * mask[:, :-1, :]  # válido si ambos extremos lo son
+    return lambda_2 * _masked_mean(diff ** 2, mask_diff)
 
 
 class WindLoss(nn.Module):
@@ -112,6 +151,7 @@ class WindLoss(nn.Module):
         theta_obs: torch.Tensor,
         theta_hat: torch.Tensor,
         tau_w: torch.Tensor | None = None,
+        mask: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         """Compute total loss and component dictionary.
 
@@ -124,6 +164,11 @@ class WindLoss(nn.Module):
         tau_w:
             Wind torque ``(batch, seq_len, 1)``.
             If *None*, parsimony and smoothness contributions are zero.
+        mask:
+            Optional validity mask ``(batch, seq_len, 1)`` (1 = paso real,
+            0 = padding).  Necesaria cuando ``batch_size > 1`` para que el
+            relleno no contribuya a la pérdida.  Si es *None* se promedia
+            sobre todos los pasos (comportamiento clásico de batch=1).
 
         Returns
         -------
@@ -133,12 +178,12 @@ class WindLoss(nn.Module):
         """
         components: dict[str, torch.Tensor] = {}
 
-        l_recon = mse_loss(theta_obs, theta_hat)
+        l_recon = mse_loss(theta_obs, theta_hat, mask=mask)
         components["l_recon"] = l_recon.detach()
 
         if tau_w is not None:
-            l_parsimony = parsimony_loss(tau_w, self.lambda_1)
-            l_smooth = smoothness_loss(tau_w, self.lambda_2)
+            l_parsimony = parsimony_loss(tau_w, self.lambda_1, mask=mask)
+            l_smooth = smoothness_loss(tau_w, self.lambda_2, mask=mask)
             components["l_parsimony"] = l_parsimony.detach()
             components["l_smooth"] = l_smooth.detach()
         else:

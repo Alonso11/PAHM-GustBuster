@@ -11,15 +11,15 @@ n_envs: 1                          # Número de entornos paralelos (VecEnv)
 algo: "dqn"                        # Algoritmo a usar: dqn
 
 # --- Entrenamiento general ---
-total_timesteps: 1000000           # Total de pasos de entrenamiento
+total_timesteps: 2000000           # Total de pasos de entrenamiento
 seed: 42                           # Semilla para reproducibilidad
 
 # --- Hiperparámetros DQN ---
 # Tasa de aprendizaje: controla cuánto se ajustan los pesos en cada actualización
-learning_rate: 0.00005
+learning_rate: 0.0001
 
 # Tamaño del replay buffer: cuántas transiciones (s, a, r, s') se almacenan
-buffer_size: 200000
+buffer_size: 100000
 
 # Pasos antes de iniciar el aprendizaje: permite llenar el buffer primero
 learning_starts: 50000
@@ -43,7 +43,7 @@ gradient_steps: 1
 target_update_interval: 5000
 
 # Fracción del entrenamiento total dedicada a reducir epsilon (exploración)
-exploration_fraction: 0.1
+exploration_fraction: 0.15
 
 # Epsilon inicial: probabilidad de acción aleatoria al inicio (100% aleatorio)
 exploration_initial_eps: 1.0

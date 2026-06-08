@@ -1,0 +1,13 @@
+{
+    "seed": 425,
+    "data_dir": "data/data",
+    "train_ratio": 0.70,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "normalize_angles": true,
+    "min_angle": -120,
+    "max_angle": 120,
+    "prepadding": 1500,
+    "extension": null,
+    "batch_size": 1
+}

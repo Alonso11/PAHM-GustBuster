@@ -9,3 +9,8 @@ dependencies = [
     "torch>=2.12.0",
     "torchdiffeq>=0.2.5",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.16",
+]

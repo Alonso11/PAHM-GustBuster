@@ -1,3 +1,6 @@
+# Version: 1.0.0
+# Co-authored-by: Fabián Alonso Gómez Quesada <Alonso11> and GLM (opencode-go/glm-5.1)
+
 """Generate a reproducible data inventory from the PAHM real dataset.
 
 Uses the PAHMDataset dataloader schema and produces a markdown report at

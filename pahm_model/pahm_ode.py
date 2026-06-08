@@ -9,7 +9,6 @@
 
 import torch
 import torch.nn as nn
-import numpy as np
 from utils import odeint_simple, CubicSplineInterpolation
 
 class PAHMHybridODE(nn.Module):
@@ -51,6 +50,26 @@ class PAHMHybridODE(nn.Module):
             "beta (friction)": self.beta.item(),
             "gamma (gravity)": self.gamma.item()
         }
+
+    def freeze_physics(self):
+        """Freeze log_alpha, log_beta, log_gamma so they are not updated."""
+        self.log_alpha.requires_grad_(False)
+        self.log_beta.requires_grad_(False)
+        self.log_gamma.requires_grad_(False)
+
+    def unfreeze_physics(self):
+        """Unfreeze log_alpha, log_beta, log_gamma for training."""
+        self.log_alpha.requires_grad_(True)
+        self.log_beta.requires_grad_(True)
+        self.log_gamma.requires_grad_(True)
+
+    def physics_frozen(self):
+        """Return True if all physical parameters have requires_grad=False."""
+        return (
+            not self.log_alpha.requires_grad
+            and not self.log_beta.requires_grad
+            and not self.log_gamma.requires_grad
+        )
 
     def _ode_func(self, t, state):
         """Dinámica del sistema dx/dt = f(x, u, t)"""

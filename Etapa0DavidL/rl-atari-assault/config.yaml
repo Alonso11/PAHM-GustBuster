@@ -16,10 +16,10 @@ seed: 42                           # Semilla para reproducibilidad
 
 # --- Hiperparámetros DQN ---
 # Tasa de aprendizaje: controla cuánto se ajustan los pesos en cada actualización
-learning_rate: 0.0001
+learning_rate: 0.00005
 
 # Tamaño del replay buffer: cuántas transiciones (s, a, r, s') se almacenan
-buffer_size: 100000
+buffer_size: 200000
 
 # Pasos antes de iniciar el aprendizaje: permite llenar el buffer primero
 learning_starts: 50000
@@ -40,7 +40,7 @@ train_freq: 4
 gradient_steps: 1
 
 # Frecuencia de actualización de la red objetivo (target network)
-target_update_interval: 10000
+target_update_interval: 5000
 
 # Fracción del entrenamiento total dedicada a reducir epsilon (exploración)
 exploration_fraction: 0.1
@@ -49,7 +49,7 @@ exploration_fraction: 0.1
 exploration_initial_eps: 1.0
 
 # Epsilon final: probabilidad mínima de acción aleatoria al final del entrenamiento
-exploration_final_eps: 0.01
+exploration_final_eps: 0.05
 
 # --- Checkpoints y evaluación ---
 checkpoint_freq: 50000             # Guardar checkpoint cada N timesteps

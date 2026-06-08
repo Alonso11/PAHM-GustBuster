@@ -22,6 +22,12 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset, Sampler
 
+try:
+    import wandb
+    _WANDB_AVAILABLE = True
+except ImportError:
+    _WANDB_AVAILABLE = False
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import load_config
@@ -180,6 +186,43 @@ def main():
     device = cfg.model.device
 
     torch.manual_seed(cfg.seed)
+    random.seed(cfg.seed)
+    np.random.seed(cfg.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(cfg.seed)
+
+    # --- W&B ---
+    run_id = None
+    if _WANDB_AVAILABLE:
+        resume_id_path = os.path.join(cfg.checkpoint_dir, "wandb_run_id.txt")
+        if os.path.exists(resume_id_path):
+            with open(resume_id_path) as f:
+                run_id = f.read().strip()
+        wandb.init(
+            project="pahm-stage1",
+            config={
+                "seed": cfg.seed,
+                "cell_type": cfg.model.cell_type,
+                "hidden_size": cfg.model.hidden_size,
+                "num_layers": cfg.model.num_layers,
+                "window_size": cfg.model.window_size,
+                "freeze_physics": cfg.model.freeze_physics,
+                "learning_rate": cfg.training.learning_rate,
+                "weight_decay": cfg.training.weight_decay,
+                "num_epochs": cfg.training.num_epochs,
+                "warmup_epochs": cfg.training.warmup_epochs,
+                "lambda_1": cfg.loss.lambda_1,
+                "lambda_2": cfg.loss.lambda_2,
+                "dt": cfg.ode.dt,
+                "device": device,
+            },
+            id=run_id,
+            resume="must" if run_id else None,
+        )
+        if run_id is None:
+            os.makedirs(cfg.checkpoint_dir, exist_ok=True)
+            with open(resume_id_path, "w") as f:
+                f.write(wandb.run.id)
 
     print("=== Stage 1 Wind Estimator Training ===")
     print(f"Config:        {args.config}")
@@ -332,10 +375,49 @@ def main():
               f"{avg_l_recon:>10.6f}  {avg_l_pars:>10.6f}  {avg_l_smth:>10.6f}  "
               f"{current_lr:>10.2e}  {elapsed:>7.1f}s")
 
+        # --- W&B logging ---
+        if _WANDB_AVAILABLE and wandb.run is not None:
+            wandb.log(
+                {
+                    "epoch": epoch,
+                    "train/loss": avg_train_loss,
+                    "val/loss": avg_val_loss,
+                    "val/l_recon": avg_l_recon,
+                    "val/l_parsimony": avg_l_pars,
+                    "val/l_smooth": avg_l_smth,
+                    "train/lr": current_lr,
+                },
+                step=epoch,
+            )
+
         # --- LR scheduler ---
         scheduler.step()
 
-        # --- Early stopping + checkpoint ---
+        # --- Checkpoint periódico (cada 10 épocas) ---
+        if (epoch + 1) % 10 == 0:
+            periodic_path = os.path.join(
+                cfg.checkpoint_dir, f"checkpoint_epoch_{epoch:04d}.pt"
+            )
+            os.makedirs(cfg.checkpoint_dir, exist_ok=True)
+            torch.save(
+                {
+                    "epoch": epoch,
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "val_loss": avg_val_loss,
+                    "config": {
+                        "seed": cfg.seed,
+                        "cell_type": cfg.model.cell_type,
+                        "hidden_size": cfg.model.hidden_size,
+                        "num_layers": cfg.model.num_layers,
+                        "device": device,
+                        "dt": cfg.ode.dt,
+                    },
+                },
+                periodic_path,
+            )
+
+        # --- Early stopping + best checkpoint ---
         if avg_val_loss < best_val_loss:
             best_val_loss = avg_val_loss
             epochs_no_improve = 0
@@ -370,6 +452,9 @@ def main():
     print(f"Best val loss: {best_val_loss:.6f}")
     print(f"Checkpoint:    {os.path.join(cfg.checkpoint_dir, 'best_model.pt')}")
     print(f"Device used:   {device}")
+
+    if _WANDB_AVAILABLE and wandb.run is not None:
+        wandb.finish()
 
 
 if __name__ == "__main__":

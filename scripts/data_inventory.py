@@ -114,6 +114,7 @@ class MarkdownRenderer:
         lines = []
         lines.extend(self._header(records, num_categories))
         lines.extend(self._schema())
+        lines.extend(self._sampling_rate())
         lines.extend(self._prepadding())
         lines.extend(self._categories(groups))
         lines.extend(self._global_stats(records))
@@ -149,7 +150,7 @@ class MarkdownRenderer:
             "| Column | Index | Role | Description |",
             "|--------|-------|------|-------------|",
             "| `Unnamed: 0` | 0 | — | Row index (integer) |",
-            "| `Latency` | 1 | timestamp | Elapsed time in seconds |",
+            "| `Latency` | 1 | — | **Not usable as time.** Contains hardware clock jitter (~50% negative diffs). True dt = 0.02 s (50 Hz), see Sampling Rate section. |",
             "| `PWM Value` | 2 | input `u` | Motor PWM signal, normalized [0, 0.25] |",
             "| `Angle` | 3 | observation `θ` | Pendulum angle in degrees, "
             "range approximately [-120°, 120°] |",
@@ -160,6 +161,25 @@ class MarkdownRenderer:
             f"with {self.prepadding}-step zero-prepadding as per dataloader",
             "- **Observation `θ`:** `Angle` (column 3) — "
             "optionally normalized to [-1, 1] via `min_angle=-120, max_angle=120`",
+            "",
+        ]
+
+    def _sampling_rate(self):
+        return [
+            "## Sampling Rate",
+            "",
+            "> **IMPORTANT:** The `Latency` column does **not** represent cumulative",
+            "> elapsed time. Its values are near-zero with ~50% negative diffs",
+            "> (hardware clock jitter). The true sampling period is **dt = 0.02 s**",
+            "> (50 Hz), determined by:",
+            ">",
+            "> 1. Angle values are exact multiples of 0.4° (encoder resolution).",
+            ">    At dt=0.02 s, 0.4°/step = 20°/s — physically reasonable.",
+            "> 2. At dt=0.001 s the same changes would imply 400°/s — unrealistic.",
+            "> 3. The model (`pahm_fast.py`) uses dt=0.02 by default.",
+            "> 4. PWM values are quantized to ~0.002 steps (DAC resolution).",
+            "",
+            "Time is reconstructed as `t[i] = i * dt` where `dt = 0.02`.",
             "",
         ]
 

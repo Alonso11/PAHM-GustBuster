@@ -5,6 +5,8 @@
 # setup_data.sh — Download and extract the PAHM dataset.
 # Usage: bash scripts/setup_data.sh [DATA_ZIP_PATH]
 #
+# The PAHM dataset is hosted on the TEC Digital course page:
+#   https://tecdigital.tec.ac.cr/dotlrn/classes/E/EL5857/S-1-2026.CA.EL5857.1/file-storage/#/240791733
 # If DATA_ZIP_PATH is not provided, the script looks for Datos.zip
 # in the project root parent directory, then in the project root.
 

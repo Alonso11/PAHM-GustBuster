@@ -5,5 +5,8 @@ __pycache__/
 results/**/*.png
 results/**/*.pt
 results/**/*.pth
+results/**/*.npy
 results/stage1/eda/*/
+results/stage1/baselines/plots/
+results/stage1/baselines/predictions/
 *.egg-info/

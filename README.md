@@ -117,6 +117,27 @@ pip install torch numpy gymnasium pygame pandas wandb
 
 *Nota: Si utilizas arquitecturas Neural ODE puras (`pahm_ode.py`), asegúrate de contar con la biblioteca `torchdiffeq`.*
 
+### Detección automática de dispositivo (CPU / CUDA)
+
+El entorno incluye `pahm_model/env_utils.py` que detecta el hardware disponible:
+
+```bash
+uv run python pahm_model/env_utils.py
+# PyTorch 2.12.0+cu130
+# Device: cuda
+# CUDA:   True (v13.0)
+# GPU:    NVIDIA GeForce GTX 1660 Ti x1
+# CC:     (7, 5)
+```
+
+Todos los modelos aceptan `device="cpu"` por defecto. Para usar GPU:
+
+```python
+from env_utils import get_device
+device = get_device()  # "cuda", "mps", o "cpu"
+model = PAHMFastModel(device=device, dt=0.02)
+```
+
 ---
 
 

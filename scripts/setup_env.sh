@@ -29,5 +29,9 @@ echo "[3/3] Verifying installation..."
 uv run python -c "import torch; import pandas; import numpy; import matplotlib; print('All dependencies OK')"
 
 echo ""
+echo "--- Device detection ---"
+uv run python pahm_model/env_utils.py
+
+echo ""
 echo "Environment ready. Activate with:  source .venv/bin/activate"
 echo "Or run scripts with:                uv run python <script>"

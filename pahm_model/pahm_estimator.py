@@ -132,18 +132,19 @@ class PAHMEstimatorModel(nn.Module):
 
         outputs: list[torch.Tensor] = [state.unsqueeze(1)]
 
+        hidden = self.wind_estimator.init_hidden(batch_size, u_sequences.device)
+        tau_w_list: list[torch.Tensor] = []
+
         for i in range(seq_len - 1):
-            # 1. Build features from current state
             features = self._build_features(state, u_sequences[:, i, :])
 
-            # 2. Wind estimator needs a window; use single-step for simplicity
-            #    (features: (batch, 4) → unsqueeze → (batch, 1, 4))
-            tau_w = self.wind_estimator(features.unsqueeze(1))  # (batch, 1, 1)
-            tau_w = tau_w.squeeze(1)  # (batch, 1)
+            tau_w, hidden = self.wind_estimator.step(features, hidden)
+            tau_w_list.append(tau_w)
 
-            # 3. ODE step with tau_w
             state = self.ode_model.cell(state, u_sequences[:, i, :], tau_w)
             outputs.append(state.unsqueeze(1))
+
+        self._last_tau_w = torch.stack(tau_w_list, dim=1)
 
         return torch.cat(outputs, dim=1)
 

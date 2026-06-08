@@ -102,7 +102,7 @@ class WindEstimator(nn.Module):
         nn.init.zeros_(self.output_proj.bias)
 
     # ------------------------------------------------------------------
-    # Forward
+    # Forward (batched)
     # ------------------------------------------------------------------
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -132,13 +132,46 @@ class WindEstimator(nn.Module):
                 "The residual r(t) must NOT be included (CON-2)."
             )
 
-        # rnn_out: (batch, seq_len, hidden_size)
         rnn_out, _ = self.rnn(x)
 
-        # Project each hidden state to a scalar torque estimate
-        # tau_hat: (batch, seq_len, 1)
         tau_hat = self.output_proj(rnn_out)
         return tau_hat
+
+    # ------------------------------------------------------------------
+    # Stateful step (for autoregressive rollout)
+    # ------------------------------------------------------------------
+
+    def init_hidden(self, batch_size: int, device: torch.device):
+        """Return a zero hidden state for the recurrent cell.
+
+        For GRU: ``(num_layers, batch, hidden_size)``.
+        For LSTM: ``(h0, c0)`` each of shape ``(num_layers, batch, hidden_size)``.
+        """
+        if self.cell_type == "LSTM":
+            h0 = torch.zeros(self.num_layers, batch_size, self.hidden_size, device=device)
+            c0 = torch.zeros(self.num_layers, batch_size, self.hidden_size, device=device)
+            return (h0, c0)
+        return torch.zeros(self.num_layers, batch_size, self.hidden_size, device=device)
+
+    def step(self, x: torch.Tensor, hidden):
+        """Single recurrent step: process one feature vector.
+
+        Parameters
+        ----------
+        x:
+            ``(batch, 4)`` — one row of [sin θ, cos θ, θ̇, u].
+        hidden:
+            Previous hidden state from ``init_hidden`` or previous ``step``.
+
+        Returns
+        -------
+        (tau_w, new_hidden)
+            tau_w:    ``(batch, 1)`` — torque estimate for this step.
+            new_hidden: updated hidden state (same shape as input ``hidden``).
+        """
+        rnn_out, new_hidden = self.rnn(x.unsqueeze(1), hidden)
+        tau_w = self.output_proj(rnn_out[:, 0, :])  # (batch, 1)
+        return tau_w, new_hidden
 
     # ------------------------------------------------------------------
     # Helpers

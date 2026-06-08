@@ -185,9 +185,9 @@ def main():
             theta_pred = model(t, u)  # (batch, seq_len, 2)
 
             loss_total, components = loss_fn(
-                theta_obs=theta_true,
-                theta_hat=theta_pred[:, :, :1],
-                tau_w=None,
+                theta_obs=theta_true[:, 1:, :],
+                theta_hat=theta_pred[:, 1:, :1],
+                tau_w=model._last_tau_w,
             )
 
             loss_total.backward()
@@ -212,9 +212,9 @@ def main():
                 theta_pred = model(t, u)
 
                 loss_total, components = loss_fn(
-                    theta_obs=theta_true,
-                    theta_hat=theta_pred[:, :, :1],
-                    tau_w=None,
+                    theta_obs=theta_true[:, 1:, :],
+                    theta_hat=theta_pred[:, 1:, :1],
+                    tau_w=model._last_tau_w,
                 )
 
                 val_losses.append(loss_total.item())

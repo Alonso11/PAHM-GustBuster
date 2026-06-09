@@ -370,8 +370,8 @@ def main():
 
     print(f"\n{'Epoch':>6}  {'Train Loss':>12}  {'Val Loss':>12}  "
           f"{'L_recon':>10}  {'L_pars':>10}  {'L_smth':>10}  "
-          f"{'LR':>10}  {'Time':>8}")
-    print("-" * 88)
+          f"{'LR':>10}  {'GradNorm':>8}  {'Time':>8}")
+    print("-" * 98)
 
     for epoch in range(start_epoch, cfg.training.num_epochs):
         epoch_start = time.time()
@@ -379,6 +379,7 @@ def main():
         # --- Train ---
         model.train()
         train_losses = []
+        grad_norms = []
 
         for batch in train_loader:
             pwm_padded, lengths, angle_padded = batch
@@ -411,9 +412,18 @@ def main():
             )
 
             loss_total.backward()
+
+            # Gradient clipping: previene explosión de gradiente en secuencias
+            # largas (Altos_*.csv tiene ~24k pasos con BPTT completo).
+            # max_norm=1.0 es un valor conservador estándar para RNNs.
+            grad_norm = torch.nn.utils.clip_grad_norm_(
+                trainable_params, max_norm=1.0
+            )
+
             optimizer.step()
 
             train_losses.append(loss_total.item())
+            grad_norms.append(grad_norm.item())
 
         # --- Validation ---
         model.eval()
@@ -450,12 +460,13 @@ def main():
         avg_l_recon = np.mean(val_components["l_recon"])
         avg_l_pars = np.mean(val_components["l_parsimony"])
         avg_l_smth = np.mean(val_components["l_smooth"])
+        avg_grad_norm = np.mean(grad_norms)
         current_lr = scheduler.get_last_lr()[0]
         elapsed = time.time() - epoch_start
 
         print(f"{epoch:>6}  {avg_train_loss:>12.6f}  {avg_val_loss:>12.6f}  "
               f"{avg_l_recon:>10.6f}  {avg_l_pars:>10.6f}  {avg_l_smth:>10.6f}  "
-              f"{current_lr:>10.2e}  {elapsed:>7.1f}s")
+              f"{current_lr:>10.2e}  {avg_grad_norm:>8.3f}  {elapsed:>7.1f}s")
 
         # --- W&B logging ---
         if use_wandb and wandb.run is not None:
@@ -463,6 +474,7 @@ def main():
                 {
                     "epoch": epoch,
                     "train/loss": avg_train_loss,
+                    "train/grad_norm": avg_grad_norm,
                     "val/loss": avg_val_loss,
                     "val/l_recon": avg_l_recon,
                     "val/l_parsimony": avg_l_pars,

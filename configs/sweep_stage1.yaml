@@ -13,6 +13,8 @@
 #   wandb sweep configs/sweep_stage1.yaml        # crea el sweep -> imprime SWEEP_ID
 #   wandb agent py2-glmpv/pahm-stage1/SWEEP_ID   # lanza un agente (1 GPU)
 
+entity: py2-glmpv
+project: pahm-stage1
 program: pahm_model/train_wind_estimator.py
 method: grid
 

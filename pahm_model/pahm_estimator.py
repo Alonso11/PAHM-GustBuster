@@ -49,6 +49,7 @@ class PAHMEstimatorModel(nn.Module):
         num_layers: int = 1,
         cell_type: str = "GRU",
         freeze_physics: bool = True,
+        use_residual: bool = True,
         device: str = "cpu",
     ) -> None:
         super().__init__()
@@ -66,6 +67,15 @@ class PAHMEstimatorModel(nn.Module):
 
         if freeze_physics:
             self.ode_model.freeze_physics()
+
+        # En Etapa 1 el viento (tau_w) debe ser la ÚNICA corrección aprendida
+        # sobre la física congelada, así que el residual_net genérico debe poder
+        # apagarse desde la config.  Si no, el residual absorbe la dinámica no
+        # modelada y el estimador de viento queda sin nada que aprender.
+        self.ode_model.use_residual = use_residual
+        if not use_residual:
+            for p in self.ode_model.cell.residual_net.parameters():
+                p.requires_grad_(False)
 
         self.to(device)
 

@@ -289,6 +289,7 @@ def main():
         num_layers=cfg.model.num_layers,
         cell_type=cfg.model.cell_type,
         freeze_physics=cfg.model.freeze_physics,
+        use_residual=cfg.model.use_residual,
         device=device,
     )
     model.train()

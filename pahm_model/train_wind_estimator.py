@@ -208,9 +208,19 @@ def main():
     parser = argparse.ArgumentParser(description="Train wind estimator (Stage 1)")
     parser.add_argument("--config", default="configs/stage1_config.json",
                         help="Path to stage1 config JSON")
+    parser.add_argument("--checkpoint-dir", default=None,
+                        help="Override checkpoint_dir to run a separate experiment "
+                             "without touching a previous run (no reset needed)")
+    parser.add_argument("--run-name", default=None,
+                        help="Optional W&B run name")
+    parser.add_argument("--sweep", action="store_true",
+                        help="Sweep mode: read hyperparameters from wandb.config, "
+                             "never resume, and isolate checkpoints per run")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.checkpoint_dir:
+        cfg.checkpoint_dir = args.checkpoint_dir
     device = cfg.model.device
 
     torch.manual_seed(cfg.seed)
@@ -229,7 +239,8 @@ def main():
         try:
             run_id = None
             resume_id_path = os.path.join(cfg.checkpoint_dir, "wandb_run_id.txt")
-            if os.path.exists(resume_id_path):
+            # En modo sweep nunca se reanuda: cada run del sweep es independiente.
+            if not args.sweep and os.path.exists(resume_id_path):
                 with open(resume_id_path) as f:
                     run_id = f.read().strip()
             wandb.init(
@@ -241,6 +252,7 @@ def main():
                     "num_layers": cfg.model.num_layers,
                     "window_size": cfg.model.window_size,
                     "freeze_physics": cfg.model.freeze_physics,
+                    "use_residual": cfg.model.use_residual,
                     "learning_rate": cfg.training.learning_rate,
                     "weight_decay": cfg.training.weight_decay,
                     "num_epochs": cfg.training.num_epochs,
@@ -250,10 +262,26 @@ def main():
                     "dt": cfg.ode.dt,
                     "device": device,
                 },
+                name=args.run_name,
                 id=run_id,
                 resume="allow" if run_id else None,
             )
-            if run_id is None:
+            if args.sweep:
+                # El agente del sweep inyecta los hiperparámetros en wandb.config;
+                # los volcamos sobre cfg antes de construir modelo/optimizador.
+                wc = wandb.config
+                cfg.training.learning_rate = wc.get("learning_rate", cfg.training.learning_rate)
+                cfg.training.weight_decay = wc.get("weight_decay", cfg.training.weight_decay)
+                cfg.training.num_epochs = wc.get("num_epochs", cfg.training.num_epochs)
+                cfg.training.warmup_epochs = wc.get("warmup_epochs", cfg.training.warmup_epochs)
+                cfg.model.hidden_size = wc.get("hidden_size", cfg.model.hidden_size)
+                cfg.loss.lambda_2 = wc.get("lambda_2", cfg.loss.lambda_2)
+                # Aísla los checkpoints de cada run del sweep para que no se pisen
+                # ni se reanuden entre sí.
+                cfg.checkpoint_dir = os.path.join(
+                    cfg.checkpoint_dir, "sweeps", wandb.run.id)
+                os.makedirs(cfg.checkpoint_dir, exist_ok=True)
+            elif run_id is None:
                 os.makedirs(cfg.checkpoint_dir, exist_ok=True)
                 with open(resume_id_path, "w") as f:
                     f.write(wandb.run.id)

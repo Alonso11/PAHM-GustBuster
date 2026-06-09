@@ -1,0 +1,57 @@
+# W&B sweep para Etapa 1 (issue #18 / E1-17).
+#
+# Busca hiperparámetros del estimador de viento minimizando val/loss.
+# El entrenamiento lee estos valores desde wandb.config gracias al flag
+# --sweep en train_wind_estimator.py (que ademas aísla los checkpoints de
+# cada run y nunca reanuda).
+#
+# Uso:
+#   wandb sweep configs/sweep_stage1.yaml        # crea el sweep -> imprime SWEEP_ID
+#   wandb agent py2-glmpv/pahm-stage1/SWEEP_ID   # lanza un agente (1 GPU)
+#
+# NOTA de costo: cada run tarda ~1.5 h (35 épocas x ~260s) en la GTX 1660 Ti.
+# Hyperband corta los runs malos temprano (~8-12 épocas). Para acotar tiempo,
+# correr pocos agentes o bajar num_epochs.
+
+program: pahm_model/train_wind_estimator.py
+method: bayes
+
+metric:
+  name: val/loss
+  goal: minimize
+
+# Corte temprano de runs que no prometen (ahorra GPU).
+early_terminate:
+  type: hyperband
+  min_iter: 8
+  eta: 3
+
+parameters:
+  # --- los que de verdad importan según lo observado ---
+  hidden_size:
+    values: [32, 64, 128]
+  learning_rate:
+    distribution: log_uniform_values
+    min: 0.0003
+    max: 0.003
+  lambda_2:
+    # incluye 0.0 a propósito: ver si quitar la suavidad ayuda a la turbulencia
+    values: [0.0, 0.01, 0.05, 0.1]
+  weight_decay:
+    values: [0.0, 0.00001, 0.0001]
+  # --- fijos para el sweep: runs cortos para rankear, no converger ---
+  num_epochs:
+    value: 35
+  warmup_epochs:
+    value: 6
+
+# Comando: NO se pasan los hiperparámetros como flags CLI; el script los toma
+# de wandb.config (--sweep). Por eso se omite ${args}.
+command:
+  - ${env}
+  - python
+  - -u
+  - ${program}
+  - --config
+  - configs/stage1_config.json
+  - --sweep

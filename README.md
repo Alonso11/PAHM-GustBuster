@@ -86,22 +86,6 @@ python train_pid.py --model_path ../pahm_model/pahm_ode_best.pth --output gym_wr
 
 ```
 
-### D. Etapa 0 Individual - Qbert DQN
-
-La implementación individual de Alejandro para la Etapa 0 está en:
-
-```text
-stage0/alejandro_qbert/
-```
-
-Incluye entrenamiento headless con DQN, demo visual separada, evaluación cuantitativa y comparación de checkpoints. El modelo seleccionado se distribuye como W&B Artifact y no se versiona dentro del repositorio.
-
-Consulta:
-
-```text
-stage0/alejandro_qbert/README.md
-```
-
 ---
 
 ## 4. Invariantes de Diseño y Contratos Técnicos

@@ -17,24 +17,35 @@ pip install "stable-baselines3[extra]" ale-py shimmy "autorom[accept-rom-license
 AutoROM --accept-license
 ```
 
-## Descargar el modelo
+## Modelos
 
-Los `.zip` no se versionan en Git. El modelo está en W&B (ver `models/README.md`).
+El **modelo final** `boxing_dqn_final.zip` ya viene versionado en `models/`, así que la
+demo corre sin descargar nada. Los modelos del **sweep** no están en el repo: bajarlos
+de W&B a `models/` antes de usarlos (ver `models/README.md`).
 Dashboard: https://wandb.ai/fabi-goque-tec/boxing-dqn
-
-Colocar el `.zip` descargado en `stage0/fabian_boxing/models/`.
 
 ## Demo
 
-Ejecuta la política aprendida en modo determinista con renderizado (`--slow` ≈ 50 FPS):
+Ejecuta la política aprendida en modo determinista con renderizado (`--slow` ≈ 50 FPS).
+
+`--model` recibe la ruta **relativa al directorio actual, sin la extensión `.zip`**
+(SB3 la agrega): `DQN.load()` no antepone `models/`.
 
 ```bash
-# Agente óptimo (1M pasos)
-uv run python stage0/fabian_boxing/scripts/demo.py --model boxing_dqn_final --slow
+# Agente óptimo (1M pasos) — desde la raíz del repo
+uv run python stage0/fabian_boxing/scripts/demo.py \
+  --model stage0/fabian_boxing/models/boxing_dqn_final --slow
 
-# Modelos del sweep (análisis comparativo)
-uv run python stage0/fabian_boxing/scripts/demo.py --model sweep-baseline_final --slow
-uv run python stage0/fabian_boxing/scripts/demo.py --model sweep-gamma-0.70_final --slow
+# Equivalente, entrando a la carpeta del deliverable
+cd stage0/fabian_boxing
+uv run python scripts/demo.py --model models/boxing_dqn_final --slow
+```
+
+Modelos del sweep (solo tras descargarlos de W&B a `models/`):
+
+```bash
+uv run python stage0/fabian_boxing/scripts/demo.py \
+  --model stage0/fabian_boxing/models/sweep-baseline_final --slow
 ```
 
 ## Entrenar

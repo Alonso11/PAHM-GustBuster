@@ -962,7 +962,14 @@ def main() -> None:
     print(f"Device:             {device}")
 
     model = load_model_from_checkpoint(args.checkpoint, device, dt)
-    phys = model.get_physical_parameters()
+    # get_physical_parameters() devuelve claves descriptivas ("alpha (gain)",
+    # "beta (friction)", "gamma (gravity)"); normalizamos a alpha/beta/gamma para
+    # que tanto el print como _build_evaluator las usen sin chocar.
+    raw_phys = model.get_physical_parameters()
+    phys = {
+        letter: next((v for k, v in raw_phys.items() if k.startswith(letter)), float("nan"))
+        for letter in ("alpha", "beta", "gamma")
+    }
     print(
         f"Physical params — alpha={phys['alpha']:.4f}  "
         f"beta={phys['beta']:.4f}  gamma={phys['gamma']:.4f}"

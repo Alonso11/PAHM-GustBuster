@@ -181,6 +181,13 @@ uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
 > objetivo de Etapa 1): mejora consistente del 70–75 % en las 7 trayectorias de test.
 > Sin esas dos correcciones rendía solo ~1.3 %.
 
+> ⚠️ **Caveat (NFR-6f):** la mejora de MSE **no** equivale a recuperación física del
+> viento. La validación sintética (`eval_synthetic.py`) sobre este checkpoint **falla
+> (0/7**, correlación ≤ 0.44): el estimador baja el MSE absorbiendo dinámica genérica,
+> no recuperando viento limpio. Ver el "HALLAZGO CRÍTICO" en
+> `results/stage1/stage1_closure_report.md`. **En investigación** (calibración de física
+> congelada + barrido de `lambda_1`).
+
 ### Sweep de hiperparámetros (W&B)
 
 ```bash

@@ -83,7 +83,36 @@ uv run pytest pahm_model/tests/ -v
 | CON-1 | α, β, γ congelados | `test_freeze_physics.py` |
 | CON-2 | Features exactamente 4 canales, sin `r(t)` | `test_wind_estimator.py` |
 
-## Validación de recuperación de viento
+## Validación de recuperación de viento — HALLAZGO CRÍTICO (NFR-6f)
 
-Sintético con patrones conocidos + plausibilidad en datos reales:
-`results/stage1/wind_validation/` (ver `wind_validation_report.md`).
+⚠️ **El MSE no es suficiente: la recuperación física de viento FALLA.**
+
+`eval_synthetic.py` inyecta un `τ_w(t)` **conocido** en la física congelada, pasa la
+trayectoria por el estimador y mide correlación/RMSE contra la verdad. Resultado sobre
+el checkpoint oficial (72.4 % de MSE):
+
+| Patrón | Pearson r | NRMSE | Pass |
+|---|---:|---:|:--:|
+| step (amp 5/10) | 0.43 | 1.06 / 1.46 | FAIL |
+| ramp (amp 8) | 0.44 | 1.10 | FAIL |
+| sine (0.05/0.2 Hz) | −0.12 / −0.09 | 1.42 | FAIL |
+| gust (w 2/5 s) | 0.08 / 0.13 | 1.32 / 1.28 | FAIL |
+
+**Passed: 0/7** (umbral: r ≥ 0.70, NRMSE ≤ 0.60). Evidencia:
+`results/stage1/run_tbptt/synthetic_eval.json`.
+
+### Interpretación
+
+El estimador **baja el MSE absorbiendo dinámica genérica** (error de física + fricción
+no modelada + viento), **no recuperando viento limpio** — el riesgo que advierte el PDF
+en el principio de parsimonia. No es sobreajuste clásico (el MSE generaliza, incluso a
+la familia `Rampa` no vista en train), pero **no cumple el criterio físico** de la Etapa 1.
+
+Tensión de parsimonia detectada (`lambda_1`):
+- `lambda_1 = 1.0` → `τ_w ≈ 0` → 1.3 % MSE (no aprende).
+- `lambda_1 = 0.01` (actual) → `τ_w` grande pero absorbe todo → 72.4 % MSE, 0/7 recuperación.
+
+**Estado:** el criterio de **MSE (FR-7) se cumple**; el de **recuperación física
+(NFR-6f) NO**. Pendiente: (1) verificar si la física congelada (α=20, β=0.5, γ=10) está
+calibrada — el ODE puro da 24° de error; (2) barrer `lambda_1` optimizando la
+**correlación sintética**, no el MSE. Ver `wind_validation/` para la validación previa.

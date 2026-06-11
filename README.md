@@ -174,11 +174,12 @@ uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
 |---|---|---|
 | ODE pura | sin corrección | 0 % (24.3°) |
 | ODE + red residual (baseline) | referencia | ~48 % (17.5°) |
-| **ODE + estimador de viento** | residual OFF + TBPTT | **~67 % (≈14°)** *(preliminar; se actualiza al cerrar `run_tbptt`)* |
+| **ODE + estimador de viento** | residual OFF + TBPTT | **72.4 % (12.77°)** |
 
-> El estimador de viento, con el residual apagado y truncated BPTT, **iguala y supera**
-> al baseline residual (FR-7 / objetivo de Etapa 1). Sin esas dos correcciones rendía
-> solo ~1.3 %.
+> Resultado final (`run_tbptt`, 100 épocas, mejor val 0.0197). El estimador de viento,
+> con el residual apagado y truncated BPTT, **supera** al baseline residual (FR-7 /
+> objetivo de Etapa 1): mejora consistente del 70–75 % en las 7 trayectorias de test.
+> Sin esas dos correcciones rendía solo ~1.3 %.
 
 ### Sweep de hiperparámetros (W&B)
 

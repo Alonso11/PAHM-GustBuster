@@ -253,6 +253,7 @@ def main():
                     "window_size": cfg.model.window_size,
                     "freeze_physics": cfg.model.freeze_physics,
                     "use_residual": cfg.model.use_residual,
+                    "tbptt_window": cfg.model.tbptt_window,
                     "learning_rate": cfg.training.learning_rate,
                     "weight_decay": cfg.training.weight_decay,
                     "num_epochs": cfg.training.num_epochs,
@@ -297,6 +298,7 @@ def main():
     print(f"Cell:          {cfg.model.cell_type}")
     print(f"Hidden:        {cfg.model.hidden_size}")
     print(f"Window:        {cfg.model.window_size}")
+    print(f"TBPTT window:  {cfg.model.tbptt_window or 'full (sin truncar)'}")
     print(f"LR:            {cfg.training.learning_rate}")
     print(f"Weight decay:  {cfg.training.weight_decay}")
     print(f"Epochs:        {cfg.training.num_epochs}")
@@ -318,6 +320,7 @@ def main():
         cell_type=cfg.model.cell_type,
         freeze_physics=cfg.model.freeze_physics,
         use_residual=cfg.model.use_residual,
+        tbptt_window=cfg.model.tbptt_window,
         device=device,
     )
     model.train()

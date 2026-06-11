@@ -56,6 +56,7 @@ class ModelConfig:
     window_size: int = 100
     use_residual: bool = False
     freeze_physics: bool = True
+    tbptt_window: int = 0
     device: str = "auto"
 
 
@@ -129,6 +130,7 @@ def load_config(path=None):
         window_size=raw.get("window_size", cfg.model.window_size),
         use_residual=raw.get("use_residual", cfg.model.use_residual),
         freeze_physics=raw.get("freeze_physics", cfg.model.freeze_physics),
+        tbptt_window=raw.get("tbptt_window", cfg.model.tbptt_window),
         device=resolve_device(raw.get("device", cfg.model.device)),
     )
 

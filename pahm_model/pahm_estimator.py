@@ -50,9 +50,15 @@ class PAHMEstimatorModel(nn.Module):
         cell_type: str = "GRU",
         freeze_physics: bool = True,
         use_residual: bool = True,
+        tbptt_window: int = 0,
         device: str = "cpu",
     ) -> None:
         super().__init__()
+
+        # Truncated BPTT: cada `tbptt_window` pasos el rollout corta la cadena
+        # de gradiente (ver `forward`).  0 (o None) => BPTT completo sobre toda
+        # la secuencia (comportamiento anterior).
+        self.tbptt_window = tbptt_window or 0
 
         # --- Wind estimator (trainable) ---
         self.wind_estimator = WindEstimator(
@@ -103,6 +109,17 @@ class PAHMEstimatorModel(nn.Module):
         theta_dot = state[:, 1:2]
         return torch.cat([torch.sin(theta), torch.cos(theta), theta_dot, u], dim=1)
 
+    @staticmethod
+    def _detach_hidden(hidden):
+        """Detach the recurrent hidden state (GRU tensor or LSTM tuple).
+
+        Corta el grafo de autograd que arrastra el hidden state sin
+        modificar su valor, para el truncated BPTT.
+        """
+        if isinstance(hidden, tuple):
+            return tuple(h.detach() for h in hidden)
+        return hidden.detach()
+
     # ------------------------------------------------------------------
     # Forward
     # ------------------------------------------------------------------
@@ -151,6 +168,16 @@ class PAHMEstimatorModel(nn.Module):
         tau_w_list: list[torch.Tensor] = []
 
         for i in range(seq_len - 1):
+            # Truncated BPTT: cada `tbptt_window` pasos cortamos la cadena de
+            # gradiente (detach del estado físico y del hidden de la GRU).  El
+            # backward deja de recorrer toda la secuencia (~24k pasos), donde el
+            # gradiente se desvanecía y dejaba al estimador pegado en τ̂_w≈cte.
+            # La simulación NO se reinicia: el estado y el hidden siguen
+            # avanzando; solo se corta el grafo de autograd entre ventanas.
+            if self.tbptt_window and i > 0 and i % self.tbptt_window == 0:
+                state = state.detach()
+                hidden = self._detach_hidden(hidden)
+
             features = self._build_features(state, u_sequences[:, i, :])
 
             tau_w, hidden = self.wind_estimator.step(features, hidden)

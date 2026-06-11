@@ -5,6 +5,8 @@ Registro del uso de asistentes de IA en el proyecto, para trazabilidad (E1-20).
 ## Herramientas
 
 - **Claude Code** (Anthropic) — asistencia en código, depuración y documentación.
+- **Codex** (OpenAI) — consolidación de ramas Stage 1, revisión de evidencia,
+  alineación de tests y preparación de cierre de issues.
 - **W&B** para logging de experimentos (no generativo).
 
 ## Uso en la Etapa 1
@@ -17,13 +19,17 @@ Registro del uso de asistentes de IA en el proyecto, para trazabilidad (E1-20).
 - **Evaluador** `evaluate_stage1.py`: lógica para omitir `residual_baseline` cuando el
   residual no se entrenó (`_residual_is_trained`).
 - **Documentación:** actualización del `README.md` y este reporte de cierre.
+- **Consolidación final:** integración de la validación de recuperación de viento
+  (#21), generador sintético, tests asociados y corrección de evaluadores para
+  respetar `physics_checkpoint` al validar física calibrada.
 
 ## Supervisión humana
 
 Todo el código generado o sugerido por IA fue **revisado, ejecutado y validado** por
 el equipo antes de integrarse. Los resultados numéricos (72.4 % de mejora) provienen de
 ejecuciones reales reproducibles, no de texto generado. Las decisiones de diseño
-(residual apagado en Etapa 1, ventana de TBPTT) fueron tomadas y verificadas por el equipo.
+(residual apagado en Etapa 1, ventana de TBPTT y reporte honesto de recuperación
+sintética fallida) fueron tomadas y verificadas por el equipo.
 
 ## Etapa 0
 

@@ -130,6 +130,8 @@ def _load_model(cfg, checkpoint_path: Path, device: str) -> tuple[PAHMEstimatorM
         device=device,
     )
     model.load_state_dict(checkpoint["model_state_dict"])
+    if physics_checkpoint:
+        model._load_calibrated_physics(physics_checkpoint, device)
     model.ode_model.use_residual = False
     model.eval()
     return model, checkpoint

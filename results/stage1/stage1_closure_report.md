@@ -113,6 +113,28 @@ Tensión de parsimonia detectada (`lambda_1`):
 - `lambda_1 = 0.01` (actual) → `τ_w` grande pero absorbe todo → 72.4 % MSE, 0/7 recuperación.
 
 **Estado:** el criterio de **MSE (FR-7) se cumple**; el de **recuperación física
-(NFR-6f) NO**. Pendiente: (1) verificar si la física congelada (α=20, β=0.5, γ=10) está
-calibrada — el ODE puro da 24° de error; (2) barrer `lambda_1` optimizando la
-**correlación sintética**, no el MSE. Ver `wind_validation/` para la validación previa.
+(NFR-6f) NO**.
+
+### Causa raíz CONFIRMADA: física congelada sin calibrar
+
+El checkpoint tenía la física en `α=20, β=0.5, γ=10` — **exactamente el `init`
+hardcodeado** de `pahm_fast.py`, nunca calibrado. Los checkpoints del baseline provisto
+(`pahm_fast_v2_best.pth`) tienen la física **ajustada a los datos**: `α≈174, β≈0.48, γ≈20`.
+La ganancia `α` estaba **~10× baja**. Prueba directa del ODE puro (sin viento) en test:
+
+| Física | RMSE |
+|---|---:|
+| Congelada (init 20/0.5/10) | 24.32° |
+| **Calibrada (174/0.48/19.9)** | **8.79°** |
+
+El ODE con física correcta (8.79°, sin viento) **ya supera** al estimador sobre física
+rota (12.77°). O sea, el 72.4 % era el estimador **compensando el error de ganancia**,
+no estimando viento → por eso 0/7 en recuperación.
+
+### Fix aplicado
+
+`PAHMEstimatorModel` ahora acepta `physics_checkpoint`: carga α,β,γ calibrados antes de
+congelar (CON-1 = congelar la *física conocida*). Config `configs/stage1_calibrated.json`
+(`physics_checkpoint=pahm_model/pahm_fast_v2_best.pth`). Reentrenamiento en
+`results/stage1/run_calibrated/`; re-validar con `eval_synthetic.py`. Secundario: barrer
+`lambda_1` optimizando correlación sintética. Ver `wind_validation/` para validación previa.

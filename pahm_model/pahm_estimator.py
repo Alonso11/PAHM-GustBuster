@@ -51,6 +51,7 @@ class PAHMEstimatorModel(nn.Module):
         freeze_physics: bool = True,
         use_residual: bool = True,
         tbptt_window: int = 0,
+        physics_checkpoint: str | None = None,
         device: str = "cpu",
     ) -> None:
         super().__init__()
@@ -71,6 +72,14 @@ class PAHMEstimatorModel(nn.Module):
         # --- Physics ODE cell (frozen in Stage 1) ---
         self.ode_model = PAHMFastModel(device=device, dt=dt)
 
+        # Carga la física CALIBRADA (α, β, γ ajustados a los datos) desde un
+        # checkpoint del baseline antes de congelar.  Sin esto se congela el
+        # init (α=20, β=0.5, γ=10), que está descalibrado (α real ~174): el
+        # estimador de viento terminaría compensando el error de ganancia en
+        # vez de estimar viento.  CON-1 pide congelar la *física conocida*.
+        if physics_checkpoint:
+            self._load_calibrated_physics(physics_checkpoint, device)
+
         if freeze_physics:
             self.ode_model.freeze_physics()
 
@@ -88,6 +97,34 @@ class PAHMEstimatorModel(nn.Module):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    def _load_calibrated_physics(self, checkpoint_path: str, device: str) -> None:
+        """Copia α, β, γ calibrados (log-space) desde un checkpoint del baseline.
+
+        Solo toca los parámetros físicos del ODE (`log_alpha/beta/gamma`); no
+        carga el residual_net ni nada más.  Acepta el formato de
+        ``PAHMFastModel.save_model`` (``{'state_dict': ...}``) o un state_dict
+        plano.  Las claves se buscan por sufijo para tolerar prefijos.
+        """
+        ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        state = ckpt.get("state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
+        cell = self.ode_model.cell
+        loaded = {}
+        with torch.no_grad():
+            for name in ("log_alpha", "log_beta", "log_gamma"):
+                key = next((k for k in state if k.endswith(name)), None)
+                if key is None:
+                    raise KeyError(
+                        f"'{name}' no está en {checkpoint_path}; no se puede "
+                        "cargar la física calibrada."
+                    )
+                getattr(cell, name).copy_(state[key].to(device))
+                loaded[name] = float(torch.exp(state[key]).item())
+        print(
+            f"  Física calibrada cargada de {checkpoint_path}: "
+            f"α={loaded['log_alpha']:.2f} β={loaded['log_beta']:.3f} "
+            f"γ={loaded['log_gamma']:.2f}"
+        )
 
     @staticmethod
     def _build_features(state: torch.Tensor, u: torch.Tensor) -> torch.Tensor:

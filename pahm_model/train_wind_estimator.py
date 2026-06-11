@@ -321,6 +321,7 @@ def main():
         freeze_physics=cfg.model.freeze_physics,
         use_residual=cfg.model.use_residual,
         tbptt_window=cfg.model.tbptt_window,
+        physics_checkpoint=cfg.model.physics_checkpoint,
         device=device,
     )
     model.train()

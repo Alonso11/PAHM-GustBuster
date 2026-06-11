@@ -57,6 +57,7 @@ class ModelConfig:
     use_residual: bool = False
     freeze_physics: bool = True
     tbptt_window: int = 0
+    physics_checkpoint: str | None = None
     device: str = "auto"
 
 
@@ -131,6 +132,7 @@ def load_config(path=None):
         use_residual=raw.get("use_residual", cfg.model.use_residual),
         freeze_physics=raw.get("freeze_physics", cfg.model.freeze_physics),
         tbptt_window=raw.get("tbptt_window", cfg.model.tbptt_window),
+        physics_checkpoint=raw.get("physics_checkpoint", cfg.model.physics_checkpoint),
         device=resolve_device(raw.get("device", cfg.model.device)),
     )
 

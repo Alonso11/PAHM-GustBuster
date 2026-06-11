@@ -9,3 +9,6 @@ wandb/
 models/*.zip
 models/checkpoints/
 checkpoints/
+
+# Excepción: el modelo final sí se versiona (14 MB) para que la demo corra sin W&B
+!models/boxing_dqn_final.zip

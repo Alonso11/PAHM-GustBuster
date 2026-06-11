@@ -2,9 +2,10 @@
 
 Modelo seleccionado: `boxing_dqn_final.zip` (1,000,000 pasos).
 
-Los pesos **no se versionan en Git** (los `.zip` están en `.gitignore`): el modelo final
-pesa ~14 MB y los checkpoints intermedios superan los 500 MB en conjunto. La fuente
-primaria es **Weights & Biases**.
+El **modelo final** `boxing_dqn_final.zip` (~14 MB) **sí está versionado** en esta
+carpeta, para que la demo funcione sin depender de W&B. El resto de los `.zip`
+(checkpoints intermedios, >500 MB en conjunto; modelos del sweep) **no** se versionan
+(siguen en `.gitignore`) y su fuente primaria es **Weights & Biases**.
 
 ## Fuente primaria (W&B)
 

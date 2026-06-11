@@ -4,6 +4,9 @@ This is the final evaluator for E1-18 / issue #22. It compares:
 
 * ``ode_pure``: frozen ODE with the generic residual disabled.
 * ``residual_baseline``: ODE with the checkpoint's residual network enabled.
+  Solo se incluye si el residual realmente se entreno (use_residual=true).
+  Con un checkpoint use_residual=false el residual sigue en su init y la fila
+  se OMITE para no reportar un ~0% engañoso.
 * ``wind_estimator``: ODE plus WindEstimator, with residual disabled so
   ``tau_w`` is the only learned correction.
 
@@ -117,6 +120,27 @@ def _load_checkpoint(path: Path, device: str) -> dict:
     return torch.load(path, map_location=device, weights_only=False)
 
 
+# La capa final del residual_net se inicializa en uniform(-1e-4, 1e-4) y solo
+# se entrena cuando use_residual=true.  La fila `residual_baseline` únicamente
+# tiene sentido si ese residual de verdad aprendió: con un checkpoint
+# entrenado con use_residual=false el residual sigue en su init y comparar
+# contra él es ruido (~0% de mejora) que confunde la tabla.
+_RESIDUAL_INIT_ABS_MAX = 1e-4
+
+
+def _residual_is_trained(checkpoint: dict) -> bool:
+    """True si el residual_net del checkpoint se entrenó (salió de su init)."""
+    state_dict = checkpoint["model_state_dict"]
+    weights = [
+        v for k, v in state_dict.items()
+        if "residual_net" in k and k.endswith("weight")
+    ]
+    if not weights:
+        return False
+    # Margen 10x sobre el init para distinguir "entrenado" de "en init".
+    return float(weights[-1].abs().max()) > 10 * _RESIDUAL_INIT_ABS_MAX
+
+
 def _build_estimator(cfg, checkpoint: dict, device: str, use_residual: bool) -> PAHMEstimatorModel:
     """Build and load the Stage 1 estimator with the requested residual mode."""
     model = PAHMEstimatorModel(
@@ -146,11 +170,15 @@ def _evaluate_trajectory(
     trajectory: Trajectory,
     cfg,
     pure_model: PAHMEstimatorModel,
-    residual_model: PAHMEstimatorModel,
+    residual_model: PAHMEstimatorModel | None,
     wind_model: PAHMEstimatorModel,
     device: str,
 ) -> dict[str, float]:
-    """Evaluate all three model variants on one trajectory."""
+    """Evaluate the model variants on one trajectory.
+
+    ``residual_model`` es *None* cuando el checkpoint no entrenó el residual;
+    en ese caso la fila ``residual_baseline`` se omite.
+    """
     u = trajectory.pwm.unsqueeze(0).to(device)
     target = trajectory.angle.unsqueeze(0).to(device)[:, 1:, :1]
     seq_len = u.shape[1]
@@ -160,17 +188,20 @@ def _evaluate_trajectory(
         pure_model.ode_model.use_residual = False
         pred_ode = pure_model.ode_model(time, u)[:, 1:, :1]
 
-        residual_model.ode_model.use_residual = True
-        pred_residual = residual_model.ode_model(time, u)[:, 1:, :1]
-
         wind_model.ode_model.use_residual = False
         pred_wind = wind_model(time, u)[:, 1:, :1]
 
-    return {
-        "ode_pure": _mse(pred_ode, target),
-        "residual_baseline": _mse(pred_residual, target),
-        "wind_estimator": _mse(pred_wind, target),
-    }
+        metrics = {
+            "ode_pure": _mse(pred_ode, target),
+            "wind_estimator": _mse(pred_wind, target),
+        }
+
+        if residual_model is not None:
+            residual_model.ode_model.use_residual = True
+            pred_residual = residual_model.ode_model(time, u)[:, 1:, :1]
+            metrics["residual_baseline"] = _mse(pred_residual, target)
+
+    return metrics
 
 
 def _make_row(
@@ -193,9 +224,12 @@ def _make_row(
     )
 
 
-def _average_rows(rows: list[MetricRow], angle_norm_slope: float) -> list[MetricRow]:
+def _average_rows(
+    rows: list[MetricRow],
+    angle_norm_slope: float,
+    models: list[str],
+) -> list[MetricRow]:
     averages: list[MetricRow] = []
-    models = ["ode_pure", "residual_baseline", "wind_estimator"]
     ode_mean = float(np.mean([row.mse for row in rows if row.model == "ode_pure"]))
 
     for model_name in models:
@@ -244,9 +278,28 @@ def evaluate(config_path: Path, checkpoint_path: Path, output_path: Path, device
     )
     checkpoint = _load_checkpoint(checkpoint_path, device)
 
+    # El residual solo aporta una comparación válida si de verdad se entrenó.
+    # Con un checkpoint use_residual=false sigue en su init, así que omitimos
+    # `residual_baseline` para no contaminar la tabla con un ~0% engañoso.
+    residual_trained = _residual_is_trained(checkpoint)
+    if residual_trained:
+        model_names = ["ode_pure", "residual_baseline", "wind_estimator"]
+    else:
+        model_names = ["ode_pure", "wind_estimator"]
+        print(
+            "AVISO: el residual_net de este checkpoint esta en su inicializacion "
+            "(no se entreno con use_residual=true).\n"
+            "       Se OMITE la fila 'residual_baseline': compararla seria ruido "
+            "(~0%). El numero relevante es 'wind_estimator' vs 'ode_pure'.",
+            file=sys.stderr,
+        )
+
     pure_model = _build_estimator(cfg, checkpoint, device, use_residual=False)
-    residual_model = _build_estimator(cfg, checkpoint, device, use_residual=True)
     wind_model = _build_estimator(cfg, checkpoint, device, use_residual=False)
+    residual_model = (
+        _build_estimator(cfg, checkpoint, device, use_residual=True)
+        if residual_trained else None
+    )
 
     rows: list[MetricRow] = []
     for trajectory in trajectories:
@@ -259,7 +312,7 @@ def evaluate(config_path: Path, checkpoint_path: Path, output_path: Path, device
             device,
         )
         ode_mse = metrics["ode_pure"]
-        for model_name in ["ode_pure", "residual_baseline", "wind_estimator"]:
+        for model_name in model_names:
             rows.append(
                 _make_row(
                     trajectory.file_name,
@@ -270,7 +323,7 @@ def evaluate(config_path: Path, checkpoint_path: Path, output_path: Path, device
                 )
             )
 
-    rows.extend(_average_rows(rows, angle_norm_slope))
+    rows.extend(_average_rows(rows, angle_norm_slope, model_names))
     _write_csv(rows, output_path)
     return rows
 

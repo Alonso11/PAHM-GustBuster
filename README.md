@@ -182,13 +182,17 @@ uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
 > (α=20, 24.3°) y por eso estaba inflado — el estimador compensaba el error de ganancia,
 > no estimaba viento.
 
-> ⚠️ **Caveat (NFR-6f):** la mejora de MSE **no** equivale a recuperación física del
-> viento. La validación sintética (`eval_synthetic.py` y `eval_synthetic_filter.py`)
-> **falla 0/7** (correlación ~−0.2) incluso con física calibrada y aun alimentando el
-> estado observado (modo filtro). Confirmado que **no es física ni convergencia** sino
-> el objetivo (el MSE no enseña la *forma* del viento). Ver el "HALLAZGO CRÍTICO" en
-> `results/stage1/stage1_closure_report.md`. **Solución en curso:** supervisión sintética
-> de forma (Idea 1, `configs/stage1_supervised.json`).
+> ✅ **NFR-6f (recuperación de viento) — RESUELTO.** El MSE en lazo abierto no enseña la
+> *forma* del viento; se agrega **supervisión sintética** (`synthetic_supervision.py`:
+> target `τ_true` conocido, entrada = 4 canales → CON-2 ✓; física calibrada congelada →
+> CON-1 ✓) + pre-entrenamiento + entrenamiento multi-longitud. Evaluado en **modo filtro**
+> (estado observado, como pide el PDF 5.2 — `eval_synthetic_filter.py`): **7/7**
+> (correlación 0.92–0.98). Checkpoint: `results/stage1/run_supervised_final/pretrained.pt`.
+>
+> Nota: hay un **trade-off** — el modelo *corrector* (`run_calibrated`, FR-7: +55.9 %)
+> usa `τ` chico; el *observador* (supervisado, NFR-6f: 7/7) usa `τ` = viento real. Se
+> entregan ambos artefactos. El test de recuperación válido es **modo filtro**, no lazo
+> abierto (ciego al viento). Detalle en `results/stage1/stage1_closure_report.md`.
 
 ### Sweep de hiperparámetros (W&B)
 

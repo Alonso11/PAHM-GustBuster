@@ -171,5 +171,39 @@ CON-2 restringe las **entradas**, no el **objetivo** de la pérdida. Propuestas:
 3. **Estructura angular** `τ̂ = g(θ)·v(t)²` (modulación por área efectiva del PDF) para
    reducir grados de libertad e interpretabilidad.
 
-Próximo paso: implementar la **Idea 1** como experimento decisivo. Estado: **FR-7 ✓,
-NFR-6f ✗ (en investigación).**
+### RESOLUCIÓN: NFR-6f resuelto con supervisión sintética (Idea 1)
+
+La **Idea 1 funciona**. Con supervisión sintética de forma (`synthetic_supervision.py`:
+target `τ_true` conocido, entrada = 4 canales → CON-2 ✓; física calibrada congelada →
+CON-1 ✓) + un pre-entrenamiento supervisado + entrenamiento multi-longitud
+`[600,1500,3000]`, el estimador **recupera el viento**:
+
+| Patrón | Pearson r | NRMSE | Pass |
+|---|---:|---:|:--:|
+| step / ramp | 0.97–0.98 | 0.31–0.50 | PASS |
+| sine 0.05/0.2 Hz | 0.98 / 0.92 | 0.27 / 0.52 | PASS |
+| gust 2s / 5s | 0.94 / 0.98 | 0.39 / 0.30 | PASS |
+
+**7/7** (corr 0.92–0.98). Checkpoint: `results/stage1/run_supervised_final/pretrained.pt`;
+evidencia: `wind_recovery_filter.txt`.
+
+#### Clave 1: el test válido es en MODO FILTRO, no en lazo abierto
+
+`eval_synthetic.py` corre el estimador en **lazo abierto** (re-simula desde el ángulo
+inicial), donde **nunca ve el viento** → es ciego a la perturbación por construcción
+(da 0/7 siempre). El PDF (5.2) pide inferir el viento *"de la historia reciente del
+estado **observado**"*. `eval_synthetic_filter.py` hace eso (teacher-forcing con el
+estado observado) y es el test correcto → **7/7**.
+
+#### Clave 2: trade-off FR-7 ↔ NFR-6f
+
+Son objetivos distintos del mismo estimador:
+- **FR-7** (predicción en lazo abierto) quiere `τ` chico → modelo `run_calibrated`
+  (+55.9 % MSE, 5.84°), pero recupera viento 0/7.
+- **NFR-6f** (observador de viento) quiere `τ̂ = viento real` → modelo supervisado
+  (7/7 filtro), pero su `τ` grande empeora la predicción en lazo abierto (−16.6 %).
+
+Se entregan **dos artefactos** según el uso: `run_calibrated/best_model.pt` (corrector,
+FR-7) y `run_supervised_final/pretrained.pt` (observador, NFR-6f).
+
+**Estado: FR-7 ✓ · NFR-6f ✓ · Etapa 1 COMPLETA.**

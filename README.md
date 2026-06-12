@@ -170,23 +170,25 @@ uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
   --output results/stage1/run_tbptt/comparison_table.csv --device cpu
 ```
 
-| Configuración | Setup | Mejora vs ODE puro (RMSE) |
-|---|---|---|
-| ODE pura | sin corrección | 0 % (24.3°) |
-| ODE + red residual (baseline) | referencia | ~48 % (17.5°) |
-| **ODE + estimador de viento** | residual OFF + TBPTT | **72.4 % (12.77°)** |
+| Configuración | Setup | RMSE | Mejora vs ODE puro |
+|---|---|---|---|
+| ODE pura (física **calibrada**) | α=174, β=0.48, γ=20 | 8.79° | 0 % |
+| **ODE + estimador de viento** | calibrado + residual OFF + TBPTT | **5.84°** | **55.94 %** |
 
-> Resultado final (`run_tbptt`, 100 épocas, mejor val 0.0197). El estimador de viento,
-> con el residual apagado y truncated BPTT, **supera** al baseline residual (FR-7 /
-> objetivo de Etapa 1): mejora consistente del 70–75 % en las 7 trayectorias de test.
-> Sin esas dos correcciones rendía solo ~1.3 %.
+> Resultado FR-7 (`run_calibrated`, física calibrada congelada). El estimador de viento
+> mejora **55.9 %** sobre la ODE pura **con física correcta** (8.79° → 5.84°). Este es el
+> número honesto: la física se carga calibrada desde `pahm_fast_v2_best.pth` antes de
+> congelar (CON-1). El "72.4 %" anterior comparaba contra una ODE **descalibrada**
+> (α=20, 24.3°) y por eso estaba inflado — el estimador compensaba el error de ganancia,
+> no estimaba viento.
 
 > ⚠️ **Caveat (NFR-6f):** la mejora de MSE **no** equivale a recuperación física del
-> viento. La validación sintética (`eval_synthetic.py`) sobre este checkpoint **falla
-> (0/7**, correlación ≤ 0.44): el estimador baja el MSE absorbiendo dinámica genérica,
-> no recuperando viento limpio. Ver el "HALLAZGO CRÍTICO" en
-> `results/stage1/stage1_closure_report.md`. **En investigación** (calibración de física
-> congelada + barrido de `lambda_1`).
+> viento. La validación sintética (`eval_synthetic.py` y `eval_synthetic_filter.py`)
+> **falla 0/7** (correlación ~−0.2) incluso con física calibrada y aun alimentando el
+> estado observado (modo filtro). Confirmado que **no es física ni convergencia** sino
+> el objetivo (el MSE no enseña la *forma* del viento). Ver el "HALLAZGO CRÍTICO" en
+> `results/stage1/stage1_closure_report.md`. **Solución en curso:** supervisión sintética
+> de forma (Idea 1, `configs/stage1_supervised.json`).
 
 ### Sweep de hiperparámetros (W&B)
 

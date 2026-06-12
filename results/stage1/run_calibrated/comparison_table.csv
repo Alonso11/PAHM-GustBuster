@@ -1,0 +1,17 @@
+file,split,model,mse,rmse_normalized,rmse_deg,improvement_vs_ode_pct
+Altos_3.csv,test,ode_pure,0.00822037,0.09066626,10.8800,0.0000
+Altos_3.csv,test,wind_estimator,0.00426061,0.06527333,7.8328,48.1701
+Altos_6.csv,test,ode_pure,0.00936409,0.09676822,11.6122,0.0000
+Altos_6.csv,test,wind_estimator,0.00501375,0.07080786,8.4969,46.4576
+BRandom4.csv,test,ode_pure,0.00490499,0.07003565,8.4043,0.0000
+BRandom4.csv,test,wind_estimator,0.00323772,0.05690097,6.8281,33.9913
+Data_6.csv,test,ode_pure,0.00622606,0.07890537,9.4686,0.0000
+Data_6.csv,test,wind_estimator,0.00120146,0.03466213,4.1595,80.7027
+Data_7.csv,test,ode_pure,0.00606251,0.07786212,9.3435,0.0000
+Data_7.csv,test,wind_estimator,0.00120185,0.03466775,4.1601,80.1757
+Rampa_2.csv,test,ode_pure,0.00129222,0.03594742,4.3137,0.0000
+Rampa_2.csv,test,wind_estimator,0.00076288,0.02762031,3.3144,40.9634
+Rampa_3.csv,test,ode_pure,0.00152220,0.03901537,4.6818,0.0000
+Rampa_3.csv,test,wind_estimator,0.00088366,0.02972634,3.5672,41.9488
+AVERAGE,test,ode_pure,0.00537035,0.07328266,8.7939,0.0000
+AVERAGE,test,wind_estimator,0.00236599,0.04864145,5.8370,55.9434

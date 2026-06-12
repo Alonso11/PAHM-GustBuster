@@ -76,6 +76,9 @@ class LossConfig:
     """Regularized loss weights."""
     lambda_1: float = 1.0
     lambda_2: float = 0.01
+    lambda_sup: float = 0.0          # peso de la supervisión sintética (0 = off)
+    n_synthetic: int = 64            # nº de trayectorias sintéticas de entrenamiento
+    synthetic_seq_len: int = 3000    # longitud de cada trayectoria sintética
 
 
 @dataclass
@@ -147,6 +150,9 @@ def load_config(path=None):
     cfg.loss = LossConfig(
         lambda_1=raw.get("lambda_1", cfg.loss.lambda_1),
         lambda_2=raw.get("lambda_2", cfg.loss.lambda_2),
+        lambda_sup=raw.get("lambda_sup", cfg.loss.lambda_sup),
+        n_synthetic=raw.get("n_synthetic", cfg.loss.n_synthetic),
+        synthetic_seq_len=raw.get("synthetic_seq_len", cfg.loss.synthetic_seq_len),
     )
 
     cfg.ode = ODEConfig(

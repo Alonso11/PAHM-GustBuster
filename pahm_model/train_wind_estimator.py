@@ -351,6 +351,25 @@ def main():
         lambda_2=cfg.loss.lambda_2,
     )
 
+    # --- Supervisión sintética de forma (Idea 1, NFR-6f) ---
+    # Enseña la FORMA del viento con un objetivo τ_true conocido, sin tocar las
+    # entradas (CON-2) ni la física congelada (CON-1).  Ver synthetic_supervision.py.
+    sup_set = None
+    if cfg.loss.lambda_sup > 0:
+        from synthetic_supervision import SyntheticSupervisionSet, supervised_loss
+        phys = model.get_physical_parameters()
+        a = next(v for k, v in phys.items() if k.startswith("alpha"))
+        b = next(v for k, v in phys.items() if k.startswith("beta"))
+        g = next(v for k, v in phys.items() if k.startswith("gamma"))
+        print(f"  Supervisión sintética: λ_sup={cfg.loss.lambda_sup}, "
+              f"{cfg.loss.n_synthetic} trayectorias (física α={a:.1f})")
+        sup_set = SyntheticSupervisionSet.build(
+            alpha=a, beta=b, gamma=g,
+            n_samples=cfg.loss.n_synthetic,
+            seq_len=cfg.loss.synthetic_seq_len,
+            dt=cfg.ode.dt, device=device, seed=cfg.seed + 1,
+        )
+
     # --- Reanudación (resume) ---
     # Si existe 'last.pt' se continúa el entrenamiento desde donde quedó:
     # se restauran pesos, optimizador, scheduler y los contadores de
@@ -373,9 +392,9 @@ def main():
               f"(best_val_loss={best_val_loss:.6f})")
 
     print(f"\n{'Epoch':>6}  {'Train Loss':>12}  {'Val Loss':>12}  "
-          f"{'L_recon':>10}  {'L_pars':>10}  {'L_smth':>10}  "
+          f"{'L_recon':>10}  {'L_pars':>10}  {'L_smth':>10}  {'L_sup':>10}  "
           f"{'LR':>10}  {'GradNorm':>8}  {'Time':>8}")
-    print("-" * 98)
+    print("-" * 110)
 
     for epoch in range(start_epoch, cfg.training.num_epochs):
         epoch_start = time.time()
@@ -384,6 +403,7 @@ def main():
         model.train()
         train_losses = []
         grad_norms = []
+        sup_losses = []
 
         for batch in train_loader:
             pwm_padded, lengths, angle_padded = batch
@@ -414,6 +434,14 @@ def main():
                 tau_w=model._last_tau_w,
                 mask=mask,
             )
+
+            # Supervisión sintética de forma (Idea 1): enseña τ̂ -> τ_true en
+            # modo filtro sobre estado observado.  Entrada = 4 canales (CON-2 ✓).
+            if sup_set is not None:
+                sf, st = sup_set.sample(cfg.data.batch_size)
+                l_sup = supervised_loss(model.wind_estimator, sf, st)
+                loss_total = loss_total + cfg.loss.lambda_sup * l_sup
+                sup_losses.append(l_sup.item())
 
             loss_total.backward()
 
@@ -465,11 +493,13 @@ def main():
         avg_l_pars = np.mean(val_components["l_parsimony"])
         avg_l_smth = np.mean(val_components["l_smooth"])
         avg_grad_norm = np.mean(grad_norms)
+        avg_l_sup = np.mean(sup_losses) if sup_losses else 0.0
         current_lr = scheduler.get_last_lr()[0]
         elapsed = time.time() - epoch_start
 
         print(f"{epoch:>6}  {avg_train_loss:>12.6f}  {avg_val_loss:>12.6f}  "
               f"{avg_l_recon:>10.6f}  {avg_l_pars:>10.6f}  {avg_l_smth:>10.6f}  "
+              f"{avg_l_sup:>10.6f}  "
               f"{current_lr:>10.2e}  {avg_grad_norm:>8.3f}  {elapsed:>7.1f}s")
 
         # --- W&B logging ---

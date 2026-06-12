@@ -44,9 +44,9 @@
     "_comment_loss": "Idea 1 — supervisión sintética de forma (NFR-6f). lambda_sup pesa\n    el término MSE(tau_hat, tau_true) sobre vientos sintéticos ALEATORIOS (los 7\n    patrones fijos de eval_synthetic quedan como test held-out). Entrada = 4 canales\n    (CON-2 ok); tau_true es el viento inyectado, no r(t).",
     "lambda_1": 0.01,
     "lambda_2": 0.01,
-    "lambda_sup": 0.001,
+    "lambda_sup": 0.1,
     "n_synthetic": 64,
-    "synthetic_seq_len": 3000,
+    "synthetic_seq_len": 600,
 
     "_comment_ode": "ODE solver parameters",
     "dt": 0.02,

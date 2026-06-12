@@ -69,6 +69,7 @@ class TrainingConfig:
     num_epochs: int = 100
     warmup_epochs: int = 20
     patience: int = 15
+    grad_clip_max_norm: float = 1.0
 
 
 @dataclass
@@ -145,6 +146,7 @@ def load_config(path=None):
         num_epochs=raw.get("num_epochs", cfg.training.num_epochs),
         warmup_epochs=raw.get("warmup_epochs", cfg.training.warmup_epochs),
         patience=raw.get("patience", cfg.training.patience),
+        grad_clip_max_norm=raw.get("grad_clip_max_norm", cfg.training.grad_clip_max_norm),
     )
 
     cfg.loss = LossConfig(

@@ -449,7 +449,7 @@ def main():
             # largas (Altos_*.csv tiene ~24k pasos con BPTT completo).
             # max_norm=1.0 es un valor conservador estándar para RNNs.
             grad_norm = torch.nn.utils.clip_grad_norm_(
-                trainable_params, max_norm=1.0
+                trainable_params, max_norm=cfg.training.grad_clip_max_norm
             )
 
             optimizer.step()

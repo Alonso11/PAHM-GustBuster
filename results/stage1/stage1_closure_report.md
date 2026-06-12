@@ -136,5 +136,40 @@ no estimando viento → por eso 0/7 en recuperación.
 `PAHMEstimatorModel` ahora acepta `physics_checkpoint`: carga α,β,γ calibrados antes de
 congelar (CON-1 = congelar la *física conocida*). Config `configs/stage1_calibrated.json`
 (`physics_checkpoint=pahm_model/pahm_fast_v2_best.pth`). Reentrenamiento en
-`results/stage1/run_calibrated/`; re-validar con `eval_synthetic.py`. Secundario: barrer
-`lambda_1` optimizando correlación sintética. Ver `wind_validation/` para validación previa.
+`results/stage1/run_calibrated/`; re-validar con `eval_synthetic.py`. Ver
+`wind_validation/` para validación previa.
+
+### Resultado tras calibrar: la recuperación SIGUE fallando (0/7)
+
+El run con física calibrada **tampoco recupera viento** (`eval_synthetic` 0/7;
+correlación ~−0.18 step, ~0 sine). La física era necesaria (arregló la ganancia y la
+parsimonia: `L_pars` ~0.0005, `τ_w` chico) pero **no suficiente**.
+
+Descartamos que sea artefacto del evaluador: implementamos un **modo filtro**
+(`eval_synthetic_filter.py`) que alimenta al estimador el **estado observado windy**
+(en vez del auto-rollout en lazo abierto) — da **los mismos 0/7** (corr ~−0.18). Así que
+el modelo **genuinamente no recupera viento**, en ningún modo de evaluación.
+
+### Causa de fondo
+
+Con física conocida, el viento es algebraicamente exacto:
+`τ_w = θ̈ − (α·u² − β·θ̇ − γ·sin θ)`, es decir requiere `θ̈`. Pero (1) el GRU solo recibe
+`[sinθ, cosθ, θ̇, u]` y **CON-2 prohíbe** pasarle el residuo `r(t)` que lo daría directo;
+(2) el entrenamiento en **lazo abierto optimiza MSE de θ**, no la *forma* de `τ_w` → el
+estimador aprende una **corrección promedio dependiente del estado**, no un observador de
+viento. Un sweep de `lambda_1` no arregla esto (la correlación es de forma/signo, no de escala).
+
+### Alternativas propuestas (respetan CON-1 y CON-2)
+
+CON-2 restringe las **entradas**, no el **objetivo** de la pérdida. Propuestas:
+
+1. **Supervisión sintética de forma** (limpia): entrenar también con trayectorias de
+   `τ_true` conocido y un término `λ_w·‖τ̂ − τ_true‖²`. Entrada = 4 canales (CON-2 ✓);
+   `τ_true` es el viento inyectado, no `r(t)`.
+2. **Inversión física en datos reales**: target `τ_phys = θ̈_obs − (α·u² − β·θ̇ − γ·sin θ)`
+   con `θ̈` del spline cúbico. CON-2 ✓ (es *target*, calculado offline, no input).
+3. **Estructura angular** `τ̂ = g(θ)·v(t)²` (modulación por área efectiva del PDF) para
+   reducir grados de libertad e interpretabilidad.
+
+Próximo paso: implementar la **Idea 1** como experimento decisivo. Estado: **FR-7 ✓,
+NFR-6f ✗ (en investigación).**

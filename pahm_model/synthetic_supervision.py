@@ -66,14 +66,16 @@ def make_random_wind(seq_len: int, dt: float, rng: np.random.Generator) -> np.nd
 
 @dataclass
 class SyntheticSupervisionSet:
-    """Conjunto fijo de pares (features_obs, τ_true) para la supervisión.
+    """Pares (features_obs, τ_true) para la supervisión, agrupados por longitud.
 
-    Se precomputa una vez con la física calibrada del modelo.  ``features`` tiene
-    forma (N, seq_len, 4) y ``tau`` (N, seq_len, 1).
+    Se precomputa con la física calibrada.  ``groups`` es una lista de tuplas
+    ``(features (N,seq,4), tau (N,seq,1))``, una por cada longitud de secuencia.
+    Entrenar con varias longitudes evita el sobreajuste a una longitud fija
+    (el estimador debe recuperar viento en trayectorias de cualquier duración).
+    Cada mini-batch usa una sola longitud => sin padding.
     """
 
-    features: torch.Tensor
-    tau: torch.Tensor
+    groups: list  # list[tuple[torch.Tensor, torch.Tensor]]
 
     @classmethod
     def build(
@@ -82,35 +84,44 @@ class SyntheticSupervisionSet:
         beta: float,
         gamma: float,
         n_samples: int,
-        seq_len: int,
+        seq_lens,
         dt: float,
         device: str,
         seed: int = 1234,
     ) -> "SyntheticSupervisionSet":
         rng = np.random.default_rng(seed)
-        feats, taus = [], []
-        for _ in range(n_samples):
-            u_const = float(rng.uniform(0.2, 0.7))
-            cfg = TrajectoryConfig(seq_len=seq_len, dt=dt, u_constant=u_const)
-            gen = TrajectoryGenerator(alpha=alpha, beta=beta, gamma=gamma, cfg=cfg)
-            tau_true = make_random_wind(seq_len, dt, rng)
-            theta, u_seq = gen.generate(tau_true)
-            theta_dot = np.gradient(theta, dt)
-            f = np.stack(
-                [np.sin(theta), np.cos(theta), theta_dot, u_seq[:, 0]], axis=-1
-            )
-            feats.append(f)
-            taus.append(tau_true[:, None])
-        features = torch.tensor(np.stack(feats), dtype=torch.float32, device=device)
-        tau = torch.tensor(np.stack(taus), dtype=torch.float32, device=device)
-        return cls(features=features, tau=tau)
+        if isinstance(seq_lens, int):
+            seq_lens = [seq_lens]
+        per = max(1, n_samples // len(seq_lens))
+        groups = []
+        for seq_len in seq_lens:
+            feats, taus = [], []
+            for _ in range(per):
+                u_const = float(rng.uniform(0.2, 0.7))
+                cfg = TrajectoryConfig(seq_len=seq_len, dt=dt, u_constant=u_const)
+                gen = TrajectoryGenerator(alpha=alpha, beta=beta, gamma=gamma, cfg=cfg)
+                tau_true = make_random_wind(seq_len, dt, rng)
+                theta, u_seq = gen.generate(tau_true)
+                theta_dot = np.gradient(theta, dt)
+                f = np.stack(
+                    [np.sin(theta), np.cos(theta), theta_dot, u_seq[:, 0]], axis=-1
+                )
+                feats.append(f)
+                taus.append(tau_true[:, None])
+            groups.append((
+                torch.tensor(np.stack(feats), dtype=torch.float32, device=device),
+                torch.tensor(np.stack(taus), dtype=torch.float32, device=device),
+            ))
+        return cls(groups=groups)
 
     def sample(self, batch_size: int, generator: torch.Generator | None = None):
-        """Devuelve un mini-batch aleatorio (features, tau)."""
-        n = self.features.shape[0]
+        """Mini-batch aleatorio de una longitud aleatoria (features, tau)."""
+        gi = int(torch.randint(0, len(self.groups), (1,), generator=generator))
+        feats, tau = self.groups[gi]
+        n = feats.shape[0]
         idx = torch.randint(0, n, (min(batch_size, n),), generator=generator,
-                            device=self.features.device)
-        return self.features[idx], self.tau[idx]
+                            device=feats.device)
+        return feats[idx], tau[idx]
 
 
 def supervised_loss(

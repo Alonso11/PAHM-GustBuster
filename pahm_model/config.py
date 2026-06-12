@@ -78,8 +78,10 @@ class LossConfig:
     lambda_1: float = 1.0
     lambda_2: float = 0.01
     lambda_sup: float = 0.0          # peso de la supervisión sintética (0 = off)
-    n_synthetic: int = 64            # nº de trayectorias sintéticas de entrenamiento
-    synthetic_seq_len: int = 3000    # longitud de cada trayectoria sintética
+    n_synthetic: int = 64            # nº total de trayectorias sintéticas (se reparte por longitud)
+    synthetic_seq_lens: list = field(default_factory=lambda: [600])  # longitudes a entrenar
+    synthetic_pretrain_steps: int = 0  # pasos de pre-entrenamiento supervisado (0 = off)
+    synthetic_pretrain_lr: float = 3e-3
 
 
 @dataclass
@@ -154,7 +156,12 @@ def load_config(path=None):
         lambda_2=raw.get("lambda_2", cfg.loss.lambda_2),
         lambda_sup=raw.get("lambda_sup", cfg.loss.lambda_sup),
         n_synthetic=raw.get("n_synthetic", cfg.loss.n_synthetic),
-        synthetic_seq_len=raw.get("synthetic_seq_len", cfg.loss.synthetic_seq_len),
+        synthetic_seq_lens=raw.get(
+            "synthetic_seq_lens",
+            [raw["synthetic_seq_len"]] if "synthetic_seq_len" in raw
+            else cfg.loss.synthetic_seq_lens),
+        synthetic_pretrain_steps=raw.get("synthetic_pretrain_steps", cfg.loss.synthetic_pretrain_steps),
+        synthetic_pretrain_lr=raw.get("synthetic_pretrain_lr", cfg.loss.synthetic_pretrain_lr),
     )
 
     cfg.ode = ODEConfig(

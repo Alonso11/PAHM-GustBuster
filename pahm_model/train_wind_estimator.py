@@ -362,13 +362,44 @@ def main():
         b = next(v for k, v in phys.items() if k.startswith("beta"))
         g = next(v for k, v in phys.items() if k.startswith("gamma"))
         print(f"  Supervisión sintética: λ_sup={cfg.loss.lambda_sup}, "
-              f"{cfg.loss.n_synthetic} trayectorias (física α={a:.1f})")
+              f"{cfg.loss.n_synthetic} trayectorias, longitudes={cfg.loss.synthetic_seq_lens} "
+              f"(física α={a:.1f})")
         sup_set = SyntheticSupervisionSet.build(
             alpha=a, beta=b, gamma=g,
             n_samples=cfg.loss.n_synthetic,
-            seq_len=cfg.loss.synthetic_seq_len,
+            seq_lens=cfg.loss.synthetic_seq_lens,
             dt=cfg.ode.dt, device=device, seed=cfg.seed + 1,
         )
+
+        # Pre-entrenamiento supervisado puro: lleva al estimador a recuperar la
+        # forma del viento ANTES del loop principal (que mezcla recon y aprende
+        # lento).  Reproduce el test aislado que sí converge (lr alto, sin recon).
+        if cfg.loss.synthetic_pretrain_steps > 0:
+            print(f"  Pre-entrenamiento supervisado: "
+                  f"{cfg.loss.synthetic_pretrain_steps} pasos, lr={cfg.loss.synthetic_pretrain_lr}")
+            pre_opt = torch.optim.Adam(
+                model.wind_estimator.parameters(), lr=cfg.loss.synthetic_pretrain_lr)
+            pre_sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+                pre_opt, T_max=cfg.loss.synthetic_pretrain_steps, eta_min=1e-4)
+            model.train()
+            for it in range(cfg.loss.synthetic_pretrain_steps):
+                sf, st = sup_set.sample(16)
+                pre_opt.zero_grad()
+                l_pre = supervised_loss(model.wind_estimator, sf, st)
+                l_pre.backward()
+                pre_opt.step()
+                pre_sched.step()
+                if (it + 1) % 100 == 0:
+                    print(f"    pretrain {it + 1:5d}: L_sup={float(l_pre):.4f}")
+            os.makedirs(cfg.checkpoint_dir, exist_ok=True)
+            torch.save({"model_state_dict": model.state_dict(),
+                        "config": {"cell_type": cfg.model.cell_type,
+                                   "hidden_size": cfg.model.hidden_size,
+                                   "num_layers": cfg.model.num_layers,
+                                   "device": device, "dt": cfg.ode.dt}},
+                       os.path.join(cfg.checkpoint_dir, "pretrained.pt"))
+            print(f"  Checkpoint pre-entrenado guardado: "
+                  f"{os.path.join(cfg.checkpoint_dir, 'pretrained.pt')}")
 
     # --- Reanudación (resume) ---
     # Si existe 'last.pt' se continúa el entrenamiento desde donde quedó:

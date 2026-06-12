@@ -46,8 +46,10 @@
     "lambda_1": 0.01,
     "lambda_2": 0.01,
     "lambda_sup": 0.1,
-    "n_synthetic": 64,
-    "synthetic_seq_len": 600,
+    "n_synthetic": 120,
+    "synthetic_seq_lens": [600, 1500, 3000],
+    "synthetic_pretrain_steps": 1500,
+    "synthetic_pretrain_lr": 3e-3,
 
     "_comment_ode": "ODE solver parameters",
     "dt": 0.02,

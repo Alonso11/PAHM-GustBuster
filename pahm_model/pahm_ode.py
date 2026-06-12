@@ -127,7 +127,7 @@ class PAHMHybridODE(nn.Module):
         torch.save({'state_dict': self.state_dict(), 'physics': self.get_physical_parameters()}, path)
 
     def load_model(self, path):
-        checkpoint = torch.load(path, map_location=self.device)
+        checkpoint = torch.load(path, map_location=self.device, weights_only=False)
         self.load_state_dict(checkpoint['state_dict'])
         return checkpoint.get('physics', {})
     

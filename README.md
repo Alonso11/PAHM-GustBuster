@@ -49,16 +49,21 @@ pahm_model/
 ├── evaluate_stage1.py           # Comparación ODE vs residual vs viento, MSE lazo abierto (FR-7)
 ├── evaluate_wind_recovery.py    # Recuperación de viento sintético + plausibilidad real
 ├── eval_synthetic.py            # Evaluación sintética (NFR-6f)
+├── generate_synthetic_wind.py   # Generador de trayectorias sintéticas con tau_w conocido
 ├── dataloader.py                # PAHMDataset original
 ├── utils.py                     # Solvers e interpolación
 ├── tests/
 │   ├── test_freeze_physics.py   # 12 tests CON-1
 │   ├── test_wind_estimator.py   # 26 tests (Leo) formas, CON-2
-│   └── test_estimator_model.py  # 7 tests tau_w + gradientes
+│   ├── test_estimator_model.py  # 7 tests tau_w + gradientes
+│   ├── test_evaluate_stage1.py
+│   ├── test_evaluate_wind_recovery.py
+│   └── test_generate_synthetic_wind.py
 
 configs/
 ├── stage1_config.json           # Config base de Etapa 1 (residual OFF, física congelada)
 ├── stage1_tbptt.json            # Variante con truncated BPTT (tbptt_window=200)
+├── stage1_calibrated.json       # Variante para reentrenar con física calibrada
 └── sweep_stage1.yaml            # Barrido de hiperparámetros W&B (--sweep)
 
 results/stage1/
@@ -66,6 +71,9 @@ results/stage1/
 ├── splits.json                  # Particiones reproducibles (seed=425)
 ├── baselines/                   # MSE por trayectoria (mean=618.73)
 ├── residuals/                   # RMSE por trayectoria (mean=23.52°)
+├── run_tbptt/                   # Entrenamiento/evaluación TBPTT adoptado como baseline
+├── wind_validation/             # Evidencia histórica #21: recuperación/plausibilidad
+├── stage1_closure_report.md     # Evidencia de cierre #20
 └── comparison_table.csv         # Tabla comparativa de evaluación (FR-7)
 ```
 
@@ -84,6 +92,9 @@ El modelo **PAHMFastModel** y **PAHMHybridODE** operan internamente en **radiane
 ```bash
 # Todas las pruebas unitarias
 uv run pytest pahm_model/tests/ -v
+
+# Lint/estilo estático
+uv run ruff check pahm_model
 
 # Verificación end-to-end del pipeline completo (datos → modelo)
 uv run python scripts/verify_pipeline.py

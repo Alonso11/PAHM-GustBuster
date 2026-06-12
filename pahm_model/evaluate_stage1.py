@@ -143,6 +143,10 @@ def _residual_is_trained(checkpoint: dict) -> bool:
 
 def _build_estimator(cfg, checkpoint: dict, device: str, use_residual: bool) -> PAHMEstimatorModel:
     """Build and load the Stage 1 estimator with the requested residual mode."""
+    physics_checkpoint = cfg.model.physics_checkpoint
+    if physics_checkpoint:
+        physics_checkpoint = str(_resolve_path(physics_checkpoint))
+
     model = PAHMEstimatorModel(
         dt=cfg.ode.dt,
         hidden_size=cfg.model.hidden_size,
@@ -150,9 +154,13 @@ def _build_estimator(cfg, checkpoint: dict, device: str, use_residual: bool) -> 
         cell_type=cfg.model.cell_type,
         freeze_physics=cfg.model.freeze_physics,
         use_residual=use_residual,
+        tbptt_window=cfg.model.tbptt_window,
+        physics_checkpoint=physics_checkpoint,
         device=device,
     )
     model.load_state_dict(checkpoint["model_state_dict"])
+    if physics_checkpoint:
+        model._load_calibrated_physics(physics_checkpoint, device)
     model.ode_model.use_residual = use_residual
     model.eval()
     return model

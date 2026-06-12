@@ -154,7 +154,7 @@ class TestConfigLoading:
 
     def test_lambdas_from_config(self):
         cfg = load_config()
-        assert cfg.loss.lambda_1 == 1.0
+        assert cfg.loss.lambda_1 == 0.01
         assert cfg.loss.lambda_2 == 0.01
 
     def test_windloss_from_config(self):

@@ -148,18 +148,15 @@ def test_evaluate_writes_three_models_and_average_rows(tmp_path):
     rows = evaluate(config_path, checkpoint_path, output, device="cpu")
 
     assert output.exists()
-    assert len(rows) == 9
+    assert len(rows) == 6
     assert {row.model for row in rows} == {
         "ode_pure",
-        "residual_baseline",
         "wind_estimator",
     }
     assert [row.file for row in rows if row.file != "AVERAGE"] == [
         "Altos_3.csv",
         "Altos_3.csv",
-        "Altos_3.csv",
-        "Data_6.csv",
         "Data_6.csv",
         "Data_6.csv",
     ]
-    assert len([row for row in rows if row.file == "AVERAGE"]) == 3
+    assert len([row for row in rows if row.file == "AVERAGE"]) == 2

@@ -40,9 +40,9 @@ import json
 import os
 import sys
 import time
-from functools import partial
 
 import numpy as np
+import gymnasium as gym
 
 # ── SB3 ──────────────────────────────────────────────────────────────────────
 from stable_baselines3 import PPO, SAC, A2C
@@ -51,8 +51,7 @@ from stable_baselines3.common.callbacks import (
     EvalCallback,
     CallbackList,
 )
-from stable_baselines3.common.env_util import make_vec_env
-from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
+from stable_baselines3.common.vec_env import SubprocVecEnv
 from stable_baselines3.common.monitor import Monitor
 
 # ── Entorno propio ────────────────────────────────────────────────────────────
@@ -97,27 +96,24 @@ def make_env(
 # Wrapper para aleatorizar patrón de viento y setpoint en cada episodio
 # ─────────────────────────────────────────────────────────────────────────────
 
-class WindRandomizationWrapper:
-    """Intercala reset() del entorno para aleatorizar viento y setpoint."""
+class WindRandomizationWrapper(gym.Wrapper):
+    """Wrapper que aleatoriza viento y setpoint en cada reset().
+
+    Para el modo naive (use_wind=False) sólo aplica Domain Randomization
+    del estado inicial. Para robust además rota el patrón de viento.
+    """
 
     def __init__(self, env, use_wind: bool, rng: np.random.Generator):
-        self._env = env
+        super().__init__(env)
         self.use_wind = use_wind
         self._rng = rng
-        # Delegar todos los atributos al entorno envuelto
-        self.__class__ = type(
-            "WrappedEnv", (self.__class__, type(env)), {}
-        )
 
     def reset(self, **kwargs):
         options = kwargs.pop("options", {})
         options["randomize"] = True
         if self.use_wind:
             options["wind_pattern"] = self._rng.choice(WIND_PATTERNS)
-        return self._env.reset(options=options, **kwargs)
-
-    def __getattr__(self, name):
-        return getattr(self._env, name)
+        return self.env.reset(options=options, **kwargs)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -195,38 +191,37 @@ def main():
         except Exception as e:
             print(f"⚠️  W&B falló: {e}. Continuando sin telemetría.")
 
-    # ── Entornos de entrenamiento (SubprocVecEnv) ─────────────────────────────
-    env_fns = [
+    # ── Entornos de entrenamiento (SubprocVecEnv + WindRandomizationWrapper) ──
+    # NOTA: env_fns se construye explícitamente y se envuelve con el wrapper
+    # de randomización para que cada reset() aleatorice viento y setpoint.
+    # Esto es lo que distingue al entrenamiento "robust" del "naive".
+    base_env_fns = [
         make_env(model_path, config_path, use_wind, args.seed, i)
         for i in range(args.n_envs)
     ]
-    vec_env = make_vec_env(
-        lambda: PAHMRLEnv(
-            model_path=model_path,
-            render_mode=None,
-            config_path=config_path,
-            use_wind=use_wind,
-            wind_seed=args.seed,
-        ),
-        n_envs=args.n_envs,
-        seed=args.seed,
-        vec_env_cls=SubprocVecEnv,
-        wrapper_class=Monitor,
-    )
 
-    # ── Entorno de evaluación (único, determinista) ───────────────────────────
-    eval_env = make_vec_env(
-        lambda: PAHMRLEnv(
+    def make_wrapped_env(fn, rank):
+        def _init():
+            env = fn()
+            rng = np.random.default_rng(args.seed + rank)
+            return WindRandomizationWrapper(env, use_wind=use_wind, rng=rng)
+        return _init
+
+    wrapped_fns = [make_wrapped_env(fn, i) for i, fn in enumerate(base_env_fns)]
+    vec_env = SubprocVecEnv(wrapped_fns)
+
+    # ── Entorno de evaluación (único, determinista, sin randomización) ────────
+    def make_eval_env():
+        env = PAHMRLEnv(
             model_path=model_path,
             render_mode=None,
             config_path=config_path,
             use_wind=use_wind,
             wind_seed=args.seed + 9999,
-        ),
-        n_envs=1,
-        seed=args.seed + 1,
-        wrapper_class=Monitor,
-    )
+        )
+        return Monitor(env)
+
+    eval_env = SubprocVecEnv([make_eval_env])
 
     # ── Callbacks ─────────────────────────────────────────────────────────────
     checkpoint_cb = CheckpointCallback(

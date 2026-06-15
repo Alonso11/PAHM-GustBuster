@@ -1,0 +1,82 @@
+{
+  "_comment": "Stage-2 configuration — Unsupervised perturbation representation (FR-8 to FR-11)",
+  "_version": "1.0.0",
+
+  "stage2": {
+
+    "seed": 42,
+
+    "data": {
+      "data_dir":    "data/data",
+      "time_col":    0,
+      "pwm_col":     2,
+      "angle_col":   3,
+      "angle_unit":  "degrees",
+      "dt_fallback": 0.02,
+      "prepadding":  1500
+    },
+
+    "checkpoint": {
+      "stage1_path":  "results/stage1/checkpoints/best_model.pt",
+      "ode_path":     "pahm_model/pahm_ode_v4_best.pth",
+      "pretrained_path": "results/stage1/run_supervised_final/pretrained.pt"
+    },
+
+    "wind_estimator": {
+      "hidden_size": 64,
+      "num_layers":  1,
+      "cell_type":   "GRU"
+    },
+
+    "output": {
+      "wind_signals_dir":   "data/wind_signals",
+      "features_dir":       "data/wind_features",
+      "synthetic_dir":      "data/synthetic_wind",
+      "models_dir":         "results/stage2/models",
+      "figures_dir":        "results/stage2/figures",
+      "reports_dir":        "results/stage2/reports"
+    },
+
+    "feature_extraction": {
+      "window_size":    100,
+      "hop_size":       25,
+      "features": [
+        "mean", "std", "min", "max",
+        "abs_mean", "rms",
+        "energy", "zero_crossings",
+        "skewness", "kurtosis",
+        "peak_to_peak", "iqr"
+      ]
+    },
+
+    "gmm": {
+      "n_components_range": [2, 3, 4, 5, 6, 7, 8],
+      "covariance_type": "full",
+      "n_init": 5,
+      "max_iter": 300,
+      "bic_criterion": true
+    },
+
+    "vae": {
+      "latent_dim": 4,
+      "hidden_dims": [64, 32],
+      "beta": 1.0,
+      "learning_rate": 1e-3,
+      "batch_size": 32,
+      "epochs": 100,
+      "latent_dim_search": [2, 4, 8, 16]
+    },
+
+    "validation": {
+      "synthetic_patterns": ["calm", "gust", "sustained", "turbulent"],
+      "n_synthetic_per_pattern": 10,
+      "ari_nmi_threshold": 0.3
+    },
+
+    "wandb": {
+      "project":  "pahm-stage2",
+      "entity":   null,
+      "tags":     ["stage2", "unsupervised", "wind"]
+    }
+  }
+}

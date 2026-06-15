@@ -1,0 +1,95 @@
+# W&B Sweep — Stage 1: Wind Estimator (Issue #17)
+#
+# Objetivo: encontrar la combinación de hiperparámetros que minimice
+# val/l_recon (MSE de reconstrucción) sin colapsar tau_w a cero.
+#
+# Uso:
+#   wandb sweep configs/sweep_config.yaml          # registra el sweep → imprime SWEEP_ID
+#   wandb agent <SWEEP_ID> --count 20              # lanza agentes locales
+#   uv run python pahm_model/train_wind_estimator.py --config configs/stage1_config.json --sweep
+#
+# El script train_wind_estimator.py ya soporta --sweep:
+#   - Lee hiperparámetros desde wandb.config
+#   - Aísla checkpoints por run ID (sin colisiones entre trials)
+#   - Nunca reanuda runs previos en modo sweep
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# ESTRATEGIA DE BÚSQUEDA
+# ─────────────────────────────────────────────────────────────────────────────
+# Método: Bayes (Gaussian Process) — eficiente para ≤6 parámetros continuos.
+# Presupuesto: 20–30 trials (suficiente para explorar el espacio con Bayes).
+# Parada anticipada: HyperBand con max_iter=100 épocas — aborta trials que
+# no mejoran en los primeros 20 épocas para ahorrar cómputo.
+
+program: pahm_model/train_wind_estimator.py
+
+method: bayes
+
+metric:
+  name: val/l_recon        # MSE de reconstrucción en validación (sin regularización)
+  goal: minimize
+
+# Parada anticipada por HyperBand: cancela runs que van mal en las primeras
+# épocas. s=1 → compara en épocas 3, 9, 27, 81 (potencias de 3 × bracket).
+early_terminate:
+  type: hyperband
+  max_iter: 100
+  s: 1
+
+parameters:
+
+  # ── Parsimonia: el parámetro más crítico ──────────────────────────────────
+  # Con lambda_1=1.0 (default) el estimador nunca sale de tau_w≈0.
+  # Escala logarítmica: el efecto sobre el gradiente es multiplicativo.
+  lambda_1:
+    distribution: log_uniform_values
+    min: 0.0001   # 1e-4: parsimonia casi desactivada
+    max: 0.1      # 1e-1: aún penaliza pero no aplasta
+
+  # ── Suavidad temporal ─────────────────────────────────────────────────────
+  # Penaliza ||Δτ̂_w||² — separa ráfagas reales (suaves) de ruido (brusco).
+  # Menos crítico que lambda_1, pero afecta la interpretabilidad de la señal.
+  lambda_2:
+    distribution: log_uniform_values
+    min: 0.001    # suavidad mínima
+    max: 0.05     # suavidad fuerte (puede enlentecer la respuesta a ráfagas)
+
+  # ── Capacidad de la GRU/LSTM ──────────────────────────────────────────────
+  # 64: default; puede ser insuficiente para la dinámica sostenida de Altos.
+  # 128: ~4× parámetros en la RNN, pero la red sigue siendo pequeña (<50k params).
+  hidden_size:
+    values: [64, 128]
+
+  # ── Tipo de celda recurrente ──────────────────────────────────────────────
+  # LSTM tiene compuertas de olvido explícitas → mejor para perturbaciones largas.
+  # GRU es más rápido de entrenar y puede ser suficiente para BRandom/Control.
+  cell_type:
+    values: ["gru", "lstm"]
+
+  # ── Tasa de aprendizaje ───────────────────────────────────────────────────
+  # Rango estrecho alrededor del default (1e-3). Con warmup el valor exacto
+  # importa menos, pero valores muy altos pueden desestabilizar la RNN.
+  learning_rate:
+    distribution: log_uniform_values
+    min: 0.0005   # 5e-4
+    max: 0.002    # 2e-3
+
+  # ── Épocas de warmup ──────────────────────────────────────────────────────
+  # Con num_epochs=100 y patience=15, warmup=20 consume el 20% del presupuesto
+  # antes de que el LR llegue al máximo. Reducir a 5–10 para llegar más rápido
+  # al régimen de entrenamiento completo.
+  warmup_epochs:
+    values: [5, 10]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PARÁMETROS FIJOS (no incluidos en el sweep)
+# ─────────────────────────────────────────────────────────────────────────────
+# Los siguientes parámetros se mantienen fijos en stage1_config.json:
+#   - freeze_physics: true          (CON-1: no re-entrenar alpha/beta/gamma)
+#   - use_residual: false           (Stage 1: solo WindEstimator compensa la física)
+#   - num_layers: 1                 (añadir capas sin fijar lambda_1 no ayuda)
+#   - batch_size: 4                 (limitado por BucketBatchSampler + secuencias largas)
+#   - dt: 0.02                      (fijo por los datos reales)
+#   - num_epochs: 100               (early_terminate controla el presupuesto real)
+#   - patience: 15                  (early stopping estándar)
+#   - weight_decay: 1e-5            (regularización L2 mínima, no interferir con lambda_1)

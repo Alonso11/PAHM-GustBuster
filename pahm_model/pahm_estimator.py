@@ -49,9 +49,17 @@ class PAHMEstimatorModel(nn.Module):
         num_layers: int = 1,
         cell_type: str = "GRU",
         freeze_physics: bool = True,
+        use_residual: bool = True,
+        tbptt_window: int = 0,
+        physics_checkpoint: str | None = None,
         device: str = "cpu",
     ) -> None:
         super().__init__()
+
+        # Truncated BPTT: cada `tbptt_window` pasos el rollout corta la cadena
+        # de gradiente (ver `forward`).  0 (o None) => BPTT completo sobre toda
+        # la secuencia (comportamiento anterior).
+        self.tbptt_window = tbptt_window or 0
 
         # --- Wind estimator (trainable) ---
         self.wind_estimator = WindEstimator(
@@ -64,14 +72,59 @@ class PAHMEstimatorModel(nn.Module):
         # --- Physics ODE cell (frozen in Stage 1) ---
         self.ode_model = PAHMFastModel(device=device, dt=dt)
 
+        # Carga la física CALIBRADA (α, β, γ ajustados a los datos) desde un
+        # checkpoint del baseline antes de congelar.  Sin esto se congela el
+        # init (α=20, β=0.5, γ=10), que está descalibrado (α real ~174): el
+        # estimador de viento terminaría compensando el error de ganancia en
+        # vez de estimar viento.  CON-1 pide congelar la *física conocida*.
+        if physics_checkpoint:
+            self._load_calibrated_physics(physics_checkpoint, device)
+
         if freeze_physics:
             self.ode_model.freeze_physics()
+
+        # En Etapa 1 el viento (tau_w) debe ser la ÚNICA corrección aprendida
+        # sobre la física congelada, así que el residual_net genérico debe poder
+        # apagarse desde la config.  Si no, el residual absorbe la dinámica no
+        # modelada y el estimador de viento queda sin nada que aprender.
+        self.ode_model.use_residual = use_residual
+        if not use_residual:
+            for p in self.ode_model.cell.residual_net.parameters():
+                p.requires_grad_(False)
 
         self.to(device)
 
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    def _load_calibrated_physics(self, checkpoint_path: str, device: str) -> None:
+        """Copia α, β, γ calibrados (log-space) desde un checkpoint del baseline.
+
+        Solo toca los parámetros físicos del ODE (`log_alpha/beta/gamma`); no
+        carga el residual_net ni nada más.  Acepta el formato de
+        ``PAHMFastModel.save_model`` (``{'state_dict': ...}``) o un state_dict
+        plano.  Las claves se buscan por sufijo para tolerar prefijos.
+        """
+        ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        state = ckpt.get("state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
+        cell = self.ode_model.cell
+        loaded = {}
+        with torch.no_grad():
+            for name in ("log_alpha", "log_beta", "log_gamma"):
+                key = next((k for k in state if k.endswith(name)), None)
+                if key is None:
+                    raise KeyError(
+                        f"'{name}' no está en {checkpoint_path}; no se puede "
+                        "cargar la física calibrada."
+                    )
+                getattr(cell, name).copy_(state[key].to(device))
+                loaded[name] = float(torch.exp(state[key]).item())
+        print(
+            f"  Física calibrada cargada de {checkpoint_path}: "
+            f"α={loaded['log_alpha']:.2f} β={loaded['log_beta']:.3f} "
+            f"γ={loaded['log_gamma']:.2f}"
+        )
 
     @staticmethod
     def _build_features(state: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
@@ -92,6 +145,17 @@ class PAHMEstimatorModel(nn.Module):
         theta = state[:, 0:1]
         theta_dot = state[:, 1:2]
         return torch.cat([torch.sin(theta), torch.cos(theta), theta_dot, u], dim=1)
+
+    @staticmethod
+    def _detach_hidden(hidden):
+        """Detach the recurrent hidden state (GRU tensor or LSTM tuple).
+
+        Corta el grafo de autograd que arrastra el hidden state sin
+        modificar su valor, para el truncated BPTT.
+        """
+        if isinstance(hidden, tuple):
+            return tuple(h.detach() for h in hidden)
+        return hidden.detach()
 
     # ------------------------------------------------------------------
     # Forward
@@ -141,6 +205,16 @@ class PAHMEstimatorModel(nn.Module):
         tau_w_list: list[torch.Tensor] = []
 
         for i in range(seq_len - 1):
+            # Truncated BPTT: cada `tbptt_window` pasos cortamos la cadena de
+            # gradiente (detach del estado físico y del hidden de la GRU).  El
+            # backward deja de recorrer toda la secuencia (~24k pasos), donde el
+            # gradiente se desvanecía y dejaba al estimador pegado en τ̂_w≈cte.
+            # La simulación NO se reinicia: el estado y el hidden siguen
+            # avanzando; solo se corta el grafo de autograd entre ventanas.
+            if self.tbptt_window and i > 0 and i % self.tbptt_window == 0:
+                state = state.detach()
+                hidden = self._detach_hidden(hidden)
+
             features = self._build_features(state, u_sequences[:, i, :])
 
             tau_w, hidden = self.wind_estimator.step(features, hidden)

@@ -1,0 +1,16 @@
+Loading checkpoint: results/stage1/run_supervised_final/pretrained.pt
+Physical params — alpha=174.28 beta=0.484 gamma=19.90
+===========================================================================
+Synthetic wind recovery — FILTER mode (observed state fed to estimator)
+===========================================================================
+Pattern                       Pearson r    NRMSE  Pass
+---------------------------------------------------------------------------
+step_amp5.0                      0.9660   0.4305  PASS
+step_amp10.0                     0.9833   0.5031  PASS
+ramp_amp8.0                      0.9847   0.3072  PASS
+sine_amp4.0_f0.05Hz              0.9838   0.2702  PASS
+sine_amp4.0_f0.2Hz               0.9194   0.5223  PASS
+gust_amp10.0_w2.0s               0.9448   0.3888  PASS
+gust_amp6.0_w5.0s                0.9761   0.3007  PASS
+---------------------------------------------------------------------------
+Passed: 7/7   (Pearson >= 0.7 | NRMSE <= 0.6)

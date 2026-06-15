@@ -33,6 +33,7 @@ DATA_DIR = "data/data"
 SPLITS_PATH = "results/stage1/splits.json"
 BASELINE_PATH = "results/stage1/baselines/baseline_ode_pure.json"
 OUTPUT_DIR = "results/stage1/residuals"
+CALIBRATED_PHYSICS = "pahm_model/pahm_fast_v2_best.pth"
 
 PREPADDING = 1500
 
@@ -242,6 +243,18 @@ def main():
     dt = 0.02
 
     model = PAHMFastModel(device="cpu", dt=dt)
+    # FR-3: el residuo debe calcularse contra la ODE base CALIBRADA (α,β,γ
+    # ajustados a los datos), no contra el init α=20.  Cargamos solo la física
+    # del baseline provisto; el residual_net no se usa (use_residual=False).
+    _ckpt = torch.load(CALIBRATED_PHYSICS, map_location="cpu", weights_only=False)
+    _state = _ckpt.get("state_dict", _ckpt)
+    with torch.no_grad():
+        for _name in ("log_alpha", "log_beta", "log_gamma"):
+            _key = next(k for k in _state if k.endswith(_name))
+            getattr(model.cell, _name).copy_(_state[_key])
+    _phys = model.get_physical_parameters()
+    print(f"Física calibrada: alpha={_phys['alpha (gain)']:.1f} "
+          f"beta={_phys['beta (friction)']:.3f} gamma={_phys['gamma (gravity)']:.1f}")
     model.eval()
 
     splits = SplitLoader(splits_path)

@@ -30,7 +30,8 @@
       "figures_dir": "results/stage2/figures",
       "reports_dir": "results/stage2/reports",
       "synthetic_labeled_dir": "results/stage2/synthetic_labeled",
-      "gmm_dir": "results/stage2/gmm"
+      "gmm_dir": "results/stage2/gmm",
+      "vae_dir": "results/stage2/vae"
     },
     "feature_extraction": {
       "window_size": 100,
@@ -105,7 +106,10 @@
         4,
         8,
         16
-      ]
+      ],
+      "physical_dim": 4,
+      "val_split": 0.2,
+      "patience": 20
     },
     "validation": {
       "synthetic_patterns": [

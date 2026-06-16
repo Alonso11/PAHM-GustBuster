@@ -24,7 +24,7 @@
     },
     "output": {
       "wind_signals_dir": "results/stage2/wind_signals",
-      "features_dir": "data/wind_features",
+      "features_dir": "results/stage2/features",
       "synthetic_dir": "data/synthetic_wind",
       "models_dir": "results/stage2/models",
       "figures_dir": "results/stage2/figures",
@@ -45,7 +45,27 @@
         "skewness",
         "kurtosis",
         "peak_to_peak",
-        "iqr"
+        "iqr",
+        "fft_energy_low",
+        "fft_energy_mid",
+        "fft_energy_high",
+        "dominant_freq",
+        "spectral_centroid"
+      ],
+      "fs": 50.0,
+      "fft_bands_hz": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          5,
+          25
+        ]
       ]
     },
     "gmm": {

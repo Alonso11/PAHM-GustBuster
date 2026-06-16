@@ -17,5 +17,32 @@
     "turbulent": 5
   },
   "mode": "filter (observer on observed state)",
-  "features_fed": "[sin θ, cos θ, θ̇, u]"
+  "features_fed": "[sin_theta, cos_theta, theta_dot, u]",
+  "wind_pattern_params": {
+    "max_wind_torque": 20.0,
+    "calm": {
+      "phi_deg": 0.0,
+      "noise_std": 0.02
+    },
+    "gust": {
+      "phi_deg": 0.0,
+      "trigger_min_s": 1.0,
+      "trigger_max_s": 4.0,
+      "duration_s": 1.5,
+      "peak_mag": 0.7
+    },
+    "sustained": {
+      "phi_deg": 0.0,
+      "onset_min_s": 0.5,
+      "onset_max_s": 2.0,
+      "level": 0.4
+    },
+    "turbulent": {
+      "phi_deg": 0.0,
+      "freq_hz": 0.8,
+      "amp": 0.25,
+      "bias": 0.3,
+      "noise_std": 0.05
+    }
+  }
 }

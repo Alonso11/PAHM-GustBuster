@@ -31,7 +31,8 @@
       "reports_dir": "results/stage2/reports",
       "synthetic_labeled_dir": "results/stage2/synthetic_labeled",
       "gmm_dir": "results/stage2/gmm",
-      "vae_dir": "results/stage2/vae"
+      "vae_dir": "results/stage2/vae",
+      "val_dir": "results/stage2/validation"
     },
     "feature_extraction": {
       "window_size": 100,

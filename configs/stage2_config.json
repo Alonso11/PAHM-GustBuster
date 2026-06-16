@@ -29,7 +29,8 @@
       "models_dir": "results/stage2/models",
       "figures_dir": "results/stage2/figures",
       "reports_dir": "results/stage2/reports",
-      "synthetic_labeled_dir": "results/stage2/synthetic_labeled"
+      "synthetic_labeled_dir": "results/stage2/synthetic_labeled",
+      "gmm_dir": "results/stage2/gmm"
     },
     "feature_extraction": {
       "window_size": 100,
@@ -77,12 +78,17 @@
         5,
         6,
         7,
-        8
+        8,
+        9,
+        10,
+        11,
+        12
       ],
       "covariance_type": "full",
       "n_init": 5,
       "max_iter": 300,
-      "bic_criterion": true
+      "bic_criterion": true,
+      "physical_k": 4
     },
     "vae": {
       "latent_dim": 4,

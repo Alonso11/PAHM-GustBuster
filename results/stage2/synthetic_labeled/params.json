@@ -1,0 +1,21 @@
+{
+  "date": "2026-06-15",
+  "checkpoint": "results/stage1/run_supervised_final/pretrained.pt",
+  "source_dir": "data/stage1_synthetic",
+  "output_dir": "results/stage2/synthetic_labeled",
+  "n_trajectories": 20,
+  "patterns": [
+    "calm",
+    "gust",
+    "sustained",
+    "turbulent"
+  ],
+  "per_pattern": {
+    "calm": 5,
+    "gust": 5,
+    "sustained": 5,
+    "turbulent": 5
+  },
+  "mode": "filter (observer on observed state)",
+  "features_fed": "[sin θ, cos θ, θ̇, u]"
+}

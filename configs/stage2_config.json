@@ -28,7 +28,8 @@
       "synthetic_dir": "data/synthetic_wind",
       "models_dir": "results/stage2/models",
       "figures_dir": "results/stage2/figures",
-      "reports_dir": "results/stage2/reports"
+      "reports_dir": "results/stage2/reports",
+      "synthetic_labeled_dir": "results/stage2/synthetic_labeled"
     },
     "feature_extraction": {
       "window_size": 100,

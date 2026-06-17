@@ -1,0 +1,106 @@
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 274, in get_wrapper_attr
+    return getattr(self, name)
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'AtariEnv' object has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper PassiveEnvChecker has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper OrderEnforcing has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper Monitor has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper NoopResetEnv has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper MaxAndSkipEnv has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper EpisodicLifeEnv has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper WarpFrame has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 425, in get_wrapper_attr
+    return self.env.get_wrapper_attr(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper ClipRewardEnv has no attribute 'ep_info_buffer'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/wandb/agents/pyagent.py", line 304, in _run_job
+    self._function()
+  File "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/freeway_dqn.py", line 132, in train_wrapper
+    if len(env.get_attr('ep_info_buffer')[0]) > 0:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/stable_baselines3/common/vec_env/base_vec_env.py", line 414, in get_attr
+    return self.venv.get_attr(attr_name, indices)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/stable_baselines3/common/vec_env/dummy_vec_env.py", line 119, in get_attr
+    return [env_i.get_wrapper_attr(attr_name) for env_i in target_envs]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mariano-m/micromamba/envs/pry2/lib/python3.12/site-packages/gymnasium/core.py", line 427, in get_wrapper_attr
+    raise AttributeError(
+AttributeError: wrapper AtariWrapper has no attribute 'ep_info_buffer'

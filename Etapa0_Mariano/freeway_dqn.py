@@ -72,7 +72,11 @@ class AgentManager:
         run_name = WNBNamingService.get_run_name()
         run = wandb.init(project=Config.PROJECT_NAME, name=run_name, sync_tensorboard=True)
         env = self.make_env()
-        model = DQN("CnnPolicy", env, verbose=1, tensorboard_log=Config.LOG_DIR)
+        model = DQN("CnnPolicy", env, 
+            buffer_size=100000,  # <-- ESTO ES CRÍTICO
+            learning_rate=wandb.config.learning_rate, 
+            batch_size=wandb.config.batch_size, 
+            verbose=1)
         
         callbacks = CallbackList([
             CheckpointCallback(50000, save_path=Config.CHECKPOINT_DIR, name_prefix="dqn"),
@@ -113,8 +117,11 @@ def run_sweep(count: int):
     def train_wrapper():
         with wandb.init(name=WNBNamingService.get_run_name()):
             env = AgentManager().make_env()
-            model = DQN("CnnPolicy", env, learning_rate=wandb.config.learning_rate, 
-                        batch_size=wandb.config.batch_size, verbose=0)
+            model = DQN("CnnPolicy", env, 
+            buffer_size=100000,  # <-- ESTO ES CRÍTICO
+            learning_rate=wandb.config.learning_rate, 
+            batch_size=wandb.config.batch_size, 
+            verbose=1)
             model.learn(total_timesteps=50000, callback=WandbCallback())
             env.close()
 

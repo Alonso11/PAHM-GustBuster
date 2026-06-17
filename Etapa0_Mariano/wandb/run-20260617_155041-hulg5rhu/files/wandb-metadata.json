@@ -1,0 +1,23 @@
+{
+  "os": "Linux-6.8.0-117-generic-x86_64-with-glibc2.39",
+  "python": "CPython 3.12.13",
+  "startedAt": "2026-06-17T21:50:41.775674Z",
+  "args": [
+    "--mode",
+    "sweep",
+    "--sweep_runs",
+    "20"
+  ],
+  "program": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/freeway_dqn.py",
+  "codePath": "Etapa0_Mariano/freeway_dqn.py",
+  "codePathLocal": "freeway_dqn.py",
+  "git": {
+    "remote": "git@github.com:CursosLic-PabloAlvarado/proyecto-2-py2-glmpv.git",
+    "commit": "994800f5b1f33c78aa8db75fc71b20ba1adf3455"
+  },
+  "email": "mar05mora@estudiantec.cr",
+  "root": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano",
+  "host": "VictusMariano",
+  "executable": "/home/mariano-m/micromamba/envs/pry2/bin/python",
+  "writerId": "uw1b114q3jin3cyy11woxhakezicb8s0"
+}

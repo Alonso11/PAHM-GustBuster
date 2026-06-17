@@ -55,7 +55,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
  
 # pylint: disable=wrong-import-position
-from pahm_model.wind_estimator import WindEstimator
+from pahm_model.wind_estimator import WindEstimator  # noqa: E402
  
 # ── module logger ─────────────────────────────────────────────────────────────
 logging.basicConfig(

@@ -61,8 +61,8 @@ def main() -> None:
     model.eval()
 
     raw = model.get_physical_parameters()
-    phys = {l: next(v for k, v in raw.items() if k.startswith(l))
-            for l in ("alpha", "beta", "gamma")}
+    phys = {name: next(v for k, v in raw.items() if k.startswith(name))
+            for name in ("alpha", "beta", "gamma")}
     print(f"Physical params — alpha={phys['alpha']:.2f} beta={phys['beta']:.3f} "
           f"gamma={phys['gamma']:.2f}")
 

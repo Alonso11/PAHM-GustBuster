@@ -158,11 +158,12 @@ class GMMWindModel:
         components : (n_samples,) int array   — originating component.
         """
         self._require_fitted()
-        rng = random_state if random_state is not None else self.random_state
-        samples, components = self._gmm.sample(n_samples)
-        # Re-seed if needed for reproducibility
+        original_random_state = self._gmm.random_state
         if random_state is not None:
-            self._gmm.random_state = rng
+            self._gmm.random_state = random_state
+        samples, components = self._gmm.sample(n_samples)
+        if random_state is not None:
+            self._gmm.random_state = original_random_state
         return samples.astype(np.float32), components.astype(np.int32)
  
     # ── Model-selection criteria ──────────────────────────────────────────────

@@ -10,8 +10,6 @@ All output goes to pytest's tmp_path (cleaned up automatically).
 
 from __future__ import annotations
 
-import json
-import os
 import sys
 from pathlib import Path
 

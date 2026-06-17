@@ -36,6 +36,12 @@ without touching the other (OCP / DIP):
 
 Why GMM features → OU synthesis
 -------------------------------
+E2-06 reports the VAE as the best representation by ARI. This sampler keeps a
+GMM-based consumer as a functional baseline because the fitted GMM exposes a
+direct, stable ``sample`` contract over feature vectors. The interface remains
+strategy-based, so a VAE decoder can replace the GMM source later without
+changing the Stage-3 consumer contract.
+
 The GMM (and the VAE) live in **feature space**: a draw yields a 17-D summary
 of a ~2 s window of τ̂_w (mean, std, dominant frequency, band energies, …), not
 a signal. To obtain a usable disturbance we read the three low-variance,
@@ -63,6 +69,7 @@ same seed ⇒ same perturbations.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -223,9 +230,16 @@ class WindPerturbationSampler:
         scaler_path : scaler ``.npz`` with ``scaler_mean``, ``scaler_std`` and
                       ``feature_names`` (results/stage2/gmm/scaler.npz).
         """
-        from stage2.gmm_model import GMMWindModel
+        try:
+            from pahm_model import stage2 as stage2_pkg
+            from pahm_model.stage2 import gmm_model
+        except ModuleNotFoundError:  # pragma: no cover - direct script fallback
+            import stage2 as stage2_pkg
+            from stage2 import gmm_model
+        sys.modules.setdefault("stage2", stage2_pkg)
+        sys.modules.setdefault("stage2.gmm_model", gmm_model)
 
-        gmm = GMMWindModel.load(Path(gmm_path))
+        gmm = gmm_model.GMMWindModel.load(Path(gmm_path))
         sc = np.load(Path(scaler_path), allow_pickle=True)
         return cls(
             gmm=gmm,

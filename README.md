@@ -243,12 +243,21 @@ El código está organizado siguiendo principios de diseño limpio, separación 
 
 ## 2. Requisitos e Instalación
 
-El entorno requiere Python 3.12+ y las dependencias estándar de aprendizaje profundo y simulación física. Puedes instalar los paquetes necesarios ejecutando:
+El entorno requiere Python 3.12+ y las dependencias estándar de aprendizaje profundo y simulación física. Las dependencias están declaradas en `pyproject.toml`/`requirements.txt`; con `uv` basta:
 
 ```bash
-pip install torch numpy gymnasium pygame pandas wandb
-
+uv sync          # instala todo desde uv.lock (incluye RL: stable-baselines3, gymnasium, pygame)
 ```
+
+O con pip:
+
+```bash
+pip install torch numpy pandas wandb scikit-learn matplotlib torchdiffeq \
+            stable-baselines3 gymnasium tensorboard tqdm rich pygame
+```
+
+> Nota (Etapa 3): el entorno base importa `pygame` aun en modo *headless*; para
+> entrenar/evaluar sin pantalla, exportar `SDL_VIDEODRIVER=dummy`.
 
 *Nota: Si utilizas arquitecturas Neural ODE puras (`pahm_ode.py`), asegúrate de contar con la biblioteca `torchdiffeq`.*
 

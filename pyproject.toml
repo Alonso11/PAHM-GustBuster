@@ -11,6 +11,16 @@ dependencies = [
     "torch>=2.12.0",
     "torchdiffeq>=0.2.5",
     "wandb>=0.27.2",
+    # Etapa 3 — control robusto con RL (entorno Gymnasium + Stable-Baselines3).
+    # SB3 sin el extra "[extra]" a propósito: ese extra arrastra pygame-ce, que
+    # colisiona con pygame (mismo módulo). Se declaran a mano las piezas que usa
+    # train_rl.py: tensorboard (logging) y tqdm+rich (barra de progreso).
+    "stable-baselines3>=2.9.0",
+    "gymnasium>=1.3.0",
+    "tensorboard>=2.20.0",
+    "tqdm>=4.68.0",
+    "rich>=15.0.0",
+    "pygame>=2.6.1",
 ]
 
 [dependency-groups]

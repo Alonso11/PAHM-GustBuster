@@ -1,0 +1,20 @@
+{"time":"2026-06-17T20:48:43.730286962-06:00","level":"INFO","msg":"wandb-core"}
+{"time":"2026-06-17T20:48:43.730303883-06:00","level":"INFO","msg":"stream: starting","core version":"0.27.0"}
+{"time":"2026-06-17T20:48:43.837528499-06:00","level":"WARN","msg":"featurechecker: GraphQL client is nil, skipping feature loading"}
+{"time":"2026-06-17T20:48:43.837572801-06:00","level":"WARN","msg":"featurechecker: GraphQL client is nil, skipping feature loading"}
+{"time":"2026-06-17T20:48:43.837611245-06:00","level":"INFO","msg":"stream: created new stream","id":"62q513tt"}
+{"time":"2026-06-17T20:48:43.837868006-06:00","level":"INFO","msg":"stream: started"}
+{"time":"2026-06-17T20:48:43.837981406-06:00","level":"INFO","msg":"handler: started"}
+{"time":"2026-06-17T20:48:43.838043367-06:00","level":"INFO","msg":"sender: started"}
+{"time":"2026-06-17T20:48:43.83799027-06:00","level":"INFO","msg":"writer: started","stream_id":"62q513tt"}
+{"time":"2026-06-17T20:48:43.849984083-06:00","level":"WARN","msg":"featurechecker: GraphQL client is nil, skipping feature loading"}
+{"time":"2026-06-17T20:48:43.850005996-06:00","level":"WARN","msg":"runupserter: server does not expand metric globs but the x_server_side_expand_glob_metrics setting is set; ignoring"}
+{"time":"2026-06-17T20:48:43.853179924-06:00","level":"ERROR","msg":"git repo not found","error":"repository does not exist"}
+{"time":"2026-06-17T20:48:54.084968221-06:00","level":"WARN","msg":"tensorboard: no root directory","error":"timed out after 10s"}
+{"time":"2026-06-17T20:48:54.085023145-06:00","level":"INFO","msg":"tensorboard: tracking new log directory","rootDir":{},"logDir":"LocalOrCloudPath(LocalPath=\"/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/logs/DQN_30\")","namespace":""}
+{"time":"2026-06-17T20:48:54.085317565-06:00","level":"INFO","msg":"tensorboard: saving file","fileLocation":"/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/logs/DQN_30/events.out.tfevents.1781750924.VictusMariano.29066.12","runPath":"logs/DQN_30/events.out.tfevents.1781750924.VictusMariano.29066.12"}
+{"time":"2026-06-17T20:51:13.157738225-06:00","level":"INFO","msg":"handler: operation stats","stats":{}}
+{"time":"2026-06-17T20:51:13.159355321-06:00","level":"INFO","msg":"stream: finishing up"}
+{"time":"2026-06-17T20:51:13.159360685-06:00","level":"INFO","msg":"handler: closed"}
+{"time":"2026-06-17T20:51:13.15939404-06:00","level":"INFO","msg":"sender: closed"}
+{"time":"2026-06-17T20:51:13.159396704-06:00","level":"INFO","msg":"stream: all finished"}

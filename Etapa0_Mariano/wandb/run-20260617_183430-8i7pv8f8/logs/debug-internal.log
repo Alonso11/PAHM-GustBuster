@@ -1,0 +1,94 @@
+{"time":"2026-06-17T18:34:30.463722517-06:00","level":"INFO","msg":"wandb-core"}
+{"time":"2026-06-17T18:34:30.463872016-06:00","level":"INFO","msg":"stream: starting","core version":"0.27.0"}
+{"time":"2026-06-17T18:34:31.061023151-06:00","level":"INFO","msg":"stream: created new stream","id":"8i7pv8f8"}
+{"time":"2026-06-17T18:34:31.061215641-06:00","level":"INFO","msg":"handler: started"}
+{"time":"2026-06-17T18:34:31.061386493-06:00","level":"INFO","msg":"stream: started"}
+{"time":"2026-06-17T18:34:31.061486961-06:00","level":"INFO","msg":"writer: started","stream_id":"8i7pv8f8"}
+{"time":"2026-06-17T18:34:31.061518216-06:00","level":"INFO","msg":"sender: started"}
+{"time":"2026-06-17T18:34:31.506388241-06:00","level":"ERROR","msg":"git repo not found","error":"repository does not exist"}
+{"time":"2026-06-17T18:34:31.61878711-06:00","level":"INFO","msg":"filestream: sending request","total_files":1,"console_offset":0,"console_lines":1}
+{"time":"2026-06-17T18:34:32.023048385-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:34:41.753225555-06:00","level":"WARN","msg":"tensorboard: no root directory","error":"timed out after 10s"}
+{"time":"2026-06-17T18:34:41.753269732-06:00","level":"INFO","msg":"tensorboard: tracking new log directory","rootDir":{},"logDir":"LocalOrCloudPath(LocalPath=\"/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/logs/DQN_6\")","namespace":""}
+{"time":"2026-06-17T18:34:41.753572924-06:00","level":"INFO","msg":"tensorboard: saving file","fileLocation":"/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/logs/DQN_6/events.out.tfevents.1781742871.VictusMariano.22756.4","runPath":"logs/DQN_6/events.out.tfevents.1781742871.VictusMariano.22756.4"}
+{"time":"2026-06-17T18:34:46.619268779-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":0,"history_lines":28,"events_offset":0,"events_lines":2,"console_offset":1,"console_lines":38,"uploaded_len":3}
+{"time":"2026-06-17T18:34:46.949662632-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:35:01.619696002-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":28,"history_lines":38,"events_offset":2,"events_lines":2,"console_offset":39,"console_lines":45}
+{"time":"2026-06-17T18:35:01.98856341-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:35:16.619667198-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":66,"history_lines":31,"events_offset":4,"events_lines":2,"console_offset":84,"console_lines":30}
+{"time":"2026-06-17T18:35:16.860092687-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:35:31.618941623-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":97,"history_lines":38,"events_offset":6,"events_lines":2,"console_offset":114,"console_lines":45}
+{"time":"2026-06-17T18:35:31.882596358-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:35:46.619363879-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":135,"history_lines":32,"events_offset":8,"events_lines":2,"console_offset":159,"console_lines":30}
+{"time":"2026-06-17T18:35:47.033184935-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:36:01.618939127-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":167,"history_lines":38,"events_offset":10,"events_lines":2,"console_offset":189,"console_lines":45}
+{"time":"2026-06-17T18:36:02.022091742-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:36:16.61944526-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":205,"history_lines":31,"events_offset":12,"events_lines":2,"console_offset":234,"console_lines":30}
+{"time":"2026-06-17T18:36:16.943536074-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:36:31.620131441-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":236,"history_lines":37,"events_offset":14,"events_lines":2,"console_offset":264,"console_lines":30}
+{"time":"2026-06-17T18:36:31.902947901-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:36:46.619014991-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":273,"history_lines":32,"events_offset":16,"events_lines":2,"console_offset":294,"console_lines":45}
+{"time":"2026-06-17T18:36:47.226954855-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:37:01.619848349-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":305,"history_lines":31,"events_offset":18,"events_lines":2,"console_offset":339,"console_lines":30}
+{"time":"2026-06-17T18:37:01.964940718-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:37:16.61900937-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":336,"history_lines":38,"events_offset":20,"events_lines":2,"console_offset":369,"console_lines":45}
+{"time":"2026-06-17T18:37:16.903570241-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:37:31.619918902-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":374,"history_lines":32,"events_offset":22,"events_lines":2,"console_offset":414,"console_lines":30}
+{"time":"2026-06-17T18:37:31.947859124-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:37:46.618951997-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":406,"history_lines":36,"events_offset":24,"events_lines":2,"console_offset":444,"console_lines":30}
+{"time":"2026-06-17T18:37:46.892658203-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:38:01.619500144-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":442,"history_lines":32,"events_offset":26,"events_lines":2,"console_offset":474,"console_lines":45}
+{"time":"2026-06-17T18:38:01.903080932-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:38:16.619822089-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":474,"history_lines":30,"events_offset":28,"events_lines":2,"console_offset":519,"console_lines":30}
+{"time":"2026-06-17T18:38:16.83622955-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:38:31.619229968-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":504,"history_lines":37,"events_offset":30,"events_lines":2,"console_offset":549,"console_lines":30}
+{"time":"2026-06-17T18:38:31.864568523-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:38:46.619448161-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":541,"history_lines":32,"events_offset":32,"events_lines":2,"console_offset":579,"console_lines":45}
+{"time":"2026-06-17T18:38:46.923404312-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:39:01.618835922-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":573,"history_lines":32,"events_offset":34,"events_lines":2,"console_offset":624,"console_lines":30}
+{"time":"2026-06-17T18:39:01.863437186-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:39:16.61885246-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":605,"history_lines":37,"events_offset":36,"events_lines":2,"console_offset":654,"console_lines":45}
+{"time":"2026-06-17T18:39:17.017733386-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:39:31.619615945-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":642,"history_lines":31,"events_offset":38,"events_lines":2,"console_offset":699,"console_lines":30}
+{"time":"2026-06-17T18:39:44.511905008-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:39:46.620178073-06:00","level":"INFO","msg":"filestream: sending request","total_files":3,"history_offset":673,"history_lines":17,"console_offset":729,"console_lines":16}
+{"time":"2026-06-17T18:39:46.905338203-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:40:07.70652885-06:00","level":"INFO","msg":"api: retrying error","error":"Put \"https://storage.googleapis.com/wandb-production.appspot.com/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/8i7pv8f8/output.log?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=gorilla-files-url-signer%40wandb-production.iam.gserviceaccount.com%2F20260618%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260618T003944Z&X-Goog-Expires=86399&X-Goog-Signature=8f06b9a8986ebcb57ce39e6f9a27dd7034d8b4de476c2444a2e7c13de49da9b8b6755a4c89123a63830110c8e1e46cd06b5089dfc21946365b1daa42fbb5b419dc9b56aa0494bbd0c9e8bba2a459b57e597b5dfff9d7e31080639f6eab8e655e37dc93379218a2c71c4037dee12c0455cb1b05139272312df473975f58d1416af364d141e1d4b5a961fc1ae507614ffff5fb0b7a5bf4ff1d1f20a36a18ca37c1faf1c36d3f75a1394ad31cd081f95a36c9bae2dade75eebfce7de453476047249c2b9a25bdf3834f178004d5111f8ce4fb18aea332dd860a65d34dcd2a718ff5794b3ef6776340dc9c834b62981f426f37836114b7c0712426730ff3beca78c1&X-Goog-SignedHeaders=host&X-User=mar05mora\": unexpected EOF"}
+{"time":"2026-06-17T18:40:07.706618496-06:00","level":"INFO","msg":"api: retrying error","error":"Put \"https://storage.googleapis.com/wandb-production.appspot.com/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/8i7pv8f8/logs/DQN_6/events.out.tfevents.1781742871.VictusMariano.22756.4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=gorilla-files-url-signer%40wandb-production.iam.gserviceaccount.com%2F20260618%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260618T003946Z&X-Goog-Expires=86399&X-Goog-Signature=5801aa233526e01ffc11db83cf3195d24a379c4477da9441da64a3e9cccce7e0ba54db7a8662b7d38e41c82cefba7f577d6f2bd6e2796730e1be48d2ff7242948a0a6fd92cbd58a4d8a448a8dfab241d6ad6675bea602bd28f5c6ea8b3879c815685df33978e59509d1b2a9c9144a3a5c73cbbbee2f813100eb004cd7ab3caf7a117e6150c427b6ee76f50e6d827e7d26ffb569f11b7dee52ec87732b90e1026c9b42ec64593aa85c403a6151d960ac784229a2c189ab54830e4b1f847c99ca157fb40f92882e06d4efa759b863284aceeb05f9657027f962ef0bc96c5972ca7d03db7350505efd82c2621aa51fafa9864d2005a8635bbc0c8c42e4fc6dfab08&X-Goog-SignedHeaders=host&X-User=mar05mora\": unexpected EOF"}
+{"time":"2026-06-17T18:40:07.706528891-06:00","level":"INFO","msg":"api: retrying error","error":"Put \"https://storage.googleapis.com/wandb-production.appspot.com/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/8i7pv8f8/wandb-summary.json?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=gorilla-files-url-signer%40wandb-production.iam.gserviceaccount.com%2F20260618%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260618T003944Z&X-Goog-Expires=86399&X-Goog-Signature=b6699f1b85f0f9315bdaa2c09d7919af4e84bda441bdcf8a66d0031e33b406c14433c78e0d8110370caa0af64438cae47dd6c71a6cf358442fa80319ae9fe3771599e9753505a453ca9f0dec30eb0414f62ab6ae75100e6e254aba2de90a00e60b348b6a567e94b1ca4cf2b668027ca6de4723037a00834dbfc74b27cfc735b5f9f93a8dff9a79bab115127933117ab46da7c7fef17c9256977df9e3b982396a32caaccd87d6fc519369e039e041187154d3a8bb4cd95297b9620ad85825de4f51ad0e85d7fbf5988c53b707c7052db0f75049d37833fc7ca4a4406baca7c3679466071f01607499bd2971c45d6c63a094b88b5cfc7e3fcf6374f923d472acb6&X-Goog-SignedHeaders=host&X-User=mar05mora\": unexpected EOF"}
+{"time":"2026-06-17T18:40:07.706693337-06:00","level":"INFO","msg":"api: retrying error","error":"Put \"https://storage.googleapis.com/wandb-production.appspot.com/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/8i7pv8f8/config.yaml?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=gorilla-files-url-signer%40wandb-production.iam.gserviceaccount.com%2F20260618%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260618T003946Z&X-Goog-Expires=86399&X-Goog-Signature=0935b8aa25b98978da512dbfcdd1f14d70450d68cb246b4fde8220b3b57abf1500fc30e5be30df440558d409adc4414da0dca67f38a2751c0633f25073f430201269e4bf5e5005c2611ac751c6e1ff95d13e960858ca65fd91f0185786cc09538c1eca429b7369c666d5a05f0f0f28147bf9e0a8c5e78021f8a76be394f0c69f32fad9e29aeca7ffe9ea8061dc1ff1db85dfd1fd9ac5b967aa46f1acb0ef5fba0bd7e9638502e422991a5b618f794d416b2cae493ff6ba6368cd04c29b14a1095e14aaf4f66dda67425b11e0ecaeed050e2f48b38dfb85e74c37bc7f5db8b1c5eb1509cfef1fedbcd3344c3b7e4c20974e919e41ad8dd439d227da93a9c649e2&X-Goog-SignedHeaders=host&X-User=mar05mora\": unexpected EOF"}
+{"time":"2026-06-17T18:40:07.70687412-06:00","level":"INFO","msg":"api: retrying error","error":"Put \"https://storage.googleapis.com/wandb-production.appspot.com/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/8i7pv8f8/model.zip?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=gorilla-files-url-signer%40wandb-production.iam.gserviceaccount.com%2F20260618%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260618T003944Z&X-Goog-Expires=86399&X-Goog-Signature=565f30b168805ca6db98359e1ec1345ce596f684a913d54fff3eb934be995f91ca70cb816f0aad93cc8f261fe07d37ae08624d043d7c1a2e99e77779c6b81e06cd9426cb140bbf71ab1593205232e5f78f7ee346a41b0c6461cd69a408c9d6ad4261e960a9315028d4ea57b1cfda4a2486d5c0488d1382f1e11b7aa42dfe11f1aa36e158b8d7dd4001ff85251505397fe257cf579be983615182d30f2b48712749ef02e8fc4d8e5458c653a8bcd27e7afe8101f2f39245174fff654d55723f741c10c9cc0d5de67a2803d7a6c78e9aecf77af0b1759eecabd48fae93a9841e7edc6b593fb30c574427bce74d31483be1009342cafa4f17e7fd75135b85c0bc22&X-Goog-SignedHeaders=host&X-User=mar05mora\": unexpected EOF"}
+{"time":"2026-06-17T18:40:16.620952362-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:40:26.62349159-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:40:46.621670742-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:40:50.505531895-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:40:51.904668653-06:00","level":"INFO","msg":"filestream: sending request","total_files":0,"uploaded_len":1}
+{"time":"2026-06-17T18:41:14.671272837-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:41:21.905934361-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:41:22.604533129-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:41:22.604875603-06:00","level":"INFO","msg":"filestream: sending request","total_files":0,"uploaded_len":1}
+{"time":"2026-06-17T18:41:23.585660191-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:41:37.37544079-06:00","level":"INFO","msg":"filestream: sending request","total_files":0,"uploaded_len":2}
+{"time":"2026-06-17T18:42:03.817061432-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:42:07.376389113-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:42:15.239992027-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:42:37.377046342-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:42:50.416847757-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:43:07.377233148-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:43:08.453379757-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:43:37.378157168-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:43:38.840362456-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:44:07.37887776-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:44:27.384212192-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:44:37.37906608-06:00","level":"INFO","msg":"filestream: sending request","total_files":0}
+{"time":"2026-06-17T18:44:46.889151376-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:44:54.479639664-06:00","level":"INFO","msg":"filestream: sending request","total_files":0,"uploaded_len":1}
+{"time":"2026-06-17T18:44:54.516445985-06:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2026-06-17T18:44:54.667073986-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:44:54.667433422-06:00","level":"INFO","msg":"filestream: sending request","total_files":0,"complete":true,"exit_code":0}
+{"time":"2026-06-17T18:44:54.997505192-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T18:44:54.999479568-06:00","level":"INFO","msg":"handler: operation stats","stats":{}}
+{"time":"2026-06-17T18:44:55.006672684-06:00","level":"INFO","msg":"stream: finishing up"}
+{"time":"2026-06-17T18:44:55.006693353-06:00","level":"INFO","msg":"handler: closed"}
+{"time":"2026-06-17T18:44:55.006800767-06:00","level":"INFO","msg":"sender: closed"}
+{"time":"2026-06-17T18:44:55.006812819-06:00","level":"INFO","msg":"stream: all finished"}

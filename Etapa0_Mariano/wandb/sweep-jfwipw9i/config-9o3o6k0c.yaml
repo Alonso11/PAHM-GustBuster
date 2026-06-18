@@ -1,0 +1,12 @@
+wandb_version: 1
+
+batch_size:
+  value: 64
+exploration_fraction:
+  value: 0.18571061986157344
+gamma:
+  value: 0.99
+learning_rate:
+  value: 0.0004905909907755583
+target_update_interval:
+  value: 1000

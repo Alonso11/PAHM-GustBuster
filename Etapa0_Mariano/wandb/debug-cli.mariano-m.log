@@ -1,0 +1,1214 @@
+2026-06-18 06:16:38 INFO watching files in: /tmp/tmp740qk54g/files
+2026-06-18 06:16:38 INFO run started: j4zz8gmj with start time 0.0
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781743833.VictusMariano.22756.6
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781742871.VictusMariano.22756.4
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781741459.VictusMariano.22756.0
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781744163.VictusMariano.22756.7
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748253.VictusMariano.27742.4
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781741795.VictusMariano.22756.1
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748971.VictusMariano.29066.1
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749855.VictusMariano.29066.6
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750206.VictusMariano.29066.8
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748034.VictusMariano.27742.3
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750388.VictusMariano.29066.9
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781743508.VictusMariano.22756.5
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750740.VictusMariano.29066.11
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781747721.VictusMariano.27742.2
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748790.VictusMariano.29066.0
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781747236.VictusMariano.27742.0
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781740018.VictusMariano.21416.0
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749333.VictusMariano.29066.3
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781751283.VictusMariano.29066.14
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750023.VictusMariano.29066.7
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781747464.VictusMariano.27742.1
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781746015.VictusMariano.26717.0
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781742503.VictusMariano.22756.3
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749689.VictusMariano.29066.5
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750577.VictusMariano.29066.10
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781742172.VictusMariano.22756.2
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781746387.VictusMariano.26717.1
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749518.VictusMariano.29066.4
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750924.VictusMariano.29066.12
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781744490.VictusMariano.22756.8
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781751099.VictusMariano.29066.13
+2026-06-18 06:16:39 INFO file/dir created: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749151.VictusMariano.29066.2
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:39 WARNING Connection pool is full, discarding connection: api.wandb.ai. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/niqqh16w-events.out.tfevents.1781743833.VictusMariano.22756.6
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/igy9ndw1-events.out.tfevents.1781750206.VictusMariano.29066.8
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/v2r3gpp8-events.out.tfevents.1781750388.VictusMariano.29066.9
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/w6nwwoua-events.out.tfevents.1781748034.VictusMariano.27742.3
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/pnlz1yl3-events.out.tfevents.1781747464.VictusMariano.27742.1
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/u8l2ug9j-events.out.tfevents.1781740018.VictusMariano.21416.0
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/pdvo1igj-events.out.tfevents.1781749855.VictusMariano.29066.6
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/3zfunbdv-events.out.tfevents.1781750577.VictusMariano.29066.10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/shyq6mil-events.out.tfevents.1781742871.VictusMariano.22756.4
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/ledn1qwv-events.out.tfevents.1781749333.VictusMariano.29066.3
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/0qxx6nmn-events.out.tfevents.1781751099.VictusMariano.29066.13
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/ojsb2xik-events.out.tfevents.1781741795.VictusMariano.22756.1
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/aluzku8j-events.out.tfevents.1781750023.VictusMariano.29066.7
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/du6pfx1l-events.out.tfevents.1781750740.VictusMariano.29066.11
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/dztdpghj-events.out.tfevents.1781751283.VictusMariano.29066.14
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/ik6f9ych-events.out.tfevents.1781742503.VictusMariano.22756.3
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/xfuig3kq-events.out.tfevents.1781748253.VictusMariano.27742.4
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/7cj852c3-events.out.tfevents.1781749518.VictusMariano.29066.4
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/wla8g29z-events.out.tfevents.1781746387.VictusMariano.26717.1
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/vouu2xsl-events.out.tfevents.1781747721.VictusMariano.27742.2
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/ibwy5m91-events.out.tfevents.1781747236.VictusMariano.27742.0
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/pz2pttw6-events.out.tfevents.1781744490.VictusMariano.22756.8
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/dlrtgbje-events.out.tfevents.1781749151.VictusMariano.29066.2
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/i3cziw7q-events.out.tfevents.1781744163.VictusMariano.22756.7
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/4a2abzhx-events.out.tfevents.1781743508.VictusMariano.22756.5
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/bgiy2bda-events.out.tfevents.1781749689.VictusMariano.29066.5
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/75ejuqpg-events.out.tfevents.1781748971.VictusMariano.29066.1
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/418iob0x-events.out.tfevents.1781746015.VictusMariano.26717.0
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/7sug1rwv-events.out.tfevents.1781750924.VictusMariano.29066.12
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/4arorg7s-events.out.tfevents.1781741459.VictusMariano.22756.0
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/p0ng4ecr-events.out.tfevents.1781748790.VictusMariano.29066.0
+2026-06-18 06:16:40 WARNING Connection pool is full, discarding connection: storage.googleapis.com. Connection pool size: 10
+2026-06-18 06:16:40 INFO Uploaded file /tmp/tmphjemg50lwandb/k84hl7o9-events.out.tfevents.1781742172.VictusMariano.22756.2
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781740018.VictusMariano.21416.0 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781750740.VictusMariano.29066.11 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781748034.VictusMariano.27742.3 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781747721.VictusMariano.27742.2 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781744490.VictusMariano.22756.8 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781749151.VictusMariano.29066.2 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781744163.VictusMariano.22756.7 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781742503.VictusMariano.22756.3 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781742871.VictusMariano.22756.4 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781748790.VictusMariano.29066.0 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781750206.VictusMariano.29066.8 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781749518.VictusMariano.29066.4 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781750924.VictusMariano.29066.12 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781741459.VictusMariano.22756.0 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781750388.VictusMariano.29066.9 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781743508.VictusMariano.22756.5 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781748253.VictusMariano.27742.4 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781746387.VictusMariano.26717.1 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781751099.VictusMariano.29066.13 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781749333.VictusMariano.29066.3 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781750023.VictusMariano.29066.7 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781749855.VictusMariano.29066.6 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781742172.VictusMariano.22756.2 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781743833.VictusMariano.22756.6 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781751283.VictusMariano.29066.14 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781750577.VictusMariano.29066.10 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781747236.VictusMariano.27742.0 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781746015.VictusMariano.26717.0 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781747464.VictusMariano.27742.1 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781741795.VictusMariano.22756.1 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781748971.VictusMariano.29066.1 with policy live
+2026-06-18 06:16:46 INFO saving file events.out.tfevents.1781749689.VictusMariano.29066.5 with policy live
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO saving file wandb-summary.json with policy end
+2026-06-18 06:16:46 INFO shutting down handler
+2026-06-18 06:16:46 INFO shutting down sender
+2026-06-18 06:16:46 INFO shutting down directory watcher
+2026-06-18 06:16:47 INFO scan: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781742871.VictusMariano.22756.4 events.out.tfevents.1781742871.VictusMariano.22756.4
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748253.VictusMariano.27742.4 events.out.tfevents.1781748253.VictusMariano.27742.4
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750740.VictusMariano.29066.11 events.out.tfevents.1781750740.VictusMariano.29066.11
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781742172.VictusMariano.22756.2 events.out.tfevents.1781742172.VictusMariano.22756.2
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749689.VictusMariano.29066.5 events.out.tfevents.1781749689.VictusMariano.29066.5
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748034.VictusMariano.27742.3 events.out.tfevents.1781748034.VictusMariano.27742.3
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781751099.VictusMariano.29066.13 events.out.tfevents.1781751099.VictusMariano.29066.13
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749518.VictusMariano.29066.4 events.out.tfevents.1781749518.VictusMariano.29066.4
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781740018.VictusMariano.21416.0 events.out.tfevents.1781740018.VictusMariano.21416.0
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781741459.VictusMariano.22756.0 events.out.tfevents.1781741459.VictusMariano.22756.0
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781743833.VictusMariano.22756.6 events.out.tfevents.1781743833.VictusMariano.22756.6
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749855.VictusMariano.29066.6 events.out.tfevents.1781749855.VictusMariano.29066.6
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750388.VictusMariano.29066.9 events.out.tfevents.1781750388.VictusMariano.29066.9
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750206.VictusMariano.29066.8 events.out.tfevents.1781750206.VictusMariano.29066.8
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750023.VictusMariano.29066.7 events.out.tfevents.1781750023.VictusMariano.29066.7
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781751283.VictusMariano.29066.14 events.out.tfevents.1781751283.VictusMariano.29066.14
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781746387.VictusMariano.26717.1 events.out.tfevents.1781746387.VictusMariano.26717.1
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748971.VictusMariano.29066.1 events.out.tfevents.1781748971.VictusMariano.29066.1
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781742503.VictusMariano.22756.3 events.out.tfevents.1781742503.VictusMariano.22756.3
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781744490.VictusMariano.22756.8 events.out.tfevents.1781744490.VictusMariano.22756.8
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781746015.VictusMariano.26717.0 events.out.tfevents.1781746015.VictusMariano.26717.0
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750924.VictusMariano.29066.12 events.out.tfevents.1781750924.VictusMariano.29066.12
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781743508.VictusMariano.22756.5 events.out.tfevents.1781743508.VictusMariano.22756.5
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781741795.VictusMariano.22756.1 events.out.tfevents.1781741795.VictusMariano.22756.1
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781744163.VictusMariano.22756.7 events.out.tfevents.1781744163.VictusMariano.22756.7
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749333.VictusMariano.29066.3 events.out.tfevents.1781749333.VictusMariano.29066.3
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781750577.VictusMariano.29066.10 events.out.tfevents.1781750577.VictusMariano.29066.10
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781749151.VictusMariano.29066.2 events.out.tfevents.1781749151.VictusMariano.29066.2
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781747464.VictusMariano.27742.1 events.out.tfevents.1781747464.VictusMariano.27742.1
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781748790.VictusMariano.29066.0 events.out.tfevents.1781748790.VictusMariano.29066.0
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781747721.VictusMariano.27742.2 events.out.tfevents.1781747721.VictusMariano.27742.2
+2026-06-18 06:16:47 INFO scan save: /tmp/tmp740qk54g/wandb/run-20260618_061637-j4zz8gmj/files/events.out.tfevents.1781747236.VictusMariano.27742.0 events.out.tfevents.1781747236.VictusMariano.27742.0
+2026-06-18 06:16:47 INFO shutting down file pusher
+2026-06-18 06:16:47 INFO waiting for file pusher
+2026-06-18 06:16:47 INFO file stream finish called
+2026-06-18 06:16:49 INFO file stream finish is done

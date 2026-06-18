@@ -1,0 +1,31 @@
+{"time":"2026-06-17T19:33:06.003714798-06:00","level":"INFO","msg":"wandb-core"}
+{"time":"2026-06-17T19:33:06.003875169-06:00","level":"INFO","msg":"stream: starting","core version":"0.27.0"}
+{"time":"2026-06-17T19:33:06.539376634-06:00","level":"INFO","msg":"stream: created new stream","id":"vuymtiwq"}
+{"time":"2026-06-17T19:33:06.539524411-06:00","level":"INFO","msg":"handler: started"}
+{"time":"2026-06-17T19:33:06.53980849-06:00","level":"INFO","msg":"stream: started"}
+{"time":"2026-06-17T19:33:06.539928092-06:00","level":"INFO","msg":"sender: started"}
+{"time":"2026-06-17T19:33:06.539936148-06:00","level":"INFO","msg":"writer: started","stream_id":"vuymtiwq"}
+{"time":"2026-06-17T19:33:07.248819691-06:00","level":"ERROR","msg":"git repo not found","error":"repository does not exist"}
+{"time":"2026-06-17T19:33:07.366342774-06:00","level":"INFO","msg":"filestream: sending request","total_files":1,"console_offset":0,"console_lines":1}
+{"time":"2026-06-17T19:33:08.03600336-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:33:17.492069426-06:00","level":"WARN","msg":"tensorboard: no root directory","error":"timed out after 10s"}
+{"time":"2026-06-17T19:33:17.492127354-06:00","level":"INFO","msg":"tensorboard: tracking new log directory","rootDir":{},"logDir":"LocalOrCloudPath(LocalPath=\"/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/logs/DQN_12\")","namespace":""}
+{"time":"2026-06-17T19:33:17.492327594-06:00","level":"INFO","msg":"tensorboard: saving file","fileLocation":"/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Mariano/logs/DQN_12/events.out.tfevents.1781746387.VictusMariano.26717.1","runPath":"logs/DQN_12/events.out.tfevents.1781746387.VictusMariano.26717.1"}
+{"time":"2026-06-17T19:33:22.36734276-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":0,"history_lines":25,"events_offset":0,"events_lines":2,"console_offset":1,"console_lines":38,"uploaded_len":3}
+{"time":"2026-06-17T19:33:22.601953931-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:33:37.366608898-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":25,"history_lines":39,"events_offset":2,"events_lines":2,"console_offset":39,"console_lines":45}
+{"time":"2026-06-17T19:33:37.726075158-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:33:52.366810066-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":64,"history_lines":32,"events_offset":4,"events_lines":2,"console_offset":84,"console_lines":30}
+{"time":"2026-06-17T19:33:52.57704893-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:34:07.366533534-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":96,"history_lines":37,"events_offset":6,"events_lines":2,"console_offset":114,"console_lines":30}
+{"time":"2026-06-17T19:34:07.669513737-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:34:22.366484799-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":133,"history_lines":32,"events_offset":8,"events_lines":2,"console_offset":144,"console_lines":45}
+{"time":"2026-06-17T19:34:22.62548925-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:34:37.366524022-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":165,"history_lines":38,"events_offset":10,"events_lines":2,"console_offset":189,"console_lines":30}
+{"time":"2026-06-17T19:34:38.1347332-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:34:52.367092039-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":203,"history_lines":32,"events_offset":12,"events_lines":2,"console_offset":219,"console_lines":45}
+{"time":"2026-06-17T19:34:52.624866967-06:00","level":"INFO","msg":"filestream: request sent","status":"200 OK"}
+{"time":"2026-06-17T19:35:07.36685154-06:00","level":"INFO","msg":"filestream: sending request","total_files":4,"history_offset":235,"history_lines":31,"events_offset":14,"events_lines":2,"console_offset":264,"console_lines":30}
+{"time":"2026-06-17T19:38:07.368044552-06:00","level":"INFO","msg":"api: retrying error","error":"Post \"https://api.wandb.ai/files/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/vuymtiwq/file_stream\": context deadline exceeded"}
+{"time":"2026-06-17T19:38:24.908978736-06:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2026-06-17T19:41:09.785851202-06:00","level":"INFO","msg":"api: retrying error","error":"Post \"https://api.wandb.ai/files/mar05mora-tec-costa-rica/Etapa%200%20Proyecto%202%20AA%20Mariano%20Mora/vuymtiwq/file_stream\": context deadline exceeded"}

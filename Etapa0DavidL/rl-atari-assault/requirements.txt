@@ -1,0 +1,27 @@
+# ============================================================
+# Dependencias del proyecto RL Atari Assault - Etapa 0
+# ============================================================
+
+# Entorno Atari
+gymnasium[atari,accept-rom-license]>=0.29.0
+ale-py>=0.8.1
+
+# Aprendizaje Reforzado
+stable-baselines3[extra]>=2.2.0
+
+# Registro de experimentos
+wandb>=0.16.0
+
+# Utilidades numéricas y de imagen
+numpy>=1.24.0
+opencv-python>=4.8.0
+
+# Configuración
+pyyaml>=6.0
+
+# Interfaz de progreso
+tqdm>=4.66.0
+rich>=13.0.0
+
+# Visualización (opcional, para gráficas locales)
+matplotlib>=3.7.0

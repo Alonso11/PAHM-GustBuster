@@ -1,0 +1,64 @@
+# ============================================================
+# Configuración por defecto - RL Atari Assault
+# Etapa 0: Inducción al Aprendizaje Reforzado
+# ============================================================
+
+# --- Entorno ---
+env_id: "ALE/Assault-v5"          # Identificador del entorno Gymnasium
+n_envs: 1                          # Número de entornos paralelos (VecEnv)
+
+# --- Algoritmo ---
+algo: "dqn"                        # Algoritmo a usar: dqn
+
+# --- Entrenamiento general ---
+total_timesteps: 2000000           # Total de pasos de entrenamiento
+seed: 42                           # Semilla para reproducibilidad
+
+# --- Hiperparámetros DQN ---
+# Tasa de aprendizaje: controla cuánto se ajustan los pesos en cada actualización
+learning_rate: 0.0001
+
+# Tamaño del replay buffer: cuántas transiciones (s, a, r, s') se almacenan
+buffer_size: 100000
+
+# Pasos antes de iniciar el aprendizaje: permite llenar el buffer primero
+learning_starts: 50000
+
+# Tamaño del mini-batch para cada actualización del gradiente
+batch_size: 32
+
+# Factor de mezcla para actualización suave de la red objetivo (1.0 = copia directa)
+tau: 1.0
+
+# Factor de descuento: cuánto valoramos recompensas futuras vs inmediatas
+gamma: 0.99
+
+# Frecuencia de entrenamiento: cada cuántos pasos del entorno se hace un update
+train_freq: 4
+
+# Pasos de gradiente por actualización
+gradient_steps: 1
+
+# Frecuencia de actualización de la red objetivo (target network)
+target_update_interval: 5000
+
+# Fracción del entrenamiento total dedicada a reducir epsilon (exploración)
+exploration_fraction: 0.15
+
+# Epsilon inicial: probabilidad de acción aleatoria al inicio (100% aleatorio)
+exploration_initial_eps: 1.0
+
+# Epsilon final: probabilidad mínima de acción aleatoria al final del entrenamiento
+exploration_final_eps: 0.05
+
+# --- Checkpoints y evaluación ---
+checkpoint_freq: 50000             # Guardar checkpoint cada N timesteps
+eval_freq: 25000                   # Evaluar el agente cada N timesteps
+eval_episodes: 5                   # Episodios para calcular recompensa media en evaluación
+
+# --- W&B ---
+wandb_project: "rl-atari-assault"  # Nombre del proyecto en Weights & Biases
+run_name: "dqn-assault-seed42"     # Nombre de la corrida
+
+# --- Depuración ---
+debug_render: false                # Activar renderizado visual durante entrenamiento

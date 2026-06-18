@@ -298,9 +298,21 @@ class AgentManager:
         env.close()
         run.finish()
 
+    def make_demo_env(self) -> VecFrameStack:
+        """Crea un entorno con renderizado visual activado para la demo."""
+        return VecFrameStack(
+            make_atari_env(
+                Config.ENV_NAME,
+                n_envs=1,
+                seed=42,
+                env_kwargs={"render_mode": "human"},
+            ),
+            n_stack=4,
+        )
+
     def demo(self) -> None:
-        """Carga el modelo entrenado y lo ejecuta en modo demostración."""
-        env = self.make_env()
+        """Carga el modelo entrenado y lo ejecuta en modo demostración visual."""
+        env = self.make_demo_env()
         model = DQN.load(f"{Config.MODEL_DIR}/dqn_freeway_final", env=env)
         obs = env.reset()
         try:
@@ -331,7 +343,7 @@ def build_sweep_config() -> Dict[str, Any]:
     }
 
 
-def run_sweep_agent(count: int) -> None:
+def run_sweep_agent(count: int, sweep_timesteps: int = 100_000) -> None:
     """Lanza el agente del sweep: ejecuta `count` runs con parámetros variados."""
     sweep_id = wandb.sweep(build_sweep_config(), project=Config.PROJECT_NAME)
 
@@ -357,7 +369,7 @@ def run_sweep_agent(count: int) -> None:
                     WandbCallback(model_save_path=f"{Config.MODEL_DIR}/{run.id}"),
                 ]
             )
-            model.learn(total_timesteps=50_000, callback=callbacks)
+            model.learn(total_timesteps=sweep_timesteps, callback=callbacks)
             env.close()
 
     wandb.agent(sweep_id, train_wrapper, count=count)
@@ -374,6 +386,7 @@ def main() -> None:
     )
     parser.add_argument("--timesteps", type=int, default=1_000_000)
     parser.add_argument("--sweep_runs", type=int, default=15)
+    parser.add_argument("--sweep_timesteps", type=int, default=100_000)
     args = parser.parse_args()
 
     if args.mode in ["train", "sweep"]:
@@ -384,7 +397,7 @@ def main() -> None:
     elif args.mode == "demo":
         AgentManager().demo()
     elif args.mode == "sweep":
-        run_sweep_agent(args.sweep_runs)
+        run_sweep_agent(args.sweep_runs, args.sweep_timesteps)
 
 
 if __name__ == "__main__":

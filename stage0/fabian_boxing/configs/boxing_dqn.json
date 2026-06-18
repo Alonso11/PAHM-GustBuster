@@ -1,0 +1,22 @@
+{
+  "_comment": "Hiperparámetros DQN para ALE/Boxing-v5 (Stage 0, Fabián). Espejo del dict HYPERPARAMS en scripts/train.py. Sobreescribibles por CLI (--lr, --gamma, --steps, ...).",
+  "game": "ALE/Boxing-v5",
+  "algorithm": "DQN",
+  "policy": "CnnPolicy",
+  "library": "stable-baselines3",
+  "observation": "84x84 escala de grises, 4 frames apilados (n_stack=4)",
+  "total_timesteps": 1000000,
+  "learning_rate": 1e-4,
+  "buffer_size": 100000,
+  "learning_starts": 10000,
+  "batch_size": 32,
+  "gamma": 0.99,
+  "target_update_interval": 1000,
+  "exploration_fraction": 0.1,
+  "exploration_final_eps": 0.05,
+  "train_freq": 4,
+  "gradient_steps": 1,
+  "n_stack": 4,
+  "wandb_entity": "fabi-goque-tec",
+  "wandb_project": "boxing-dqn"
+}

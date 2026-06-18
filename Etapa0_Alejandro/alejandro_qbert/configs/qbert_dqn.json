@@ -1,0 +1,41 @@
+{
+  "stage": "stage0_individual",
+  "owner": "alejandro",
+  "game": "Qbert",
+  "train_env_id": "QbertNoFrameskip-v4",
+  "reference_env_id": "ALE/Qbert-v5",
+  "algorithm": "DQN",
+  "library": "stable-baselines3",
+  "seed": 5857,
+  "n_envs": 1,
+  "frame_stack": 4,
+  "total_timesteps": 500000,
+  "eval_episodes": 20,
+  "checkpoint_freq": 100000,
+  "device": "auto",
+  "paths": {
+    "checkpoints": "stage0/alejandro_qbert/models/checkpoints",
+    "logs": "stage0/alejandro_qbert/logs",
+    "final_model": "stage0/alejandro_qbert/models/qbert_dqn_alejandro_final.zip"
+  },
+  "dqn": {
+    "policy": "CnnPolicy",
+    "learning_rate": 0.0001,
+    "buffer_size": 100000,
+    "learning_starts": 10000,
+    "batch_size": 32,
+    "gamma": 0.99,
+    "train_freq": 4,
+    "gradient_steps": 1,
+    "target_update_interval": 10000,
+    "exploration_fraction": 0.1,
+    "exploration_initial_eps": 1.0,
+    "exploration_final_eps": 0.05
+  },
+  "wandb": {
+    "enabled": false,
+    "project": "pahm-proyecto2-stage0",
+    "run_name": "alejandro-qbert-dqn",
+    "entity": ""
+  }
+}

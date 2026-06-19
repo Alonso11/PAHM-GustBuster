@@ -47,11 +47,11 @@
     },
     "BRandom1": {
       "n_windows": 517,
-      "tau_w_std": 2.0789
+      "tau_w_std": 2.0791
     },
     "BRandom2": {
       "n_windows": 517,
-      "tau_w_std": 2.1082
+      "tau_w_std": 2.1084
     },
     "BRandom4": {
       "n_windows": 899,
@@ -174,106 +174,5 @@
       "tau_w_std": 2.7472
     }
   },
-  "synthetic": {
-    "calm_01": {
-      "n_windows": 13,
-      "tau_w_std": 0.2406,
-      "pattern": "calm"
-    },
-    "calm_02": {
-      "n_windows": 13,
-      "tau_w_std": 0.2551,
-      "pattern": "calm"
-    },
-    "calm_03": {
-      "n_windows": 13,
-      "tau_w_std": 0.2494,
-      "pattern": "calm"
-    },
-    "calm_04": {
-      "n_windows": 13,
-      "tau_w_std": 0.2439,
-      "pattern": "calm"
-    },
-    "calm_05": {
-      "n_windows": 13,
-      "tau_w_std": 0.2313,
-      "pattern": "calm"
-    },
-    "gust_01": {
-      "n_windows": 13,
-      "tau_w_std": 3.4725,
-      "pattern": "gust"
-    },
-    "gust_02": {
-      "n_windows": 13,
-      "tau_w_std": 3.4725,
-      "pattern": "gust"
-    },
-    "gust_03": {
-      "n_windows": 13,
-      "tau_w_std": 3.4725,
-      "pattern": "gust"
-    },
-    "gust_04": {
-      "n_windows": 13,
-      "tau_w_std": 3.4725,
-      "pattern": "gust"
-    },
-    "gust_05": {
-      "n_windows": 13,
-      "tau_w_std": 3.4725,
-      "pattern": "gust"
-    },
-    "sustained_01": {
-      "n_windows": 13,
-      "tau_w_std": 1.9722,
-      "pattern": "sustained"
-    },
-    "sustained_02": {
-      "n_windows": 13,
-      "tau_w_std": 3.2726,
-      "pattern": "sustained"
-    },
-    "sustained_03": {
-      "n_windows": 13,
-      "tau_w_std": 3.2441,
-      "pattern": "sustained"
-    },
-    "sustained_04": {
-      "n_windows": 13,
-      "tau_w_std": 3.392,
-      "pattern": "sustained"
-    },
-    "sustained_05": {
-      "n_windows": 13,
-      "tau_w_std": 2.6458,
-      "pattern": "sustained"
-    },
-    "turbulent_01": {
-      "n_windows": 13,
-      "tau_w_std": 3.6631,
-      "pattern": "turbulent"
-    },
-    "turbulent_02": {
-      "n_windows": 13,
-      "tau_w_std": 3.709,
-      "pattern": "turbulent"
-    },
-    "turbulent_03": {
-      "n_windows": 13,
-      "tau_w_std": 3.6911,
-      "pattern": "turbulent"
-    },
-    "turbulent_04": {
-      "n_windows": 13,
-      "tau_w_std": 3.7035,
-      "pattern": "turbulent"
-    },
-    "turbulent_05": {
-      "n_windows": 13,
-      "tau_w_std": 3.679,
-      "pattern": "turbulent"
-    }
-  }
+  "synthetic": {}
 }

@@ -1,15 +1,15 @@
 {
-  "chosen_dim": 8,
-  "model_path": "results/stage2/vae/vae_d8.pt",
-  "latent_dim": 8,
-  "val_recon_loss": 0.17159280539132082,
-  "val_elbo": -0.4142428051966887,
-  "best_epoch": 77,
+  "chosen_dim": 16,
+  "model_path": "results/stage2/vae/vae_d16.pt",
+  "latent_dim": 16,
+  "val_recon_loss": 0.09566920580199131,
+  "val_elbo": -0.28556928783655167,
+  "best_epoch": 67,
   "sweep_dims": [
     2,
     4,
     8,
     16
   ],
-  "date": "2026-06-16"
+  "date": "2026-06-19"
 }

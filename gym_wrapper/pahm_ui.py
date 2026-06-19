@@ -17,9 +17,12 @@ from collections import deque
 
 # --- Carga de Configuración SSOT ---
 def load_config(filename='config.json'):
-    if not os.path.exists(filename):
-        raise FileNotFoundError(f"Archivo de configuración {filename} no encontrado.")
-    with open(filename, 'r') as f:
+    # Buscar el archivo en el directorio del módulo pahm_ui
+    module_dir = os.path.dirname(__file__)
+    filepath = os.path.join(module_dir, filename)
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Archivo de configuración {filepath} no encontrado.")
+    with open(filepath, 'r') as f:
         return json.load(f)
 
 CONFIG = load_config()

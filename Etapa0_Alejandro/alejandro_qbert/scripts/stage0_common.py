@@ -22,7 +22,7 @@ def ensure_local_dirs(config: dict[str, Any]) -> None:
             path.mkdir(parents=True, exist_ok=True)
 
 
-def configure_runtime_dirs(base_dir: str | Path = "stage0/alejandro_qbert") -> dict[str, str]:
+def configure_runtime_dirs(base_dir: str | Path = "Etapa0_Alejandro/alejandro_qbert") -> dict[str, str]:
     """Point runtime caches at project-local generated directories."""
     base_path = Path(base_dir)
     cache_dir = base_path / "cache"

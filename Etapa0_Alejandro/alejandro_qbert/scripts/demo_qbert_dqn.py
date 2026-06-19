@@ -15,8 +15,8 @@ from typing import Any
 from stage0_common import configure_ale_roms, configure_runtime_dirs, load_config, register_ale_envs
 
 
-DEFAULT_CONFIG = "stage0/alejandro_qbert/configs/qbert_dqn.json"
-DEFAULT_MODEL = "stage0/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip"
+DEFAULT_CONFIG = "Etapa0_Alejandro/alejandro_qbert/configs/qbert_dqn.json"
+DEFAULT_MODEL = "Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip"
 
 
 def parse_args() -> argparse.Namespace:

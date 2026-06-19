@@ -1,4 +1,4 @@
-"""Módulo de demostración para el agente Boxing DQN.
+"""Módulo de demostración para el agente Boxing DQN.stage0
 
 Carga un modelo pre-entrenado y ejecuta una simulación visible en tiempo real.
 Sigue las directrices de PEP 8 y los principios SOLID de diseño de software:

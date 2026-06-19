@@ -14,8 +14,8 @@ from typing import Any
 from stage0_common import ensure_local_dirs, load_config, make_train_env
 
 
-DEFAULT_CONFIG = "stage0/alejandro_qbert/configs/qbert_dqn.json"
-DEFAULT_MODEL = "stage0/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip"
+DEFAULT_CONFIG = "Etapa0_Alejandro/alejandro_qbert/configs/qbert_dqn.json"
+DEFAULT_MODEL = "Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip"
 
 
 def parse_args() -> argparse.Namespace:

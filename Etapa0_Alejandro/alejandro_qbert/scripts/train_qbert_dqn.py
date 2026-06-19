@@ -13,7 +13,7 @@ from pathlib import Path
 from stage0_common import ensure_local_dirs, load_config, make_train_env
 
 
-DEFAULT_CONFIG = "stage0/alejandro_qbert/configs/qbert_dqn.json"
+DEFAULT_CONFIG = "Etapa0_Alejandro/alejandro_qbert/configs/qbert_dqn.json"
 
 
 def parse_args() -> argparse.Namespace:

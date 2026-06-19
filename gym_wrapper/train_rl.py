@@ -8,11 +8,19 @@
 
 Entrena dos variantes del controlador:
   * naive  — sin perturbaciones (ODE limpia).
-  * robust — con inyección de viento aleatorio por episodio.
+  * robust — con inyección de viento aleatorio por episodio. La fuente del
+    viento es seleccionable (FR-11/FR-12): patrones analíticos provistos
+    (WindProcess) o regímenes muestreados del GMM de la Etapa 2
+    (WindPerturbationSampler).
 
 Uso:
     python train_rl.py --model ../pahm_model/pahm_ode_v4_best.pth \\
                        --variant robust \\
+                       --total_timesteps 500000
+
+    # Variante robusta usando el muestreador de la Etapa 2 (FR-11):
+    python train_rl.py --model ../pahm_model/pahm_ode_v4_best.pth \\
+                       --variant robust --wind_source gmm_sampler \\
                        --total_timesteps 500000
 
 Argumentos opcionales:
@@ -25,6 +33,10 @@ Argumentos opcionales:
     --checkpoint_freq  pasos entre checkpoints (default: 25000)
     --eval_freq     pasos entre evaluaciones   (default: 10000)
     --no_wandb      desactiva W&B
+    --wind_source   process | gmm_sampler (default: process; solo aplica
+                    con --variant robust)
+    --gmm_path      ruta al .pkl del GMM (default: results/stage2/gmm/gmm_k4.pkl)
+    --scaler_path   ruta al scaler.npz   (default: results/stage2/gmm/scaler.npz)
 
 Decisiones de diseño:
   - Renderizado DESACTIVADO (headless) para maximizar rendimiento — FR-15.
@@ -33,6 +45,10 @@ Decisiones de diseño:
   - Semilla global fijada para reproducibilidad — NFR-4.
   - Configuración leída de config.json — NFR-1.
   - W&B integrado para telemetría completa — NFR-2.
+  - wind_source es un Strategy intercambiable (ver pahm_rl_env.PAHMRLEnv):
+    permite comparar el controlador robusto entrenado con patrones
+    analíticos vs. con la representación aprendida en la Etapa 2 (FR-11)
+    sin duplicar el script de entrenamiento.
 """
 
 import argparse
@@ -61,7 +77,7 @@ from pahm_rl_env import PAHMRLEnv
 # ─────────────────────────────────────────────────────────────────────────────
 ALGO_MAP = {"ppo": PPO, "sac": SAC, "a2c": A2C}
 
-# Patrones de viento que se rotan durante el entrenamiento robusto
+# Patrones de viento analíticos que se rotan cuando wind_source="process"
 WIND_PATTERNS = ["calm", "gust", "sustained", "turbulent"]
 
 
@@ -75,8 +91,18 @@ def make_env(
     use_wind: bool,
     seed: int,
     rank: int,
+    wind_source: str = "process",
+    gmm_path: str = None,
+    scaler_path: str = None,
+    max_episode_len: int = 4000,
 ):
-    """Crea una instancia del entorno envuelta en Monitor."""
+    """Crea una instancia del entorno envuelta en Monitor.
+
+    wind_source:
+        "process"     -> WindProcess, patrones analíticos (default).
+        "gmm_sampler" -> WindPerturbationSampler de la Etapa 2 (FR-11):
+                         regímenes muestreados del GMM sobre τ̂_w.
+    """
 
     def _init():
         env = PAHMRLEnv(
@@ -85,6 +111,10 @@ def make_env(
             config_path=config_path,
             use_wind=use_wind,
             wind_seed=seed + rank,
+            wind_source=wind_source,
+            gmm_path=gmm_path,
+            scaler_path=scaler_path,
+            max_episode_len=max_episode_len,
         )
         env = Monitor(env)
         return env
@@ -100,18 +130,26 @@ class WindRandomizationWrapper(gym.Wrapper):
     """Wrapper que aleatoriza viento y setpoint en cada reset().
 
     Para el modo naive (use_wind=False) sólo aplica Domain Randomization
-    del estado inicial. Para robust además rota el patrón de viento.
+    del estado inicial. Para robust con wind_source="process" además rota
+    el patrón de viento analítico (options["wind_pattern"]).
+
+    Con wind_source="gmm_sampler" el re-muestreo del régimen de viento ya
+    ocurre dentro de PAHMRLEnv.reset() (ver _draw_gmm_episode), por lo que
+    este wrapper no necesita — ni debe — fijar "wind_pattern": esa clave es
+    ignorada quietamente quando self._wind_process es None.
     """
 
-    def __init__(self, env, use_wind: bool, rng: np.random.Generator):
+    def __init__(self, env, use_wind: bool, rng: np.random.Generator,
+                 wind_source: str = "process"):
         super().__init__(env)
         self.use_wind = use_wind
+        self.wind_source = wind_source
         self._rng = rng
 
     def reset(self, **kwargs):
         options = kwargs.pop("options", {})
         options["randomize"] = True
-        if self.use_wind:
+        if self.use_wind and self.wind_source == "process":
             options["wind_pattern"] = self._rng.choice(WIND_PATTERNS)
         return self.env.reset(options=options, **kwargs)
 
@@ -134,6 +172,25 @@ def parse_args():
     p.add_argument("--eval_freq", type=int, default=10_000)
     p.add_argument("--no_wandb", action="store_true")
     p.add_argument(
+        "--wind_source", choices=["process", "gmm_sampler"], default="process",
+        help=(
+            "Fuente de la perturbación de viento para la variante robust "
+            "(FR-12). 'process'=patrones analíticos de WindProcess (default). "
+            "'gmm_sampler'=regímenes muestreados del GMM de la Etapa 2 "
+            "(FR-11, results/stage2/gmm/gmm_k4.pkl)."
+        ),
+    )
+    p.add_argument(
+        "--gmm_path", type=str, default=None,
+        help="Ruta al .pkl del GMMWindModel (default: results/stage2/gmm/gmm_k4.pkl). "
+             "Solo aplica con --wind_source gmm_sampler.",
+    )
+    p.add_argument(
+        "--scaler_path", type=str, default=None,
+        help="Ruta al scaler.npz del GMM (default: results/stage2/gmm/scaler.npz). "
+             "Solo aplica con --wind_source gmm_sampler.",
+    )
+    p.add_argument(
         "--config",
         default=os.path.join(os.path.dirname(__file__), "config.json"),
         help="Ruta al config.json"
@@ -149,8 +206,10 @@ def main():
 
     # ── Configuración y rutas ─────────────────────────────────────────────────
     use_wind = args.variant == "robust"
+    wind_source = args.wind_source if use_wind else "process"
     timestamp = int(time.time())
-    run_name = args.run_name or f"pahm_{args.variant}_{args.algo}_{timestamp}"
+    src_tag = f"_{wind_source}" if use_wind else ""
+    run_name = args.run_name or f"pahm_{args.variant}{src_tag}_{args.algo}_{timestamp}"
 
     out_dir = os.path.join(
         os.path.dirname(__file__), "..", "results", "stage3", run_name
@@ -163,8 +222,13 @@ def main():
 
     model_path = os.path.abspath(args.model)
     config_path = os.path.abspath(args.config)
+    gmm_path = os.path.abspath(args.gmm_path) if args.gmm_path else None
+    scaler_path = os.path.abspath(args.scaler_path) if args.scaler_path else None
 
     print(f"🚀  Entrenamiento RL — variante: {args.variant}, algo: {args.algo.upper()}")
+    if use_wind:
+        print(f"💨  Fuente de viento: {wind_source}"
+              + (" (Etapa 2 — FR-11)" if wind_source == "gmm_sampler" else ""))
     print(f"📁  Salida: {out_dir}")
     print(f"🔢  Pasos totales: {args.total_timesteps:,}  |  Entornos: {args.n_envs}")
 
@@ -183,6 +247,7 @@ def main():
                     "n_envs": args.n_envs,
                     "seed": args.seed,
                     "use_wind": use_wind,
+                    "wind_source": wind_source,
                 },
             )
             print("📊  W&B inicializado:", wandb_run.url)
@@ -196,7 +261,8 @@ def main():
     # de randomización para que cada reset() aleatorice viento y setpoint.
     # Esto es lo que distingue al entrenamiento "robust" del "naive".
     base_env_fns = [
-        make_env(model_path, config_path, use_wind, args.seed, i)
+        make_env(model_path, config_path, use_wind, args.seed, i,
+                  wind_source=wind_source, gmm_path=gmm_path, scaler_path=scaler_path)
         for i in range(args.n_envs)
     ]
 
@@ -204,7 +270,8 @@ def main():
         def _init():
             env = fn()
             rng = np.random.default_rng(args.seed + rank)
-            return WindRandomizationWrapper(env, use_wind=use_wind, rng=rng)
+            return WindRandomizationWrapper(env, use_wind=use_wind, rng=rng,
+                                             wind_source=wind_source)
         return _init
 
     wrapped_fns = [make_wrapped_env(fn, i) for i, fn in enumerate(base_env_fns)]
@@ -218,6 +285,9 @@ def main():
             config_path=config_path,
             use_wind=use_wind,
             wind_seed=args.seed + 9999,
+            wind_source=wind_source,
+            gmm_path=gmm_path,
+            scaler_path=scaler_path,
         )
         return Monitor(env)
 
@@ -311,6 +381,7 @@ def main():
         "n_envs": args.n_envs,
         "seed": args.seed,
         "use_wind": use_wind,
+        "wind_source": wind_source,
         "elapsed_s": elapsed,
         "model_path": model_path,
         "final_model": final_path + ".zip",

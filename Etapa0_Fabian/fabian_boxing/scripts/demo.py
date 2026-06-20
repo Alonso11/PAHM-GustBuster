@@ -91,7 +91,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         type=str,
-        default="boxing_dqn_final",
+        default="models/boxing_dqn_final",
         help="Ruta al modelo entrenado a cargar (nombre sin extensión .zip)"
     )
     parser.add_argument(

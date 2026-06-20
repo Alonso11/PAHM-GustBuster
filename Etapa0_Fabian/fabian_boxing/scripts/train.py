@@ -21,8 +21,10 @@ import gymnasium as gym
 import ale_py
 from stable_baselines3 import DQN
 from stable_baselines3.common.atari_wrappers import AtariWrapper
+from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import VecFrameStack, DummyVecEnv, VecEnv
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
+from stable_baselines3.common.utils import set_random_seed
 import wandb
 
 # ── Hiperparámetros de Referencia (Basados en Nature 2015) ──────────
@@ -41,6 +43,7 @@ HYPERPARAMS: Dict[str, Any] = {
     "gradient_steps": 1,
     "checkpoint_freq": 50_000,
     "n_stack": 4,
+    "seed": 42,
 }
 
 
@@ -123,6 +126,9 @@ def make_env(render: bool = False) -> VecEnv:
     def _init() -> gym.Env:
         env = gym.make(HYPERPARAMS["env_id"], render_mode=render_mode)
         env = AtariWrapper(env)
+        # Monitor expone info["episode"] (recompensa/longitud por episodio),
+        # imprescindible para que WandbCallback registre ep_rew_mean.
+        env = Monitor(env)
         return env
 
     env = DummyVecEnv([_init])
@@ -172,6 +178,12 @@ def train(
     if learning_starts is not None:
         HYPERPARAMS["learning_starts"] = learning_starts
 
+    # ── Reproducibilidad (NFR-4): fijar semillas de Python, NumPy y PyTorch,
+    #    además de la semilla del entorno vectorizado y del propio DQN.
+    seed: int = HYPERPARAMS["seed"]
+    set_random_seed(seed, using_cuda=None)
+    print(f"[INFO] Semilla fijada (NFR-4): {seed}")
+
     # Iniciar Weights & Biases
     run = wandb.init(
         project="boxing-dqn",
@@ -181,6 +193,8 @@ def train(
     )
 
     env = make_env(render=render)
+    env.seed(seed)
+    env.action_space.seed(seed)
 
     if resume_path:
         print(f"[INFO] Reanudando entrenamiento desde: {resume_path}")
@@ -199,6 +213,7 @@ def train(
             exploration_final_eps=HYPERPARAMS["exploration_final_eps"],
             train_freq=HYPERPARAMS["train_freq"],
             gradient_steps=HYPERPARAMS["gradient_steps"],
+            seed=seed,
             verbose=1,
             tensorboard_log=f"runs/{run.id}",
         )

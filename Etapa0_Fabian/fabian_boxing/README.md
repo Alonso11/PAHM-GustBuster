@@ -33,19 +33,19 @@ Ejecuta la política aprendida en modo determinista con renderizado (`--slow` �
 
 ```bash
 # Agente óptimo (1M pasos) — desde la raíz del repo
-uv run python stage0/fabian_boxing/scripts/demo.py \
-  --model stage0/fabian_boxing/models/boxing_dqn_final --slow
+uv run python Etapa0_Fabian/fabian_boxing/scripts/demo.py \
+  --model Etapa0_Fabian/fabian_boxing/models/boxing_dqn_final --slow
 
 # Equivalente, entrando a la carpeta del deliverable
-cd stage0/fabian_boxing
+cd Etapa0_Fabian/fabian_boxing
 uv run python scripts/demo.py --model models/boxing_dqn_final --slow
 ```
 
 Modelos del sweep (solo tras descargarlos de W&B a `models/`):
 
 ```bash
-uv run python stage0/fabian_boxing/scripts/demo.py \
-  --model stage0/fabian_boxing/models/sweep-baseline_final --slow
+uv run python Etapa0_Fabian/fabian_boxing/scripts/demo.py \
+  --model Etapa0_Fabian/fabian_boxing/models/sweep-baseline_final --slow
 ```
 
 ## Entrenar
@@ -54,8 +54,37 @@ Valores por defecto en `scripts/train.py` (ver `configs/boxing_dqn.json`),
 sobreescribibles por CLI:
 
 ```bash
-uv run python stage0/fabian_boxing/scripts/train.py --steps 1000000 --lr 1e-4 --gamma 0.99 --run-name boxing-dqn-1M
+uv run python Etapa0_Fabian/fabian_boxing/scripts/train.py --steps 1000000 --lr 1e-4 --gamma 0.99 --run-name boxing-dqn-1M
 ```
+
+La semilla se fija desde `configs/boxing_dqn.json` (`"seed": 42`, NFR-4) y se aplica a
+Python, NumPy, PyTorch, el entorno y el propio DQN. Es sobreescribible por CLI añadiendo
+`--seed <int>` cuando se implemente, o editando el config.
+
+## Evaluación con telemetría (NFR-2)
+
+Para registrar la **curva de recompensa por episodio** del modelo versionado en W&B
+(separado del entrenamiento, headless, FR-19):
+
+```bash
+cd Etapa0_Fabian/fabian_boxing
+uv run python scripts/eval_to_wandb.py --episodes 20 --run-name boxing-eval-final
+```
+
+Resultado del modelo entregado (`boxing_dqn_final.zip`, 1M pasos): **recompensa media
++25.85, win rate 20/20**. Run público:
+https://wandb.ai/fabi-goque-tec/boxing-dqn/runs/jab1hchf
+
+## Pruebas unitarias (NFR-6)
+
+```bash
+cd Etapa0_Fabian/fabian_boxing
+uv run pytest tests/ -v
+```
+
+8 tests cubren: validez y claves del config, semilla entera, shape de observación
+`(84, 84, 4)`, carga del modelo, acción válida y reproducibilidad de la política
+determinista. Ver `tests/README.md`.
 
 ## Resultados
 
@@ -74,4 +103,5 @@ relación con la Etapa 3) en:
 | `sweep-tiny-buffer` | 1e-4 | 0.99 | 1k | 32 | Correlación temporal; el agente se estanca en esquinas |
 | `sweep-tiny-batch` | 1e-4 | 0.99 | 100k | 4 | Gradientes ruidosos; movimientos entrecortados |
 
-Curvas y telemetría completas: https://wandb.ai/fabi-goque-tec/boxing-dqn
+Curvas y telemetría completas (entrenamiento): https://wandb.ai/fabi-goque-tec/boxing-dqn
+Curva de recompensa de evaluación del modelo final: https://wandb.ai/fabi-goque-tec/boxing-dqn/runs/jab1hchf

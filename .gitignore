@@ -1,82 +1,17 @@
-# ============================================================
-# .gitignore — RL Atari Assault / Proyecto 2
-# ============================================================
-# REGLA GENERAL:
-#   - Código fuente      → SÍ se sube
-#   - Modelos entrenados → SÍ se suben (flujo Colab → GitHub → PC)
-#   - Dependencias       → NO se suben (.venv, __pycache__)
-#   - Logs voluminosos   → NO se suben (tensorboard, wandb)
-# ============================================================
-
-# ------------------------------------------------------------
-# Entorno virtual de Python
-# ------------------------------------------------------------
-.venv/
-venv/
-env/
-ENV/
-.env/
-
-# ------------------------------------------------------------
-# Python compilado
-# ------------------------------------------------------------
+data/
 __pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.so
-*.egg
+*.pyc
+.venv/
+results/**/*.png
+results/**/*.pt
+results/**/*.pth
+results/**/*.npy
+results/stage1/eda/*/
+results/stage1/baselines/plots/
+results/stage1/baselines/predictions/
+results/stage1/residuals/plots/
+results/stage1/residuals/arrays/
 *.egg-info/
-dist/
-build/
-.eggs/
-
-# ------------------------------------------------------------
-# Jupyter
-# ------------------------------------------------------------
-.ipynb_checkpoints/
-*.ipynb_checkpoints
-
-# ------------------------------------------------------------
-# Weights & Biases (logs locales, no subir)
-# ------------------------------------------------------------
-wandb/
-
-# ------------------------------------------------------------
-# TensorBoard (logs voluminosos, no subir)
-# ------------------------------------------------------------
-logs/tensorboard/
-*.tfevents.*
-
-# ------------------------------------------------------------
-# Variables de entorno y secretos
-# ------------------------------------------------------------
-.env
-.envrc
-*.secret
-secrets.yaml
-
-# ------------------------------------------------------------
-# Sistema operativo
-# ------------------------------------------------------------
-.DS_Store
-.DS_Store?
-._*
-Thumbs.db
-Desktop.ini
-
-# ------------------------------------------------------------
-# IDEs y editores
-# ------------------------------------------------------------
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# ------------------------------------------------------------
-# Videos generados (pueden ser muy pesados)
-# ------------------------------------------------------------
-videos/*.mp4
-videos/*.avi
-videos/*.gif
+Datos.zip
+datos/
+data/

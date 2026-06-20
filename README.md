@@ -8,6 +8,112 @@ Este repositorio contiene la línea base de software e infraestructura de simula
 
 ---
 
+## Etapa 1 — Pipeline de Datos, Línea Base Física y Estimador de Viento
+
+### Estructura de archivos agregados para Etapa 1
+
+```text
+scripts/
+├── data_inventory.py           # Inventario de 38 CSVs
+├── eda_trajectories.py          # 38 plots + reporte exploratorio
+├── make_splits.py               # Partición train/val/test (26/5/7)
+├── run_ode_baseline.py          # ODE pura (sin residual, sin viento)
+├── compute_residuals.py         # Residuos r(t) = θ_obs − θ̂_ODE
+└── verify_pipeline.py           # Verificación end-to-end del pipeline
+
+pahm_model/
+├── pahm_fast.py                 # PAHMFastModel + freeze_physics (CON-1)
+├── pahm_ode.py                  # PAHMHybridODE + freeze_physics (CON-1)
+├── wind_estimator.py            # WindEstimator GRU/LSTM (CON-2)
+├── pahm_estimator.py            # PAHMEstimatorModel (WindEstimator → ODE)
+├── config.py                    # Cargador tipado de stage1_config.json
+├── train_wind_estimator.py      # Entry point para entrenamiento
+├── dataloader.py                # PAHMDataset original
+├── utils.py                     # Solvers e interpolación
+├── tests/
+│   ├── test_freeze_physics.py   # 12 tests CON-1
+│   ├── test_wind_estimator.py   # 26 tests (Leo) formas, CON-2
+│   └── test_estimator_model.py  # 7 tests tau_w + gradientes
+
+results/stage1/
+├── data_inventory.md            # 38 CSVs, 6 categorías
+├── splits.json                  # Particiones reproducibles (seed=425)
+├── baselines/                   # MSE por trayectoria (mean=618.73)
+└── residuals/                   # RMSE por trayectoria (mean=23.52°)
+```
+
+### ⚠️ IMPORTANTE: El modelo trabaja en RADIANES
+
+El modelo **PAHMFastModel** y **PAHMHybridODE** operan internamente en **radianes** (theta, theta_dot). Sin embargo, para la comparación con ground truth en reportes se convierten a grados. Esto es visible en:
+
+- `scripts/run_ode_baseline.py:73`: `theta_pred_deg = np.rad2deg(prediction[0, :, 0].numpy())`
+- `PAHMDataset` normaliza los ángulos con `norm()` que mapea [-120°, 120°] → [-1, 1]
+- La verificación end-to-end (`verify_pipeline.py`) compara la salida del modelo en radianes contra grados reales aplicando `rad2deg`
+
+**Al construir features para el WindEstimator**, los features son `[sin θ, cos θ, θ̇, u]` con θ en **radianes** (salida directa del modelo FÍSICO, no del dataloader normalizado).
+
+### Cómo correr las pruebas
+
+```bash
+# Todas las pruebas unitarias
+uv run pytest pahm_model/tests/ -v
+
+# Verificación end-to-end del pipeline completo (datos → modelo)
+uv run python scripts/verify_pipeline.py
+
+# Pipeline completo de Etapa 1
+uv run python scripts/data_inventory.py
+uv run python scripts/make_splits.py
+uv run python scripts/run_ode_baseline.py
+uv run python scripts/compute_residuals.py
+```
+
+### Constraints verificados (CON)
+
+| ID | Descripción | Verificado en |
+|---|---|---|
+| **CON-1** | α, β, γ congelados (requires_grad=False) en Stage 1 | `test_freeze_physics.py` |
+| **CON-2** | Features del WindEstimator son exactamente [sinθ, cosθ, θ̇, u] (4 canales) | `test_wind_estimator.py` (Leo) |
+| **NFR-6b** | Reproducibilidad con seed fija (seed=425) | `test_wind_estimator.py` (Leo) |
+| **NFR-6c** | Shape del output consistente (batch, seq_len, 1) | `test_wind_estimator.py` (Leo)
+
+### Rendimiento del entrenamiento: batching + bucketing por longitud
+
+El `forward` del estimador (`PAHMEstimatorModel`) es un **rollout autoregresivo
+paso a paso** (un bucle de Python sobre la longitud de la secuencia, ~7 000
+pasos en promedio). El costo lo domina ese bucle, no el tamaño de cada operación,
+así que el entrenamiento está **limitado por la latencia de lanzamiento de
+kernels** (la GPU queda al ~14 % de uso con `batch_size=1`).
+
+Para acelerar sin cambiar la física se introdujeron tres piezas en
+`train_wind_estimator.py` / `wind_loss.py` (config: `batch_size > 1`):
+
+- **Máscara de padding en `WindLoss`** — con `batch_size > 1`, `collate_fn`
+  rellena con ceros las secuencias cortas hasta igualar la más larga del batch.
+  `build_mask()` arma una máscara `(batch, seq_len-1, 1)` desde `lengths` y los
+  tres términos de la pérdida (reconstrucción, parsimonia, suavizado) promedian
+  **solo sobre pasos reales**, de modo que el relleno no contamina el gradiente.
+- **`BucketBatchSampler`** — agrupa en cada batch secuencias de longitud
+  parecida. Como el costo del batch lo fija la secuencia más larga, juntar
+  longitudes dispares (p. ej. 24 k con 4 k) desperdiciaría miles de pasos de
+  padding. El bucketing minimiza ese desperdicio y baraja solo el *orden* de los
+  batches por época para conservar algo de aleatoriedad.
+
+**Efecto medido** (26 trayectorias de entrenamiento, `batch_size=4`):
+
+| Configuración | Pasos de bucle / época | Tiempo / época |
+|---|---|---|
+| `batch_size=1` (base) | 171 776 | ~600 s |
+| `batch_size=4`, aleatorio | 67 512 (2.5×) | — |
+| **`batch_size=4` + bucketing** | **52 198 (3.3×)** | **~256 s (≈2.4× más rápido)** |
+
+Nota: la utilización de GPU sigue en ~14 % (el cuello es estructural del rollout
+secuencial); la ganancia es de *wall-clock* por época, no de uso de GPU. La
+validación corre a `batch_size=1` y es el siguiente cuello (~40 % del tiempo de
+época).
+
+---
+
 ## 1. Estructura del Repositorio
 
 El código está organizado siguiendo principios de diseño limpio, separación de responsabilidades (SRP) y el patrón Composite para la interfaz gráfica.
@@ -45,6 +151,27 @@ pip install torch numpy gymnasium pygame pandas wandb
 ```
 
 *Nota: Si utilizas arquitecturas Neural ODE puras (`pahm_ode.py`), asegúrate de contar con la biblioteca `torchdiffeq`.*
+
+### Detección automática de dispositivo (CPU / CUDA)
+
+El entorno incluye `pahm_model/env_utils.py` que detecta el hardware disponible:
+
+```bash
+uv run python pahm_model/env_utils.py
+# PyTorch 2.12.0+cu130
+# Device: cuda
+# CUDA:   True (v13.0)
+# GPU:    NVIDIA GeForce GTX 1660 Ti x1
+# CC:     (7, 5)
+```
+
+Todos los modelos aceptan `device="cpu"` por defecto. Para usar GPU:
+
+```python
+from env_utils import get_device
+device = get_device()  # "cuda", "mps", o "cpu"
+model = PAHMFastModel(device=device, dt=0.02)
+```
 
 ---
 

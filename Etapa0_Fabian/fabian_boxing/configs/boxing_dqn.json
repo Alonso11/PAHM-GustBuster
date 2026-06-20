@@ -17,6 +17,7 @@
   "train_freq": 4,
   "gradient_steps": 1,
   "n_stack": 4,
+  "seed": 42,
   "wandb_entity": "fabi-goque-tec",
   "wandb_project": "boxing-dqn"
 }

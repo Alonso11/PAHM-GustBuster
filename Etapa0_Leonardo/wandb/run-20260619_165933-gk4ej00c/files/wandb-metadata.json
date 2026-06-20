@@ -1,0 +1,44 @@
+{
+  "os": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "python": "CPython 3.12.13",
+  "startedAt": "2026-06-19T22:59:33.941006Z",
+  "args": [
+    "--config",
+    "config.json"
+  ],
+  "program": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Leonardo/train_dqn.py",
+  "codePath": "Etapa0_Leonardo/train_dqn.py",
+  "codePathLocal": "train_dqn.py",
+  "git": {
+    "remote": "git@github.com:CursosLic-PabloAlvarado/proyecto-2-py2-glmpv.git",
+    "commit": "71dc082888735aaeb5d47bac5afb6cc2f843c589"
+  },
+  "email": "mar05mora@estudiantec.cr",
+  "root": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/Etapa0_Leonardo",
+  "host": "VictusMariano",
+  "executable": "/home/mariano-m/micromamba/envs/pry2/bin/python",
+  "cpu_count": 10,
+  "cpu_count_logical": 16,
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "205286293504",
+      "used": "178701078528"
+    }
+  },
+  "memory": {
+    "total": "33300226048"
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "memoryTotal": "4294967296",
+      "cudaCores": 2560,
+      "architecture": "Ampere",
+      "uuid": "GPU-f1ddd05b-8c2b-37de-d8cc-1819441ab6fc"
+    }
+  ],
+  "cudaVersion": "13.2",
+  "writerId": "k3gbl7o3v0dglll3hm8597zcaq1wc8h9"
+}

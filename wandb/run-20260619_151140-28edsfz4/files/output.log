@@ -1,0 +1,22 @@
+📊  W&B inicializado: https://wandb.ai/mar05mora-tec-costa-rica/pahm-rl-stage3/runs/28edsfz4
+🔄 Cargando modelo ODE desde: /home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/pahm_model/pahm_ode_v4_best.pth
+🧠 Arquitectura: Neural ODE
+✅ Modelo cargado. Física aprendida: {'alpha (gain)': 229.91053771972656, 'beta (friction)': 0.5388615727424622, 'gamma (gravity)': 18.13859748840332}
+Using cuda device
+/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/.venv/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run PPO on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+🏋️  Iniciando entrenamiento...
+Logging to /home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/gym_wrapper/../results/stage3/e3_robust_final/PPO_2
+/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/.venv/lib/python3.12/site-packages/stable_baselines3/common/callbacks.py:419: UserWarning: Training and eval env are not of the same type<stable_baselines3.common.vec_env.subproc_vec_env.SubprocVecEnv object at 0x738e98f38da0> != <stable_baselines3.common.vec_env.dummy_vec_env.DummyVecEnv object at 0x738ea71fb6e0>
+  warnings.warn("Training and eval env are not of the same type" f"{self.training_env} != {self.eval_env}")
+[2K---------------------------------━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m8,028/1,000,000 [0m [ [33m0:00:04[0m < [36m0:08:32[0m , [31m1,940 it/s[0m ]
+| rollout/           |          |
+|    ep_len_mean     | 14.7     |
+|    ep_rew_mean     | -0.0462  |
+| time/              |          |
+|    fps             | 1866     |
+|    iterations      | 1        |
+|    time_elapsed    | 4        |
+|    total_timesteps | 8192     |
+---------------------------------
+[2K[35m   1%[0m [38;2;249;38;114m━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m9,996/1,000,000 [0m [ [33m0:00:53[0m < [36m0:32:45[0m , [31m504 it/s[0m ]

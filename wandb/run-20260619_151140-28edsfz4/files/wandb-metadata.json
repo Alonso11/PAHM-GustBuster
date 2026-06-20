@@ -1,0 +1,56 @@
+{
+  "os": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "python": "CPython 3.12.13",
+  "startedAt": "2026-06-19T21:11:40.722195Z",
+  "args": [
+    "--model",
+    "pahm_model/pahm_ode_v4_best.pth",
+    "--variant",
+    "robust",
+    "--algo",
+    "ppo",
+    "--total_timesteps",
+    "1000000",
+    "--n_envs",
+    "4",
+    "--seed",
+    "425",
+    "--run_name",
+    "e3_robust_final"
+  ],
+  "program": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/gym_wrapper/train_rl.py",
+  "codePath": "gym_wrapper/train_rl.py",
+  "codePathLocal": "gym_wrapper/train_rl.py",
+  "git": {
+    "remote": "git@github.com:CursosLic-PabloAlvarado/proyecto-2-py2-glmpv.git",
+    "commit": "9b429b928cba3cb23b7e33da25fa1654e5184615"
+  },
+  "email": "mar05mora@estudiantec.cr",
+  "root": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv",
+  "host": "VictusMariano",
+  "executable": "/home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/.venv/bin/python3",
+  "cpu_count": 10,
+  "cpu_count_logical": 16,
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "205286293504",
+      "used": "175981563904"
+    }
+  },
+  "memory": {
+    "total": "33300226048"
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "memoryTotal": "4294967296",
+      "cudaCores": 2560,
+      "architecture": "Ampere",
+      "uuid": "GPU-f1ddd05b-8c2b-37de-d8cc-1819441ab6fc"
+    }
+  ],
+  "cudaVersion": "13.2",
+  "writerId": "30jw8hd8aod680tk910xz92beirtlgft"
+}

@@ -21,6 +21,7 @@ import gymnasium as gym
 import ale_py
 from stable_baselines3 import DQN
 from stable_baselines3.common.atari_wrappers import AtariWrapper
+from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import VecFrameStack, DummyVecEnv, VecEnv
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 import wandb
@@ -123,6 +124,9 @@ def make_env(render: bool = False) -> VecEnv:
     def _init() -> gym.Env:
         env = gym.make(HYPERPARAMS["env_id"], render_mode=render_mode)
         env = AtariWrapper(env)
+        # Monitor expone info["episode"] (recompensa/longitud por episodio),
+        # imprescindible para que WandbCallback registre ep_rew_mean.
+        env = Monitor(env)
         return env
 
     env = DummyVecEnv([_init])

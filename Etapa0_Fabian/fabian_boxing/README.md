@@ -33,19 +33,19 @@ Ejecuta la política aprendida en modo determinista con renderizado (`--slow` �
 
 ```bash
 # Agente óptimo (1M pasos) — desde la raíz del repo
-uv run python stage0/fabian_boxing/scripts/demo.py \
-  --model stage0/fabian_boxing/models/boxing_dqn_final --slow
+uv run python Etapa0_Fabian/fabian_boxing/scripts/demo.py \
+  --model Etapa0_Fabian/fabian_boxing/models/boxing_dqn_final --slow
 
 # Equivalente, entrando a la carpeta del deliverable
-cd stage0/fabian_boxing
+cd Etapa0_Fabian/fabian_boxing
 uv run python scripts/demo.py --model models/boxing_dqn_final --slow
 ```
 
 Modelos del sweep (solo tras descargarlos de W&B a `models/`):
 
 ```bash
-uv run python stage0/fabian_boxing/scripts/demo.py \
-  --model stage0/fabian_boxing/models/sweep-baseline_final --slow
+uv run python Etapa0_Fabian/fabian_boxing/scripts/demo.py \
+  --model Etapa0_Fabian/fabian_boxing/models/sweep-baseline_final --slow
 ```
 
 ## Entrenar
@@ -54,7 +54,7 @@ Valores por defecto en `scripts/train.py` (ver `configs/boxing_dqn.json`),
 sobreescribibles por CLI:
 
 ```bash
-uv run python stage0/fabian_boxing/scripts/train.py --steps 1000000 --lr 1e-4 --gamma 0.99 --run-name boxing-dqn-1M
+uv run python Etapa0_Fabian/fabian_boxing/scripts/train.py --steps 1000000 --lr 1e-4 --gamma 0.99 --run-name boxing-dqn-1M
 ```
 
 ## Resultados

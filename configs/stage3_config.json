@@ -1,0 +1,39 @@
+{
+    "algo": "ppo",
+    "total_timesteps": 500000,
+    "n_envs": 4,
+    "seed": 42,
+    "checkpoint_freq": 25000,
+    "eval_freq": 10000,
+    "max_episode_len": 4000,
+    "hyperparameters": {
+        "ppo": {
+            "policy": "MlpPolicy",
+            "n_steps": 2048,
+            "batch_size": 256,
+            "n_epochs": 10,
+            "gamma": 0.99,
+            "gae_lambda": 0.95,
+            "clip_range": 0.2,
+            "ent_coef": 0.005,
+            "learning_rate": 0.0003
+        },
+        "sac": {
+            "policy": "MlpPolicy",
+            "gamma": 0.99,
+            "learning_rate": 0.0003,
+            "buffer_size": 200000,
+            "batch_size": 256,
+            "tau": 0.005,
+            "ent_coef": "auto"
+        },
+        "a2c": {
+            "policy": "MlpPolicy",
+            "n_steps": 5,
+            "gamma": 0.99,
+            "gae_lambda": 1.0,
+            "learning_rate": 0.0007,
+            "ent_coef": 0.01
+        }
+    }
+}

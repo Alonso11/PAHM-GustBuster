@@ -70,12 +70,20 @@ from stable_baselines3.common.callbacks import (
 from stable_baselines3.common.vec_env import SubprocVecEnv
 from stable_baselines3.common.monitor import Monitor
 
-# ── Entorno propio ────────────────────────────────────────────────────────────
+# ── Módulos propios ───────────────────────────────────────────────────────────
 sys.path.insert(0, os.path.dirname(__file__))
 from pahm_rl_env import PAHMRLEnv
+from rl_config import Stage3Config, load_config
 
 # ─────────────────────────────────────────────────────────────────────────────
 ALGO_MAP = {"ppo": PPO, "sac": SAC, "a2c": A2C}
+
+# Ruta por defecto al archivo de configuración de etapa 3 (L5.1 / NFR-1)
+_DEFAULT_STAGE3_CONFIG = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "configs",
+    "stage3_config.json",
+)
 
 # Patrones de viento analíticos que se rotan cuando wind_source="process"
 WIND_PATTERNS = ["calm", "gust", "sustained", "turbulent"]
@@ -84,6 +92,7 @@ WIND_PATTERNS = ["calm", "gust", "sustained", "turbulent"]
 # ─────────────────────────────────────────────────────────────────────────────
 # Fábrica de entornos
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def make_env(
     model_path: str,
@@ -107,7 +116,7 @@ def make_env(
     def _init():
         env = PAHMRLEnv(
             model_path=model_path,
-            render_mode=None,          # headless
+            render_mode=None,  # headless
             config_path=config_path,
             use_wind=use_wind,
             wind_seed=seed + rank,
@@ -126,6 +135,7 @@ def make_env(
 # Wrapper para aleatorizar patrón de viento y setpoint en cada episodio
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class WindRandomizationWrapper(gym.Wrapper):
     """Wrapper que aleatoriza viento y setpoint en cada reset().
 
@@ -139,8 +149,13 @@ class WindRandomizationWrapper(gym.Wrapper):
     ignorada quietamente quando self._wind_process es None.
     """
 
-    def __init__(self, env, use_wind: bool, rng: np.random.Generator,
-                 wind_source: str = "process"):
+    def __init__(
+        self,
+        env,
+        use_wind: bool,
+        rng: np.random.Generator,
+        wind_source: str = "process",
+    ):
         super().__init__(env)
         self.use_wind = use_wind
         self.wind_source = wind_source
@@ -158,11 +173,16 @@ class WindRandomizationWrapper(gym.Wrapper):
 # Main
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def parse_args():
     p = argparse.ArgumentParser(description="Entrenamiento RL para el PAHM — Etapa 3")
     p.add_argument("--model", required=True, help="Ruta al .pth del modelo ODE")
-    p.add_argument("--variant", choices=["naive", "robust"], default="robust",
-                   help="naive=sin viento, robust=con viento (default: robust)")
+    p.add_argument(
+        "--variant",
+        choices=["naive", "robust"],
+        default="robust",
+        help="naive=sin viento, robust=con viento (default: robust)",
+    )
     p.add_argument("--algo", choices=["ppo", "sac", "a2c"], default="ppo")
     p.add_argument("--total_timesteps", type=int, default=500_000)
     p.add_argument("--n_envs", type=int, default=4)
@@ -172,7 +192,9 @@ def parse_args():
     p.add_argument("--eval_freq", type=int, default=10_000)
     p.add_argument("--no_wandb", action="store_true")
     p.add_argument(
-        "--wind_source", choices=["process", "gmm_sampler"], default="gmm_sampler",
+        "--wind_source",
+        choices=["process", "gmm_sampler"],
+        default="gmm_sampler",
         help=(
             "Fuente de la perturbación de viento para la variante robust "
             "(FR-12). 'process'=patrones analíticos de WindProcess. "
@@ -181,19 +203,29 @@ def parse_args():
         ),
     )
     p.add_argument(
-        "--gmm_path", type=str, default=None,
+        "--gmm_path",
+        type=str,
+        default=None,
         help="Ruta al .pkl del GMMWindModel (default: results/stage2/gmm/gmm_k4.pkl). "
-             "Solo aplica con --wind_source gmm_sampler.",
+        "Solo aplica con --wind_source gmm_sampler.",
     )
     p.add_argument(
-        "--scaler_path", type=str, default=None,
+        "--scaler_path",
+        type=str,
+        default=None,
         help="Ruta al scaler.npz del GMM (default: results/stage2/gmm/scaler.npz). "
-             "Solo aplica con --wind_source gmm_sampler.",
+        "Solo aplica con --wind_source gmm_sampler.",
     )
     p.add_argument(
         "--config",
         default=os.path.join(os.path.dirname(__file__), "config.json"),
-        help="Ruta al config.json"
+        help="Ruta al config.json del entorno (visual / reward / wind_patterns).",
+    )
+    p.add_argument(
+        "--stage3_config",
+        default=_DEFAULT_STAGE3_CONFIG,
+        help="Ruta al config de hiperparámetros de entrenamiento RL "
+        "(default: configs/stage3_config.json).  L5.1 / NFR-1.",
     )
     return p.parse_args()
 
@@ -225,18 +257,52 @@ def main():
     gmm_path = os.path.abspath(args.gmm_path) if args.gmm_path else None
     scaler_path = os.path.abspath(args.scaler_path) if args.scaler_path else None
 
+    # ── Configuración externalizada de hiperparámetros (L5.1 / NFR-1) ──────
+    stage3_cfg: Stage3Config = load_config(args.stage3_config)
+
     print(f"🚀  Entrenamiento RL — variante: {args.variant}, algo: {args.algo.upper()}")
     if use_wind:
-        print(f"💨  Fuente de viento: {wind_source}"
-              + (" (Etapa 2 — FR-11)" if wind_source == "gmm_sampler" else ""))
+        print(
+            f"💨  Fuente de viento: {wind_source}"
+            + (" (Etapa 2 — FR-11)" if wind_source == "gmm_sampler" else "")
+        )
     print(f"📁  Salida: {out_dir}")
     print(f"🔢  Pasos totales: {args.total_timesteps:,}  |  Entornos: {args.n_envs}")
+
+    # ── Hiperparámetros por algoritmo (L5.1: leídos de stage3_config.json) ────
+    AlgoClass = ALGO_MAP[args.algo]
+    hp = stage3_cfg.hparams(args.algo)
+
+    hparams = dict(
+        policy=hp.policy,
+        gamma=hp.gamma,
+        learning_rate=hp.learning_rate,
+        ent_coef=hp.ent_coef,
+        verbose=1,
+        seed=args.seed,
+        tensorboard_log=out_dir,
+    )
+    if hp.n_steps is not None:
+        hparams["n_steps"] = hp.n_steps
+    if hp.batch_size is not None:
+        hparams["batch_size"] = hp.batch_size
+    if hp.n_epochs is not None:
+        hparams["n_epochs"] = hp.n_epochs
+    if hp.gae_lambda is not None:
+        hparams["gae_lambda"] = hp.gae_lambda
+    if hp.clip_range is not None:
+        hparams["clip_range"] = hp.clip_range
+    if hp.buffer_size is not None:
+        hparams["buffer_size"] = hp.buffer_size
+    if hp.tau is not None:
+        hparams["tau"] = hp.tau
 
     # ── W&B ──────────────────────────────────────────────────────────────────
     wandb_run = None
     if not args.no_wandb:
         try:
             import wandb
+
             wandb_run = wandb.init(
                 project="pahm-rl-stage3",
                 name=run_name,
@@ -248,6 +314,8 @@ def main():
                     "seed": args.seed,
                     "use_wind": use_wind,
                     "wind_source": wind_source,
+                    "stage3_config": args.stage3_config,
+                    "hparams": vars(hp),
                 },
             )
             print("📊  W&B inicializado:", wandb_run.url)
@@ -261,8 +329,17 @@ def main():
     # de randomización para que cada reset() aleatorice viento y setpoint.
     # Esto es lo que distingue al entrenamiento "robust" del "naive".
     base_env_fns = [
-        make_env(model_path, config_path, use_wind, args.seed, i,
-                  wind_source=wind_source, gmm_path=gmm_path, scaler_path=scaler_path)
+        make_env(
+            model_path,
+            config_path,
+            use_wind,
+            args.seed,
+            i,
+            wind_source=wind_source,
+            gmm_path=gmm_path,
+            scaler_path=scaler_path,
+            max_episode_len=stage3_cfg.max_episode_len,
+        )
         for i in range(args.n_envs)
     ]
 
@@ -270,8 +347,10 @@ def main():
         def _init():
             env = fn()
             rng = np.random.default_rng(args.seed + rank)
-            return WindRandomizationWrapper(env, use_wind=use_wind, rng=rng,
-                                             wind_source=wind_source)
+            return WindRandomizationWrapper(
+                env, use_wind=use_wind, rng=rng, wind_source=wind_source
+            )
+
         return _init
 
     wrapped_fns = [make_wrapped_env(fn, i) for i, fn in enumerate(base_env_fns)]
@@ -288,6 +367,7 @@ def main():
             wind_source=wind_source,
             gmm_path=gmm_path,
             scaler_path=scaler_path,
+            max_episode_len=stage3_cfg.max_episode_len,
         )
         return Monitor(env)
 
@@ -311,50 +391,6 @@ def main():
     )
     callbacks = CallbackList([checkpoint_cb, eval_cb])
 
-    # ── Hiperparámetros por algoritmo ─────────────────────────────────────────
-    AlgoClass = ALGO_MAP[args.algo]
-
-    if args.algo == "ppo":
-        hparams = dict(
-            policy="MlpPolicy",
-            n_steps=2048,
-            batch_size=256,
-            n_epochs=10,
-            gamma=0.99,
-            gae_lambda=0.95,
-            clip_range=0.2,
-            ent_coef=0.005,
-            learning_rate=3e-4,
-            verbose=1,
-            seed=args.seed,
-            tensorboard_log=out_dir,
-        )
-    elif args.algo == "sac":
-        hparams = dict(
-            policy="MlpPolicy",
-            gamma=0.99,
-            learning_rate=3e-4,
-            buffer_size=200_000,
-            batch_size=256,
-            tau=0.005,
-            ent_coef="auto",
-            verbose=1,
-            seed=args.seed,
-            tensorboard_log=out_dir,
-        )
-    else:  # a2c
-        hparams = dict(
-            policy="MlpPolicy",
-            n_steps=5,
-            gamma=0.99,
-            gae_lambda=1.0,
-            learning_rate=7e-4,
-            ent_coef=0.01,
-            verbose=1,
-            seed=args.seed,
-            tensorboard_log=out_dir,
-        )
-
     model = AlgoClass(env=vec_env, **hparams)
 
     # ── Entrenamiento ──────────────────────────────────────────────────────────
@@ -366,7 +402,7 @@ def main():
         progress_bar=True,
     )
     elapsed = time.time() - t0
-    print(f"✅  Entrenamiento completado en {elapsed:.1f}s ({elapsed/60:.1f} min)")
+    print(f"✅  Entrenamiento completado en {elapsed:.1f}s ({elapsed / 60:.1f} min)")
 
     # ── Guardar modelo final ──────────────────────────────────────────────────
     final_path = os.path.join(out_dir, f"final_model_{args.variant}")
@@ -382,6 +418,8 @@ def main():
         "seed": args.seed,
         "use_wind": use_wind,
         "wind_source": wind_source,
+        "stage3_config": os.path.abspath(args.stage3_config),
+        "hparams": vars(hp),
         "elapsed_s": elapsed,
         "model_path": model_path,
         "final_model": final_path + ".zip",
@@ -404,6 +442,7 @@ def _get_hardware_info() -> dict:
     info = {"cpu": os.cpu_count()}
     try:
         import torch
+
         info["torch_version"] = torch.__version__
         info["cuda_available"] = torch.cuda.is_available()
         if torch.cuda.is_available():

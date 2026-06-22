@@ -8,6 +8,7 @@ with a fixed seed, and assigns each complete trajectory to exactly one
 split. Outputs ``results/stage1/splits.json``.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -170,10 +171,23 @@ class SplitReportRenderer:
         return "\n".join(lines)
 
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Reproducible train/val/test split by complete trajectory.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument("--config", default=DEFAULT_CONFIG_PATH,
+                        help="Stage 1 config JSON with data_dir and ratios.")
+    parser.add_argument("--output", default=DEFAULT_OUTPUT_PATH,
+                        help="Output splits JSON path.")
+    return parser.parse_args()
+
+
 def main():
     """CLI entry point."""
-    config_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_CONFIG_PATH
-    output_path = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_OUTPUT_PATH
+    args = _parse_args()
+    config_path = args.config
+    output_path = args.output
 
     config = SplitConfig(config_path)
     splitter = TrajectorySplitter(config)

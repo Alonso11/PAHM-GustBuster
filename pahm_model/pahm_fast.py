@@ -4,6 +4,23 @@
 # I Semestre 2026
 # Versión 0.2.0
 # Proyecto 2
+"""PAHMFastModel: modelo físico-híbrido del PAHM con célula RK4 vectorizada.
+
+El modelo expone dos clases:
+
+* ``PAHMPhysicsCell``: integra un paso de Runge-Kutta 4 sobre la ODE del
+  PAHM con tres parámetros físicos aprendibles (``α``, ``β``, ``γ``) en
+  espacio logarítmico y una ``residual_net`` opcional para corregir el
+  error de modelado.  Los parámetros físicos pueden congelarse vía
+  ``freeze_physics`` (CON-1).
+* ``PAHMFastModel``: desenrolla la célula RK4 a lo largo de la secuencia de
+  control ``u``; sirve para rollout en lazo abierto y como base del
+  estimador de viento (cuando el residual está apagado).
+
+El predictor predice ``[θ, θ̇]`` en **radianes**.  Los scripts que comparan
+contra ground-truth en grados aplican ``np.rad2deg`` en la capa de
+reporte (ver ``scripts/run_ode_baseline.py``).
+"""
 
 import torch
 import torch.nn as nn

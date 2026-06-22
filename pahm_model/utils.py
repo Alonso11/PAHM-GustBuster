@@ -3,6 +3,20 @@
 # Escuela de Ingeniería Electrónica
 # I Semestre 2026
 # Proyecto 2
+"""Utilidades numéricas: solvers ODE y interpolación por Splines Cúbicos.
+
+Funciones puras (sin estado) usadas por ``pahm_ode.py``:
+
+* ``rk4_step``: un paso de Runge-Kutta 4 (equivalente al used por
+  ``pahm_fast.PAHMPhysicsCell`` pero operando sobre funciones ``f(t, y)``).
+* ``odeint_simple``: integración RK4 sobre una malla ``t`` uniforme;
+  alternativa ligera a ``torchdiffeq.odeint`` cuando no se necesita
+  adaptatividad.
+* ``CubicSplineInterpolation``: envoltura TorchScript sobre
+  ``torch.nn.functional.grid_sample`` para evaluar splines cúbicos de
+  ángulos y controles; usada por ``PAHMFastModel.estimate_state_from_angles``
+  y por ``PAHMHybridODE`` para interpolar ``u(t)`` y ``τ_ext(t)``.
+"""
 
 import torch
 

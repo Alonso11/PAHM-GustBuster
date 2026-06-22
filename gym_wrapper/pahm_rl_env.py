@@ -36,7 +36,6 @@ import json
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
-from typing import Optional
 
 # Importar el entorno base
 sys.path.insert(0, os.path.dirname(__file__))
@@ -98,15 +97,15 @@ class PAHMRLEnv(gym.Env):
     def __init__(
         self,
         model_path: str,
-        render_mode: Optional[str] = None,
-        config_path: Optional[str] = None,
+        render_mode: str | None = None,
+        config_path: str | None = None,
         dt: float = 0.02,
         reset_angle_deg: float = 120.0,
         use_wind: bool = True,
-        wind_seed: Optional[int] = None,
+        wind_seed: int | None = None,
         wind_source: str = "process",
-        gmm_path: Optional[str] = None,
-        scaler_path: Optional[str] = None,
+        gmm_path: str | None = None,
+        scaler_path: str | None = None,
         max_episode_len: int = 4000,
     ):
         """
@@ -154,7 +153,7 @@ class PAHMRLEnv(gym.Env):
 
         self._cfg = {}
         try:
-            with open(config_path, "r") as f:
+            with open(config_path) as f:
                 self._cfg = json.load(f)
         except Exception as e:
             print(f"⚠️  No se pudo leer {config_path}: {e}. Usando defaults.")
@@ -187,8 +186,8 @@ class PAHMRLEnv(gym.Env):
         # a paso, (mag, phi) con mag normalizado en [0, 1].
         self.use_wind = use_wind
         self.wind_source = wind_source
-        self._wind_process: Optional[WindProcess] = None
-        self._wind_sampler: Optional["WindPerturbationSampler"] = None
+        self._wind_process: WindProcess | None = None
+        self._wind_sampler: WindPerturbationSampler | None = None
         self._wind_seed = wind_seed
         self._max_episode_len = int(max_episode_len)
 
@@ -206,7 +205,7 @@ class PAHMRLEnv(gym.Env):
 
         # Buffer de la secuencia τ_w(t) pre-muestreada del episodio actual
         # (solo se usa con wind_source="gmm_sampler"; ver _draw_gmm_episode).
-        self._wind_mag_seq: Optional[np.ndarray] = None
+        self._wind_mag_seq: np.ndarray | None = None
         self._wind_phi_episode: float = 0.0
         self._wind_step_idx: int = 0
 
@@ -235,8 +234,8 @@ class PAHMRLEnv(gym.Env):
     def reset(
         self,
         *,
-        seed: Optional[int] = None,
-        options: Optional[dict] = None,
+        seed: int | None = None,
+        options: dict | None = None,
     ):
         """Reinicia el entorno.
 

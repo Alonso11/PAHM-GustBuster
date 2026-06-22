@@ -69,7 +69,7 @@ def _import_pahm_estimator():
     not on PYTHONPATH.
     """
     # pylint: disable=import-outside-toplevel
-    from pahm_estimator import PAHMEstimatorModel  # noqa: PLC0415
+    from pahm_estimator import PAHMEstimatorModel
     return PAHMEstimatorModel
 
 

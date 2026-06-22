@@ -512,7 +512,7 @@ class ValidationRunner:  # pylint: disable=too-few-public-methods
         run = wandb.init(
             project = self._cfg.wb_project,
             entity  = self._cfg.wb_entity,
-            tags    = self._cfg.wb_tags + ["validation", "ari", "nmi"],
+            tags    = [*self._cfg.wb_tags, "validation", "ari", "nmi"],
             name    = "clustering_validation",
         )
         metrics_flat = {}

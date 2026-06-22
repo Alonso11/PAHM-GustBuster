@@ -22,7 +22,7 @@ def load_config(filename='config.json'):
     filepath = os.path.join(module_dir, filename)
     if not os.path.exists(filepath):
         raise FileNotFoundError(f"Archivo de configuración {filepath} no encontrado.")
-    with open(filepath, 'r') as f:
+    with open(filepath) as f:
         return json.load(f)
 
 CONFIG = load_config()

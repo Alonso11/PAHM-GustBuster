@@ -5,12 +5,10 @@
 # Proyecto 2
 # Versión: 1.6.0
 
-import gymnasium as gym
 from gymnasium.wrappers import TimeLimit
 from learned_pahm_ode import LearnedPAHMODE
 import numpy as np
 import pygame
-import sys
 import signal
 import argparse
 from pahm_ui import PAHMController, Oscilloscope, CONFIG
@@ -24,17 +22,17 @@ def main():
     parser.add_argument('--max_steps', type=int, default=2000, help='Máximo número de pasos por episodio')
     parser.add_argument('--pid', type=str, default='', help='Ruta al archivo json de configuración del PID')
     args = parser.parse_args()
-    
+
     pygame.init()
     screen_width = CONFIG["window"]["width"]
     screen_height = CONFIG["window"]["height"]
     screen = pygame.display.set_mode((screen_width, screen_height))
     pygame.display.set_caption(f"Neural ODE PAHM: {args.model}")
     clock = pygame.time.Clock()
-    
+
     try:
-        base_env = LearnedPAHMODE(render_mode="rgb_array", 
-                                  model_path=args.model, 
+        base_env = LearnedPAHMODE(render_mode="rgb_array",
+                                  model_path=args.model,
                                   reset_angle_deg=args.reset_angle,
                                   max_wind_torque=CONFIG["wind_patterns"]["max_wind_torque"])
         env = TimeLimit(base_env, max_episode_steps=args.max_steps)
@@ -50,11 +48,11 @@ def main():
             pid_controller = PIDController(args.pid)
         except Exception as e:
             print(f"❌ Error al inicializar PID: {e}")
-            
+
     if not pid_controller and "PID" in controller.radio_group.options:
         controller.radio_group.options.remove("PID")
         controller.ui_tree.pack()
-    
+
     scope = Oscilloscope()
 
     # WindProcess vive aquí (el lazo), no en la UI ni en el entorno.
@@ -64,29 +62,29 @@ def main():
     PATTERN_MAP = {"Calm": "calm", "Gust": "gust", "Sust": "sustained", "Turb": "turbulent"}
     last_wind_pattern = None
 
-    
+
     pad = CONFIG["layout"]["padding"]
     panel_w = CONFIG["layout"]["panel_width"]
     scope.rect.width = screen_width - panel_w - (3 * pad)
     scope.rect.height = 120
     scope.set_pos(pad, screen_height - scope.rect.height - pad)
-    
+
     obs, _ = env.reset()
     running = True
-    
+
     # Manejo de señal para cierre limpio
     def signal_handler(sig, frame):
         nonlocal running
         print("\n🛑 Interrupción recibida.")
         running = False
     signal.signal(signal.SIGINT, signal_handler)
-    
+
     print("🎮 Entorno Interactivo Listo.")
-    
+
     try:
         while running:
             mouse_pos = pygame.mouse.get_pos()
-            
+
             for event in pygame.event.get():
                 if event.type == pygame.QUIT: running = False
                 controller.handle_event(event)
@@ -107,7 +105,7 @@ def main():
                 w_mag, w_angle = man_mag, man_angle
                 last_wind_pattern = None
             env.unwrapped.set_wind(active, w_mag, w_angle)
-            
+
             pid_action = 0.0
             rl_action = 0.0
             if pid_controller and controller.current_mode == "PID":
@@ -120,22 +118,22 @@ def main():
                 # y asignar la acción calculada a la variable `rl_action`.
                 # -----------------------------------------------------------
                 rl_action = 0.0
-                
+
             if pid_controller and controller.current_mode != "PID":
                 pid_controller.reset()
-            
+
             action_value = controller.get_action(rl_agent_action=rl_action, pid_action=pid_action)
 
             action = np.array([action_value])
-            obs, reward, terminated, truncated, _ = env.step(action)
-            
+            obs, _reward, terminated, truncated, _ = env.step(action)
+
             # Osciloscopio
             angle_disp = obs[0] if len(obs) > 0 else 0.0
             scope.add_sample(action[0], angle_disp)
-            
+
             # Render
             screen.fill((255,255,255))
-            
+
             env_frame = env.render()
             if env_frame is not None:
                 surf = pygame.surfarray.make_surface(env_frame.swapaxes(0,1))
@@ -144,17 +142,17 @@ def main():
                 render_size = min(scope.rect.width, scope.rect.y - (2 * pad))
                 surf = pygame.transform.scale(surf, (render_size, render_size))
                 screen.blit(surf, (pad, pad))
-                
+
             controller.draw(screen)
             scope.draw(screen, controller.font_dict)
-            
+
             pygame.display.flip()
             clock.tick(50)
-            
+
             if terminated or truncated:
                 env.reset()
                 if pid_controller: pid_controller.reset()
-                
+
     except Exception as e:
         print(f"💥 Error en runtime: {e}")
         import traceback

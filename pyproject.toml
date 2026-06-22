@@ -47,3 +47,47 @@ filterwarnings = [
     "ignore::DeprecationWarning:torch.jit._script",
     "ignore::UserWarning:pygame.pkgdata",
 ]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+exclude = [
+    ".git",
+    ".venv",
+    "Etapa0_Alejandro",
+    "Etapa0_David",
+    "Etapa0_Fabian",
+    "Etapa0_Leonardo",
+    "Etapa0_Mariano",
+    "scripts",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "RUF", # ruff-specific rules
+]
+ignore = [
+    "E501",   # line too long (long lines are accepted in scientific code)
+    "I001",   # import sorting
+    "RUF001", # ambiguous string characters (greek/math symbols in physics code)
+    "RUF002", # ambiguous docstring characters
+    "RUF003", # ambiguous comment characters
+    "B905",   # zip strict parameter
+    "E702",   # multiple statements on one line (semicolons)
+    "E701",   # multiple statements on one line (colons) – common in UI/env code
+    "E731",   # lambda expression assignments
+    "E741",   # ambiguous variable name (l/O/I) – l is conventional in rendering
+    "E722",   # bare except – used in pygame teardown
+    "B904",   # raise-without-from – intentional re-raise in several places
+    "RUF012", # mutable class variable – Gymnasium metadata dict is the standard
+    "RUF043", # raw string in match= – regex patterns with | are intentional
+    "RUF059", # unused unpacked variable – info dict sometimes intentionally ignored
+    "RUF100", # unused noqa directive – BLE001 was removed from select, noqa kept
+]
+

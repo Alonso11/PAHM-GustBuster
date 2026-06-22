@@ -57,7 +57,7 @@ class TestOutputStructure:
     """All expected files must be created."""
 
     def test_csv_count(self, synthetic_dataset):
-        meta, data_dir, _ = synthetic_dataset
+        _meta, data_dir, _ = synthetic_dataset
         csvs = list(data_dir.glob("*.csv"))
         expected = len(_PATTERNS) * _N_PER_PATTERN
         assert len(csvs) == expected, (
@@ -65,7 +65,7 @@ class TestOutputStructure:
         )
 
     def test_figure_count(self, synthetic_dataset):
-        meta, _, results_dir = synthetic_dataset
+        _meta, _, results_dir = synthetic_dataset
         pngs = list(results_dir.glob("*.png"))
         expected = len(_PATTERNS) * _N_PER_PATTERN
         assert len(pngs) == expected

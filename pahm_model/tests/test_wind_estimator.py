@@ -28,7 +28,7 @@ import torch
 # ---------------------------------------------------------------------------
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from wind_estimator import WindEstimator  # noqa: E402  (after sys.path setup)
+from wind_estimator import WindEstimator
 
 # ---------------------------------------------------------------------------
 # Config helpers

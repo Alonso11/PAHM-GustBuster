@@ -50,7 +50,6 @@ from gymnasium.wrappers import TimeLimit
 sys.path.insert(0, os.path.dirname(__file__))
 
 from learned_pahm_ode import LearnedPAHMODE
-from pahm_rl_env import PAHMRLEnv
 from pahm_ui import PAHMController, Oscilloscope, CONFIG
 from pid import PIDController
 from wind_process import WindProcess
@@ -210,7 +209,7 @@ def main():
                 rl_agent_action=rl_action, pid_action=pid_action
             )
             action = np.array([action_value])
-            obs, reward, terminated, truncated, _ = env.step(action)
+            obs, _reward, terminated, truncated, _ = env.step(action)
 
             # ── Osciloscopio ──────────────────────────────────────────────────
             angle_disp = float(obs[0]) if len(obs) > 0 else 0.0

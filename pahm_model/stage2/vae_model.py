@@ -39,7 +39,6 @@ All methods are deterministic or explicitly seeded (NFR-4).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import torch
 from torch import nn
@@ -287,7 +286,7 @@ class WindVAE(nn.Module):  # pylint: disable=too-many-instance-attributes
         self,
         n_samples:    int,
         device:       torch.device,
-        random_state: Optional[int] = None,
+        random_state: int | None = None,
     ) -> torch.Tensor:
         """Draw samples from the prior p(z) = N(0,I) and decode them.
 
@@ -376,7 +375,7 @@ class WindVAE(nn.Module):  # pylint: disable=too-many-instance-attributes
         return path
 
     @classmethod
-    def load(cls, path: Path, device: Optional[torch.device] = None) -> "WindVAE":
+    def load(cls, path: Path, device: torch.device | None = None) -> WindVAE:
         """Load a model previously saved with ``save``.
 
         Parameters

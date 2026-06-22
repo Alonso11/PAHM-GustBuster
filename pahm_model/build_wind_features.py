@@ -45,13 +45,12 @@ import logging
 import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
 
 # pylint: disable=wrong-import-position
-from stage2.features import (  # noqa: E402
+from stage2.features import (
     compute_feature_matrix,
     standardize,
     ALL_FEATURES,
@@ -413,7 +412,7 @@ class FeatureDatasetSaver:  # pylint: disable=too-few-public-methods
         window_starts: np.ndarray,
         traj_names: list,
         feature_names: list,
-        extra: Optional[dict] = None,
+        extra: dict | None = None,
     ) -> Path:
         """Save one feature dataset as a compressed .npz archive.
 
@@ -527,7 +526,7 @@ class FeatureDatasetBuilder:
                 all_labels.extend([sig["label"]] * len(starts))
 
             stats[sig["name"]] = {
-                "n_windows": int(len(starts)),
+                "n_windows": len(starts),
                 "tau_w_std": round(float(sig["tau_w"].std()), 4),
             }
             if "label" in sig:

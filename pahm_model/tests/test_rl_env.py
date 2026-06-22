@@ -169,7 +169,7 @@ def test_env_accepts_wind_perturbation(env_wind):
     neutral_action = np.array([0.0], dtype=np.float32)
 
     for _ in range(20):
-        obs, reward, terminated, truncated, info = env_wind.step(neutral_action)
+        obs, reward, terminated, truncated, _info = env_wind.step(neutral_action)
 
         assert obs.shape == (5,)
         assert np.all(np.isfinite(obs)), f"Observación no finita: {obs}"
@@ -193,7 +193,7 @@ def test_wind_patterns_all_work(env_wind):
 
         for _ in range(10):
             action = env_wind.action_space.sample()
-            obs, reward, terminated, truncated, _ = env_wind.step(action)
+            obs, _reward, terminated, truncated, _ = env_wind.step(action)
             if terminated or truncated:
                 obs, _ = env_wind.reset(options={"wind_pattern": pattern})
                 break

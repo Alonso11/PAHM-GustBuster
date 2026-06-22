@@ -142,12 +142,12 @@ class TestCollateFn:
     def test_pads_to_max_length(self):
         a = (torch.zeros(3, 1), torch.zeros(3, 1))
         b = (torch.zeros(5, 1), torch.zeros(5, 1))
-        seqs, lengths, targets = collate_fn([a, b])
+        seqs, lengths, _targets = collate_fn([a, b])
         assert seqs.shape == (2, 5, 1)
         assert torch.equal(lengths, torch.tensor([5, 3]))  # sorted descending
 
     def test_returns_lengths_tensor(self):
         a = (torch.zeros(2, 1), torch.zeros(2, 1))
-        seqs, lengths, targets = collate_fn([a])
+        _seqs, lengths, _targets = collate_fn([a])
         assert isinstance(lengths, torch.Tensor)
         assert lengths.tolist() == [2]

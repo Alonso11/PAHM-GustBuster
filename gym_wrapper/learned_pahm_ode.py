@@ -13,7 +13,6 @@ import gymnasium as gym
 import json
 from gymnasium import spaces
 from gymnasium.error import DependencyNotInstalled
-from typing import Optional
 
 # Añadir directorio hermano al path para cargar el modelo
 sys.path.append(os.path.join(os.path.dirname(__file__), '../pahm_model'))
@@ -35,18 +34,18 @@ except ImportError:
 class LearnedPAHMODE(gym.Env):
     """
     Entorno Gymnasium específico para el modelo Neural ODE (PAHM).
-    
+
     A diferencia del modelo GRU (Caja Negra), este entorno simula la física
     integrando paso a paso las ecuaciones diferenciales aprendidas.
-    
+
     Estado interno:
         [theta_rad, theta_dot_rad] (Sistema Internacional)
-     
-    
+
+
     Observación:
         [theta_radians, theta_dot_rad]
 
-        
+
     Acción:
         [PWM] (0.0 a 1.0)
     """
@@ -57,25 +56,25 @@ class LearnedPAHMODE(gym.Env):
     }
 
     def __init__(self,
-                 render_mode: Optional[str] = None,
+                 render_mode: str | None = None,
                  model_path="pahm_ode_best.pth",
                  reset_angle_deg=120,
                  dt=0.02,                 # 50Hz por defecto
                  max_wind_torque=20.0):   # Escala física del torque de viento): # 50Hz por defecto
-        
+
         self.model_path = model_path
         self.render_mode = render_mode
         self.dt = dt
         self.reset_angle_deg = reset_angle_deg
-                
+
         self.device = "cpu" # CPU es preferible para inferencia paso a paso (baja latencia)
-        
+
         # Cargar Modelo ODE
         print(f"🔄 Cargando modelo ODE desde: {self.model_path}")
         try:
             checkpoint = torch.load(self.model_path, map_location=self.device, weights_only=False)
             arch = checkpoint.get('architecture', 'ode')
-            
+
             if arch == 'fast':
                 print("⚡ Arquitectura: Fast Physics RNN")
                 self.model = PAHMFastModel(device=self.device, dt=self.dt)
@@ -100,10 +99,10 @@ class LearnedPAHMODE(gym.Env):
         self.screen_dim = 500
         self.screen = None
         self.clock = None
-        
+
         # Estado interno (Normalizado)
         self.state = np.array([0.0, 0.0], dtype=np.float32)
-        
+
         # Perturbación de viento (estado latente de simulación)
         self.wind_active = False
         self.wind_mag = 0.0
@@ -115,31 +114,31 @@ class LearnedPAHMODE(gym.Env):
         # Cargar configuración visual de partículas
         self.wind_cfg = {"count": 40, "speed": 15.0, "length": 20.0, "color": [100, 240, 255]}
         try:
-            with open('config.json', 'r') as f:
+            with open('config.json') as f:
                 cfg = json.load(f)
                 if "components" in cfg and "wind_particles" in cfg["components"]:
                     self.wind_cfg = cfg["components"]["wind_particles"]
         except Exception: pass
-        
-        self.particles = np.random.rand(self.wind_cfg["count"], 2) * self.screen_dim        
-        
+
+        self.particles = np.random.rand(self.wind_cfg["count"], 2) * self.screen_dim
+
     def set_wind(self, active, mag, angle):
         self.wind_active = active
         self.wind_mag = mag
         self.wind_angle = angle
-        
+
 
     def step(self, action):
         self.last_action = action
-        
+
         # 1. Preparar Tensores
         # Estado actual: [theta, theta_dot] (Normalizados)
         # Optimizacion: from_numpy es más eficiente y evita warnings
         current_state = torch.from_numpy(self.state).float().unsqueeze(0) # (1, 2)
-        
+
         # Tiempo de integración [0, dt]
         t = torch.tensor([0.0, self.dt], dtype=torch.float32)
-        
+
         # Control (Zero Order Hold para este paso)
         u_val = float(np.clip(action[0], 0, 1))
         # Necesitamos 2 puntos para el spline: t=0 y t=dt con el mismo valor
@@ -149,9 +148,9 @@ class LearnedPAHMODE(gym.Env):
         tau_val = 0.0
         if self.wind_active:
             tau_val = self.wind_mag * self.max_wind_torque * np.cos(self.state[0] - self.wind_angle)
-            
+
         tau_seq = torch.tensor([[[tau_val], [tau_val]]], dtype=torch.float32)
-        
+
         # 2. Integración Numérica
         with torch.no_grad():
             # model(...) retorna (Batch, T, State) -> (1, 2, 2)
@@ -159,7 +158,7 @@ class LearnedPAHMODE(gym.Env):
             next_state_tensor = self.model(t, u_seq, initial_state=current_state, tau_ext=tau_seq)
 
             new_state = next_state_tensor[0, 1, :].numpy()
-            
+
         # 3. Actualizar estado
         self.state = new_state
 
@@ -180,44 +179,44 @@ class LearnedPAHMODE(gym.Env):
         # 5. Recompensa y Terminación
         limit_rad = np.deg2rad(self.reset_angle_deg)
         terminated = bool(abs(angle_rad) > limit_rad)
-        
+
         # Recompensa simple: mantenerlo vertical (0) y quieto
         reward = 2.0 * np.exp(-abs(angle_rad)) - 0.1 * abs(vel_rad_s) - 1.0
-        
+
         obs = np.array([angle_rad,vel_rad_s], dtype=np.float32)
-        
+
         if self.render_mode == "human":
             self.render()
 
         return obs, reward, terminated, False, {}
 
-    def reset(self, *, seed: Optional[int] = None, options: Optional[dict] = None):
+    def reset(self, *, seed: int | None = None, options: dict | None = None):
         """
         Reinicia el entorno a un estado inicial, soportando configuraciones flexibles
         para el entrenamiento y evaluación de algoritmos de Aprendizaje por Refuerzo (RL).
 
-        Para evitar que las políticas sufran de sobreajuste (overfitting) a la trayectoria 
-        monótona desde el reposo y garantizar robustez ante perturbaciones exógenas (como 
-        los procesos de viento), este método implementa tres estrategias de inicialización 
+        Para evitar que las políticas sufran de sobreajuste (overfitting) a la trayectoria
+        monótona desde el reposo y garantizar robustez ante perturbaciones exógenas (como
+        los procesos de viento), este método implementa tres estrategias de inicialización
         mediante el diccionario de opciones.
 
         Args:
-            seed (Optional[int]): Semilla para el generador de números aleatorios interno 
+            seed (Optional[int]): Semilla para el generador de números aleatorios interno
                 (self.np_random), asegurando la reproducibilidad del entorno.
             options (Optional[dict]): Parámetros de control de reinicio. Soporta:
-                * "initial_state" (Iterable[float]): Arreglo explícito [theta, theta_dot] 
+                * "initial_state" (Iterable[float]): Arreglo explícito [theta, theta_dot]
                   para forzar un punto operativo específico. Útil para pruebas de regresión.
-                * "randomize" (bool): Si es True, activa Domain Randomization. Muestrea 
-                  un ángulo seguro (no terminal, < 50% del límite físico) y una velocidad 
+                * "randomize" (bool): Si es True, activa Domain Randomization. Muestrea
+                  un ángulo seguro (no terminal, < 50% del límite físico) y una velocidad
                   inicial no nula para maximizar la exploración del espacio de estados.
 
         Returns:
             tuple: (observación_inicial [theta, theta_dot], info_dict)
-        """        
+        """
         super().reset(seed=seed)
-        
+
         self.last_action = None
-        
+
         options = options or {}
 
         # 1. Forzar un estado inicial específico
@@ -232,8 +231,8 @@ class LearnedPAHMODE(gym.Env):
         # 3. Comportamiento por defecto (reposo absoluto)
         else:
             self.state = np.array([0.0, 0.0], dtype=np.float32)
-        
-        return np.array([self.state[0], self.state[1]], dtype=np.float32), {}        
+
+        return np.array([self.state[0], self.state[1]], dtype=np.float32), {}
 
     def render(self):
         if self.render_mode is None: return
@@ -245,7 +244,7 @@ class LearnedPAHMODE(gym.Env):
                 self.screen = pygame.display.set_mode((self.screen_dim, self.screen_dim))
             else:
                 self.screen = pygame.Surface((self.screen_dim, self.screen_dim))
-        
+
         if self.clock is None:
             self.clock = pygame.time.Clock()
 
@@ -257,13 +256,13 @@ class LearnedPAHMODE(gym.Env):
             dx = np.cos(self.wind_angle) * self.wind_mag * self.wind_cfg["speed"]
             dy = np.sin(self.wind_angle) * self.wind_mag * self.wind_cfg["speed"]
             c_color = tuple(self.wind_cfg["color"])
-            
+
             for i in range(self.wind_cfg["count"]):
                 self.particles[i, 0] = (self.particles[i, 0] + dx) % self.screen_dim
                 self.particles[i, 1] = (self.particles[i, 1] + dy) % self.screen_dim
                 px, py = self.particles[i]
 
-                # La estela sigue la cinemática, pero amplificada visualmente 
+                # La estela sigue la cinemática, pero amplificada visualmente
                 # para que el rastro sea notorio incluso con vientos débiles
                 visual_stretch = 2.0
                 prev_x = px - (dx * visual_stretch)
@@ -293,7 +292,7 @@ class LearnedPAHMODE(gym.Env):
         gfxdraw.aapolygon(self.surf, transformed_coords, (31,47,95,255))
 
         gfxdraw.filled_circle(self.surf, offset, offset, int(rod_width/2), (31,47,95,255))
-        
+
         rod_end = pygame.math.Vector2((rod_length, 0)).rotate_rad(theta - np.pi/2)
         rod_end = (int(rod_end[0] + offset), int(rod_end[1] + offset))
         gfxdraw.filled_circle(self.surf, rod_end[0], rod_end[1], int(rod_width/2), (31,47,95,255))
@@ -308,7 +307,7 @@ class LearnedPAHMODE(gym.Env):
 
         self.surf = pygame.transform.flip(self.surf, False, True)
         self.screen.blit(self.surf, (0, 0))
-        
+
         if self.render_mode == "human":
             pygame.event.pump()
             self.clock.tick(self.metadata["render_fps"])

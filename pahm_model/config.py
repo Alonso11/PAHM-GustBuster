@@ -108,7 +108,7 @@ def load_config(path=None):
     if path is None:
         path = DEFAULT_CONFIG_PATH
 
-    with open(path, "r") as f:
+    with open(path) as f:
         raw = json.load(f)
 
     cfg = Stage1Config()

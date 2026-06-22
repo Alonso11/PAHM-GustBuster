@@ -92,8 +92,8 @@ def make_env(
     seed: int,
     rank: int,
     wind_source: str = "process",
-    gmm_path: str = None,
-    scaler_path: str = None,
+    gmm_path: str | None = None,
+    scaler_path: str | None = None,
     max_episode_len: int = 4000,
 ):
     """Crea una instancia del entorno envuelta en Monitor.

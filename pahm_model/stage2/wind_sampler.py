@@ -221,7 +221,7 @@ class WindPerturbationSampler:
         fs: float = 50.0,
         seed: int = 42,
         synthesizer: OUWaveformSynthesizer | None = None,
-    ) -> "WindPerturbationSampler":
+    ) -> WindPerturbationSampler:
         """Build a sampler from the on-disk Stage-2 artifacts.
 
         Parameters

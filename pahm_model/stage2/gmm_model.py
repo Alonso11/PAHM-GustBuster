@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import pickle
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 from sklearn.mixture import GaussianMixture
@@ -66,11 +65,11 @@ class GMMWindModel:
         self.random_state    = random_state
         self.max_iter        = max_iter
 
-        self._gmm: Optional[GaussianMixture] = None
+        self._gmm: GaussianMixture | None = None
 
     # ── Fitting ───────────────────────────────────────────────────────────────
 
-    def fit(self, x_mat: np.ndarray) -> "GMMWindModel":
+    def fit(self, x_mat: np.ndarray) -> GMMWindModel:
         """Fit the GMM to a feature matrix using the EM algorithm.
 
         Parameters
@@ -140,7 +139,7 @@ class GMMWindModel:
     def sample(
         self,
         n_samples: int,
-        random_state: Optional[int] = None,
+        random_state: int | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Draw samples from the fitted GMM.
 
@@ -220,7 +219,7 @@ class GMMWindModel:
         return path
 
     @classmethod
-    def load(cls, path: Path) -> "GMMWindModel":
+    def load(cls, path: Path) -> GMMWindModel:
         """Deserialise a model previously saved with ``save``.
 
         Parameters
@@ -317,7 +316,7 @@ class BICSweep:
 
         self._results: list[dict] = []
 
-    def run(self, x_mat: np.ndarray) -> "BICSweep":
+    def run(self, x_mat: np.ndarray) -> BICSweep:
         """Fit one GMM per K value and record BIC, AIC, log-likelihood.
 
         Parameters

@@ -286,7 +286,7 @@ def main():
                 os.makedirs(cfg.checkpoint_dir, exist_ok=True)
                 with open(resume_id_path, "w") as f:
                     f.write(wandb.run.id)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f"  [W&B] no se pudo inicializar ({exc}); se continúa sin logging.")
             use_wandb = False
 

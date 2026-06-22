@@ -223,7 +223,7 @@ def train_ode():
         total_loss = 0
         total_batches = 0
 
-        for batch_idx, (u_batch, state_gt_batch) in enumerate(train_loader):
+        for _batch_idx, (u_batch, state_gt_batch) in enumerate(train_loader):
             # Datos ya vienen listos del Dataset: (Batch, Chunk_Size, Dim)
             u_seq = u_batch.to(device)
             state_gt = state_gt_batch.to(device)

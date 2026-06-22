@@ -107,7 +107,7 @@ def test_env_gmm_accepts_perturbation(env_gmm):
 
     for _ in range(30):
         action = env_gmm.action_space.sample()
-        obs, reward, terminated, truncated, info = env_gmm.step(action)
+        obs, reward, terminated, truncated, _info = env_gmm.step(action)
 
         assert obs.shape == (5,)
         assert np.all(np.isfinite(obs)), f"Observación no finita: {obs}"
@@ -208,7 +208,7 @@ def test_gmm_sampler_resamples_when_exhausted():
     )
     obs, _ = e.reset(options={"randomize": False, "initial_state": [0.0, 0.0]})
     for _ in range(25):              # > max_episode_len: fuerza re-muestreo
-        obs, r, terminated, truncated, info = e.step(np.array([0.0], dtype=np.float32))
+        obs, _r, terminated, truncated, _info = e.step(np.array([0.0], dtype=np.float32))
         assert np.all(np.isfinite(obs))
         if terminated or truncated:
             break

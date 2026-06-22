@@ -54,7 +54,6 @@ import logging
 import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -192,7 +191,7 @@ class CheckpointFormatHandler(ABC):
         """Return True if this handler recognises the checkpoint layout."""
 
     @abstractmethod
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         """Return (wind_estimator_state_dict, arch_config_or_None)."""
 
 
@@ -211,7 +210,7 @@ class ModelStateDictHandler(CheckpointFormatHandler):
             ckpt["model_state_dict"], dict
         )
 
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         flat = ckpt["model_state_dict"]
         arch = self._arch_config(ckpt.get("config"))
         for prefix in self._PREFIXES:
@@ -229,7 +228,7 @@ class ModelStateDictHandler(CheckpointFormatHandler):
         )
 
     @staticmethod
-    def _arch_config(config_val: object) -> Optional[dict]:
+    def _arch_config(config_val: object) -> dict | None:
         if not isinstance(config_val, dict):
             return None
         for key in ("wind_estimator", "wind_estimator_config", "estimator"):
@@ -251,7 +250,7 @@ class CheckpointLoader:
 
     def load(
         self, ckpt_path: Path, device: torch.device
-    ) -> tuple[dict, Optional[dict]]:
+    ) -> tuple[dict, dict | None]:
         """Return (state_dict, arch_override_or_None)."""
         if not ckpt_path.exists():
             raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
@@ -301,7 +300,7 @@ class LabeledSignalSaver:
             seed      = seed,
         )
         return {
-            "n_samples":       int(len(tau_w)),
+            "n_samples":       len(tau_w),
             "label":           label,
             "seed":            seed,
             "tau_w_est_std":   round(float(tau_w.std()),          4),

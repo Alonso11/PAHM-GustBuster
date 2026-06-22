@@ -451,7 +451,7 @@ class VAETrainer:  # pylint: disable=too-few-public-methods
         return wandb.init(
             project = self._cfg.wb_project,
             entity  = self._cfg.wb_entity,
-            tags    = self._cfg.wb_tags + ["vae", "latent-sweep"],
+            tags    = [*self._cfg.wb_tags, "vae", "latent-sweep"],
             config  = {
                 "latent_dims":  self._cfg.latent_dims,
                 "hidden_dims":  self._cfg.hidden_dims,

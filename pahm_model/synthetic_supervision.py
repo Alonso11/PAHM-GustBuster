@@ -88,7 +88,7 @@ class SyntheticSupervisionSet:
         dt: float,
         device: str,
         seed: int = 1234,
-    ) -> "SyntheticSupervisionSet":
+    ) -> SyntheticSupervisionSet:
         rng = np.random.default_rng(seed)
         if isinstance(seq_lens, int):
             seq_lens = [seq_lens]

@@ -48,7 +48,6 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Dict, Tuple
 
 import matplotlib
 matplotlib.use("Agg")  # headless — no display needed
@@ -104,7 +103,7 @@ def simulate_trajectory(
     tau_w_array: np.ndarray,
     dt: float,
     initial_angle_deg: float = 0.0,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Run the ODE model with and without τ_w.
 
     Returns
@@ -232,7 +231,7 @@ def generate(
     checkpoint_path: str | None = None,
     data_out_dir: str | None = None,
     results_out_dir: str | None = None,
-) -> Dict:
+) -> dict:
     """Generate synthetic trajectories for all four wind patterns.
 
     Returns
@@ -282,7 +281,7 @@ def generate(
     n_steps = int(duration / dt)
     time    = np.arange(n_steps, dtype=np.float32) * dt
 
-    metadata: Dict = {
+    metadata: dict = {
         "seed":             seed,
         "n_per_pattern":    n_per_pattern,
         "dt":               dt,
@@ -372,7 +371,7 @@ def generate(
     return metadata
 
 
-def _write_summary(results_dir: Path, meta: Dict, total: int) -> None:
+def _write_summary(results_dir: Path, meta: dict, total: int) -> None:
     """Write a human-readable summary.md."""
     lines = [
         "# Synthetic Wind Data — Stage 1 Summary",

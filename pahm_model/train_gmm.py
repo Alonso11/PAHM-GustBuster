@@ -369,7 +369,7 @@ class GMMTrainer:  # pylint: disable=too-few-public-methods
         wb_run = wandb.init(
             project = self._cfg.wb_project,
             entity  = self._cfg.wb_entity,
-            tags    = self._cfg.wb_tags + ["gmm", "bic-sweep"],
+            tags    = [*self._cfg.wb_tags, "gmm", "bic-sweep"],
             config  = {
                 "n_range":        self._cfg.n_range,
                 "covariance_type": self._cfg.covariance_type,

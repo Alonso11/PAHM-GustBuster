@@ -21,7 +21,7 @@ import numpy as np
 from stable_baselines3 import A2C, PPO, SAC
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pahm_rl_env import PAHMRLEnv  # noqa: E402
+from pahm_rl_env import PAHMRLEnv
 
 
 ALGO_MAP = {"ppo": PPO, "sac": SAC, "a2c": A2C}
@@ -308,7 +308,7 @@ def evaluate_episode(
         pattern=pattern,
         theta_ref_deg=float(theta_ref_deg),
         seed=int(seed),
-        steps=int(len(err)),
+        steps=len(err),
         duration_s=float(len(err) * dt),
         terminated=bool(terminated),
         truncated=bool(truncated),

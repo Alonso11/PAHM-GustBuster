@@ -24,7 +24,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from eval_synthetic import (  # noqa: E402
+from eval_synthetic import (
     TrajectoryConfig,
     TrajectoryGenerator,
     default_patterns,

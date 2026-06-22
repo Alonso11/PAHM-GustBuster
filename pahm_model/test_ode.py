@@ -67,7 +67,7 @@ def test_ode():
     print("Evaluando secuencias...")
 
     with torch.no_grad():
-        for i, (pwm, lengths, angle) in enumerate(test_loader):
+        for i, (pwm, _lengths, angle) in enumerate(test_loader):
             # pwm: (1, T, F), angle: (1, T, 1)
 
             u_seq = pwm[:, :, 0:1].to(device)
@@ -112,7 +112,7 @@ def test_ode():
         full_gt = np.concatenate(all_gt)
         full_u = np.concatenate(all_u)
 
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
+        _fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
 
         ax1.plot(full_gt, 'k--', label='Ground Truth', alpha=0.7)
         ax1.plot(full_pred, 'r-', label='Neural ODE Prediction', linewidth=1.5)

@@ -44,7 +44,6 @@ import sys
 import time as time_module
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -210,7 +209,7 @@ class CheckpointFormatHandler(ABC):
         """Return True if this handler recognises the checkpoint layout."""
 
     @abstractmethod
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         """Return (wind_estimator_state_dict, arch_config_or_None)."""
 
 
@@ -234,7 +233,7 @@ class ExplicitKeyHandler(CheckpointFormatHandler):
             self._valid_state_dict(ckpt.get(k)) for k in self._CANDIDATE_KEYS
         )
 
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         for key in self._CANDIDATE_KEYS:
             candidate = ckpt.get(key)
             if self._valid_state_dict(candidate):
@@ -269,7 +268,7 @@ class NestedModelHandler(CheckpointFormatHandler):
             for outer in self._OUTER_KEYS
         )
 
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         for outer in self._OUTER_KEYS:
             inner_dict = ckpt.get(outer, {})
             if not isinstance(inner_dict, dict):
@@ -297,7 +296,7 @@ class PrefixedStateDictHandler(CheckpointFormatHandler):
             return False
         return any(any(k.startswith(p) for k in flat) for p in self._PREFIXES)
 
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         flat = ckpt["state_dict"]
         for prefix in self._PREFIXES:
             stripped = {k[len(prefix):]: v for k, v in flat.items() if k.startswith(prefix)}
@@ -323,7 +322,7 @@ class FlatStateDictHandler(CheckpointFormatHandler):
             return False
         return any(k.startswith(self._RNN_PREFIXES) for k in flat)
 
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         logger.info("[Format D] 'state_dict' is directly the WindEstimator")
         return ckpt["state_dict"], None
 
@@ -353,7 +352,7 @@ class ModelStateDictHandler(CheckpointFormatHandler):
             ckpt["model_state_dict"], dict
         )
 
-    def extract(self, ckpt: dict) -> tuple[dict, Optional[dict]]:
+    def extract(self, ckpt: dict) -> tuple[dict, dict | None]:
         flat = ckpt["model_state_dict"]
         arch = self._arch_from_config(ckpt.get("config"))
 
@@ -383,7 +382,7 @@ class ModelStateDictHandler(CheckpointFormatHandler):
         )
 
     @staticmethod
-    def _arch_from_config(config_val: object) -> Optional[dict]:
+    def _arch_from_config(config_val: object) -> dict | None:
         """Extract wind_estimator arch dict from checkpoint config if present."""
         if not isinstance(config_val, dict):
             return None
@@ -423,7 +422,7 @@ class CheckpointLoader:
         self,
         ckpt_path: Path,
         device: torch.device,
-    ) -> tuple[dict, Optional[dict]]:
+    ) -> tuple[dict, dict | None]:
         """Load checkpoint and return (we_state_dict, arch_config_or_None).
 
         Raises
@@ -465,7 +464,7 @@ class WindEstimatorFactory:
     def build(
         config: ExtractionConfig,
         we_state: dict,
-        arch_override: Optional[dict],
+        arch_override: dict | None,
         device: torch.device,
     ) -> WindEstimator:
         """Instantiate WindEstimator from config + optional arch override.
@@ -598,7 +597,7 @@ class ResultSaver:
         )
         duration = float(traj["time"][-1] - traj["time"][0])
         return {
-            "n_samples":      int(len(tau_w)),
+            "n_samples":      len(tau_w),
             "duration_s":     round(duration, 3),
             "split":          split,
             "tau_w_min":      round(float(tau_w.min()),          6),

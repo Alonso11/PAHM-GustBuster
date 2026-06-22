@@ -29,12 +29,12 @@ WIND_PATTERNS = ("calm", "gust", "sustained", "turbulent")
 VALID_WIND_SOURCES = ("process", "gmm_sampler")
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_NAIVE_MODEL_CANDIDATES = (
-    "results/stage3/final_naive.zip",
     "results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip",
+    "results/stage3/final_naive.zip",
 )
 DEFAULT_ROBUST_MODEL_CANDIDATES = (
-    "results/stage3/final_robust.zip",
     "results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip",
+    "results/stage3/final_robust.zip",
 )
 DEFAULT_GMM_PATH = "results/stage2/gmm/gmm_k4.pkl"
 DEFAULT_SCALER_PATH = "results/stage2/gmm/scaler.npz"

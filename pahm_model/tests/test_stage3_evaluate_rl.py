@@ -26,8 +26,13 @@ def _args(**overrides) -> Namespace:
         "settling_hold_steps": 50,
         "ode_model": "pahm_model/pahm_ode_v4_best.pth",
         "config": "gym_wrapper/config.json",
-        "naive_model": "results/stage3/final_naive.zip",
-        "robust_model": "results/stage3/final_robust.zip",
+        "naive_model": (
+            "results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip"
+        ),
+        "robust_model": (
+            "results/stage3/pahm_robust_process_ppo_1781915165/"
+            "final_model_robust.zip"
+        ),
         "gmm_path": "results/stage2/gmm/gmm_k4.pkl",
         "scaler_path": "results/stage2/gmm/scaler.npz",
         "max_episode_len": 4000,
@@ -62,13 +67,29 @@ def test_evaluation_patterns_depend_on_wind_source():
 
 
 def test_relative_to_repo_strips_absolute_repo_prefix():
-    absolute = REPO_ROOT / "results" / "stage3" / "final_naive.zip"
-    assert evaluate_rl._relative_to_repo(absolute) == "results/stage3/final_naive.zip"
+    absolute = (
+        REPO_ROOT
+        / "results"
+        / "stage3"
+        / "pahm_naive_ppo_1781912608"
+        / "final_model_naive.zip"
+    )
+    assert evaluate_rl._relative_to_repo(absolute) == (
+        "results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip"
+    )
 
 
 def test_normalize_model_path_resolves_repo_relative_zip_without_suffix():
-    path = evaluate_rl._normalize_model_path("results/stage3/final_naive.zip")
-    assert path == str(REPO_ROOT / "results" / "stage3" / "final_naive")
+    path = evaluate_rl._normalize_model_path(
+        "results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip"
+    )
+    assert path == str(
+        REPO_ROOT
+        / "results"
+        / "stage3"
+        / "pahm_naive_ppo_1781912608"
+        / "final_model_naive"
+    )
 
 
 def test_render_repro_command_uses_repo_relative_paths():

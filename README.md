@@ -390,8 +390,12 @@ parámetros físicos). El paquete `pahm_model/` se documenta a sí mismo en
 │   └── validation/              # Resultados ARI/NMI (E2-06)
 │
 ├── results/stage3/            # Modelos RL de Etapa 3 (naive vs robust)
-│   ├── final_naive.zip
-│   └── final_robust.zip
+│   ├── pahm_naive_ppo_1781912608/
+│   │   └── final_model_naive.zip
+│   ├── pahm_robust_process_ppo_1781915165/
+│   │   ├── final_model_robust.zip
+│   │   └── best_model.zip
+│   └── evaluation/             # Evidencia cuantitativa naive vs robust
 │
 ├── AI_AUDIT.md                # Trazabilidad del uso de IA (E1-20) — ver también READMEFINAL.md §AI AUDIT
 ├── READMEFINAL.md             # Guía de entrega final (comandos por etapa, integrantes, AI audit)
@@ -507,8 +511,8 @@ evaluación cuantitativa reproducible (`gym_wrapper/evaluate_rl.py`).
 
 | Política | Entrenamiento | Modelo |
 |---|---|---|
-| `naive` | Sin viento durante entrenamiento | `results/stage3/final_naive.zip` |
-| `robust` | Con perturbaciones de viento durante entrenamiento | `results/stage3/final_robust.zip` |
+| `naive` | Sin viento durante entrenamiento | `results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip` |
+| `robust` | Con perturbaciones de viento durante entrenamiento | `results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip` |
 
 El entorno robusto acepta dos fuentes de perturbación:
 

@@ -18,8 +18,8 @@ SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \
   --wind-source process \
   --ode-model pahm_model/pahm_ode_v4_best.pth \
   --config gym_wrapper/config.json \
-  --naive-model results/stage3/final_naive.zip \
-  --robust-model results/stage3/final_robust.zip \
+  --naive-model results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip \
+  --robust-model results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip \
   --theta-refs-deg=-30,0,30 \
   --episodes-per-case 3 \
   --max-steps 500 \

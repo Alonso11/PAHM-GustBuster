@@ -339,8 +339,7 @@ Al desarrollar extensiones sobre este código base, se deben respetar las siguie
 
 La Etapa 3 cuenta con un entorno Gymnasium extendido (`gym_wrapper/pahm_rl_env.py`),
 entrenamiento headless (`gym_wrapper/train_rl.py`), políticas PPO guardadas y una
-evaluación cuantitativa reproducible (`gym_wrapper/evaluate_rl.py`) para cerrar
-FR-18/L4.3.
+evaluación cuantitativa reproducible (`gym_wrapper/evaluate_rl.py`).
 
 ### Controladores entrenados
 
@@ -353,9 +352,9 @@ El entorno robusto acepta dos fuentes de perturbación:
 
 - `process`: patrones analíticos `calm`, `gust`, `sustained`, `turbulent`.
 - `gmm_sampler`: consumidor de Etapa 2 basado en `WindPerturbationSampler`
-  y artefactos `results/stage2/gmm/` (FR-11).
+  y artefactos `results/stage2/gmm/`.
 
-### Evaluación cuantitativa L4.3 / FR-18
+### Evaluación cuantitativa
 
 Comando reproducible principal:
 

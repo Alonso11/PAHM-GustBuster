@@ -26,6 +26,18 @@ from pahm_rl_env import PAHMRLEnv  # noqa: E402
 
 ALGO_MAP = {"ppo": PPO, "sac": SAC, "a2c": A2C}
 WIND_PATTERNS = ("calm", "gust", "sustained", "turbulent")
+VALID_WIND_SOURCES = ("process", "gmm_sampler")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_NAIVE_MODEL_CANDIDATES = (
+    "results/stage3/final_naive.zip",
+    "results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip",
+)
+DEFAULT_ROBUST_MODEL_CANDIDATES = (
+    "results/stage3/final_robust.zip",
+    "results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip",
+)
+DEFAULT_GMM_PATH = "results/stage2/gmm/gmm_k4.pkl"
+DEFAULT_SCALER_PATH = "results/stage2/gmm/scaler.npz"
 
 
 @dataclass(frozen=True)
@@ -51,32 +63,57 @@ class EpisodeMetrics:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate Stage 3 RL policies.")
-    root = Path(__file__).resolve().parents[1]
     parser.add_argument(
         "--ode-model",
-        default=str(root / "pahm_model/pahm_ode_v4_best.pth"),
+        default="pahm_model/pahm_ode_v4_best.pth",
         help="Path to the learned ODE checkpoint.",
     )
     parser.add_argument(
         "--config",
-        default=str(root / "gym_wrapper/config.json"),
+        default="gym_wrapper/config.json",
         help="Path to gym_wrapper config.json.",
     )
     parser.add_argument(
         "--naive-model",
-        default=str(root / "results/stage3/final_naive.zip"),
+        default=_first_existing_repo_path(DEFAULT_NAIVE_MODEL_CANDIDATES),
         help="Path to the naive SB3 policy.",
     )
     parser.add_argument(
         "--robust-model",
-        default=str(root / "results/stage3/final_robust.zip"),
+        default=_first_existing_repo_path(DEFAULT_ROBUST_MODEL_CANDIDATES),
         help="Path to the robust SB3 policy.",
     )
     parser.add_argument("--algo", choices=ALGO_MAP, default="ppo")
-    parser.add_argument("--episodes-per-case", type=int, default=3)
-    parser.add_argument("--max-steps", type=int, default=500)
+    parser.add_argument(
+        "--wind-source",
+        choices=VALID_WIND_SOURCES,
+        default="process",
+        help=(
+            "Wind perturbation source used during evaluation. "
+            "'process' evaluates the analytic WindProcess patterns; "
+            "'gmm_sampler' evaluates the Stage-2 GMM sampler consumer."
+        ),
+    )
+    parser.add_argument(
+        "--gmm-path",
+        default=DEFAULT_GMM_PATH,
+        help="Stage-2 GMM artifact used when --wind-source=gmm_sampler.",
+    )
+    parser.add_argument(
+        "--scaler-path",
+        default=DEFAULT_SCALER_PATH,
+        help="Stage-2 scaler artifact used when --wind-source=gmm_sampler.",
+    )
+    parser.add_argument(
+        "--max-episode-len",
+        type=_positive_int,
+        default=4000,
+        help="Pre-sampled GMM wind sequence length per episode.",
+    )
+    parser.add_argument("--episodes-per-case", type=_positive_int, default=3)
+    parser.add_argument("--max-steps", type=_positive_int, default=500)
     parser.add_argument("--settling-tolerance-deg", type=float, default=5.0)
-    parser.add_argument("--settling-hold-steps", type=int, default=50)
+    parser.add_argument("--settling-hold-steps", type=_positive_int, default=50)
     parser.add_argument(
         "--theta-refs-deg",
         default="-30,0,30",
@@ -84,21 +121,90 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--out-dir",
-        default=str(root / "results/stage3/evaluation"),
+        default="results/stage3/evaluation",
         help="Output directory for CSV/JSON/Markdown evidence.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    try:
+        parse_theta_refs(args.theta_refs_deg)
+    except ValueError as exc:
+        parser.error(f"--theta-refs-deg: {exc}")
+    return args
 
 
 def parse_theta_refs(raw: str) -> list[float]:
-    return [float(item.strip()) for item in raw.split(",") if item.strip()]
+    values = [float(item.strip()) for item in raw.split(",") if item.strip()]
+    if not values:
+        raise ValueError("provide at least one comma-separated setpoint")
+    return values
+
+
+def _positive_int(raw: str) -> int:
+    value = int(raw)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
 
 
 def _normalize_model_path(path: str | Path) -> str:
-    model_path = Path(path)
+    model_path = _resolve_repo_path(path)
     if model_path.suffix == ".zip":
         return str(model_path.with_suffix(""))
     return str(model_path)
+
+
+def _first_existing_repo_path(relative_candidates: tuple[str, ...]) -> str:
+    for candidate in relative_candidates:
+        if (REPO_ROOT / candidate).exists():
+            return candidate
+    return relative_candidates[0]
+
+
+def _resolve_repo_path(path: str | Path) -> Path:
+    path = Path(path)
+    return path if path.is_absolute() else REPO_ROOT / path
+
+
+def _relative_to_repo(path: str | Path) -> str:
+    path = Path(path)
+    if not path.is_absolute():
+        return path.as_posix()
+    try:
+        return path.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _evaluation_patterns(wind_source: str) -> tuple[str, ...]:
+    if wind_source == "process":
+        return WIND_PATTERNS
+    if wind_source == "gmm_sampler":
+        return ("gmm_sampler",)
+    raise ValueError(f"Unsupported wind_source: {wind_source!r}")
+
+
+def _render_repro_command(args: argparse.Namespace) -> str:
+    command = [
+        "SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py",
+        f"  --wind-source {args.wind_source}",
+        f"  --ode-model {_relative_to_repo(args.ode_model)}",
+        f"  --config {_relative_to_repo(args.config)}",
+        f"  --naive-model {_relative_to_repo(args.naive_model)}",
+        f"  --robust-model {_relative_to_repo(args.robust_model)}",
+        f"  --theta-refs-deg={args.theta_refs_deg}",
+        f"  --episodes-per-case {args.episodes_per_case}",
+        f"  --max-steps {args.max_steps}",
+        f"  --out-dir {_relative_to_repo(args.out_dir)}",
+    ]
+    if args.wind_source == "gmm_sampler":
+        command.extend(
+            [
+                f"  --gmm-path {_relative_to_repo(args.gmm_path)}",
+                f"  --scaler-path {_relative_to_repo(args.scaler_path)}",
+                f"  --max-episode-len {args.max_episode_len}",
+            ]
+        )
+    return " \\\n".join(command)
 
 
 def _angle_from_obs(obs: np.ndarray) -> float:
@@ -135,6 +241,10 @@ def evaluate_episode(
     model_path: str,
     config_path: str,
     pattern: str,
+    wind_source: str,
+    gmm_path: str,
+    scaler_path: str,
+    max_episode_len: int,
     theta_ref_deg: float,
     seed: int,
     max_steps: int,
@@ -142,20 +252,26 @@ def evaluate_episode(
     settling_hold_steps: int,
 ) -> EpisodeMetrics:
     env = PAHMRLEnv(
-        model_path=model_path,
+        model_path=str(_resolve_repo_path(model_path)),
         render_mode=None,
-        config_path=config_path,
+        config_path=str(_resolve_repo_path(config_path)),
         use_wind=True,
         wind_seed=seed,
+        wind_source=wind_source,
+        gmm_path=str(_resolve_repo_path(gmm_path)),
+        scaler_path=str(_resolve_repo_path(scaler_path)),
+        max_episode_len=max_episode_len,
     )
     theta_ref = float(np.deg2rad(theta_ref_deg))
+    reset_options = {
+        "theta_ref": theta_ref,
+        "initial_state": [0.0, 0.0],
+    }
+    if wind_source == "process":
+        reset_options["wind_pattern"] = pattern
     obs, _ = env.reset(
         seed=seed,
-        options={
-            "theta_ref": theta_ref,
-            "initial_state": [0.0, 0.0],
-            "wind_pattern": pattern,
-        },
+        options=reset_options,
     )
 
     theta_deg = []
@@ -310,16 +426,22 @@ def write_outputs(
     payload = {
         "config": {
             "algo": args.algo,
+            "wind_source": args.wind_source,
             "episodes_per_case": args.episodes_per_case,
             "max_steps": args.max_steps,
             "theta_refs_deg": parse_theta_refs(args.theta_refs_deg),
-            "patterns": list(WIND_PATTERNS),
+            "patterns": list(_evaluation_patterns(args.wind_source)),
             "settling_tolerance_deg": args.settling_tolerance_deg,
             "settling_hold_steps": args.settling_hold_steps,
-            "ode_model": args.ode_model,
-            "naive_model": args.naive_model,
-            "robust_model": args.robust_model,
+            "ode_model": _relative_to_repo(args.ode_model),
+            "env_config": _relative_to_repo(args.config),
+            "naive_model": _relative_to_repo(args.naive_model),
+            "robust_model": _relative_to_repo(args.robust_model),
+            "gmm_path": _relative_to_repo(args.gmm_path),
+            "scaler_path": _relative_to_repo(args.scaler_path),
+            "max_episode_len": args.max_episode_len,
             "elapsed_s": elapsed_s,
+            "repro_command": _render_repro_command(args),
         },
         "overall_summary": summarize_overall(rows),
         "summary_by_pattern": summaries,
@@ -349,13 +471,20 @@ def _render_report(
         "## Protocolo",
         "",
         f"- Algoritmo: `{args.algo.upper()}`.",
+        f"- Fuente de viento: `{args.wind_source}`.",
         f"- Episodios por caso: {args.episodes_per_case}.",
         f"- Pasos maximos por episodio: {args.max_steps}.",
         f"- Setpoints evaluados [deg]: {parse_theta_refs(args.theta_refs_deg)}.",
-        f"- Patrones de viento: {', '.join(WIND_PATTERNS)}.",
+        f"- Escenarios de viento: {', '.join(_evaluation_patterns(args.wind_source))}.",
         f"- Criterio de asentamiento: error absoluto <= {args.settling_tolerance_deg} deg "
         f"durante {args.settling_hold_steps} pasos consecutivos.",
         f"- Tiempo total de evaluacion: {elapsed_s:.1f} s.",
+        "",
+        "Comando reproducible:",
+        "",
+        "```bash",
+        _render_repro_command(args),
+        "```",
         "",
         "## Resultado global",
         "",
@@ -470,8 +599,9 @@ def main() -> None:
     }
 
     rows: list[EpisodeMetrics] = []
+    patterns = _evaluation_patterns(args.wind_source)
     for policy_name, policy in policies.items():
-        for pattern in WIND_PATTERNS:
+        for pattern in patterns:
             for theta_ref_deg in parse_theta_refs(args.theta_refs_deg):
                 for seed in range(args.episodes_per_case):
                     rows.append(
@@ -481,6 +611,10 @@ def main() -> None:
                             model_path=args.ode_model,
                             config_path=args.config,
                             pattern=pattern,
+                            wind_source=args.wind_source,
+                            gmm_path=args.gmm_path,
+                            scaler_path=args.scaler_path,
+                            max_episode_len=args.max_episode_len,
                             theta_ref_deg=theta_ref_deg,
                             seed=seed,
                             max_steps=args.max_steps,
@@ -491,7 +625,7 @@ def main() -> None:
 
     elapsed_s = time.time() - t0
     summaries = summarize(rows)
-    write_outputs(Path(args.out_dir), rows, summaries, args, elapsed_s)
+    write_outputs(_resolve_repo_path(args.out_dir), rows, summaries, args, elapsed_s)
 
     print(f"Evaluated {len(rows)} episodes in {elapsed_s:.1f}s")
     print(f"Wrote evidence to {args.out_dir}")

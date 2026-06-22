@@ -18,7 +18,7 @@ individual; las Etapas 1–3 son grupales.
 | **0** | Inducción a RL: agente DQN/Double DQN en un juego ATARI | RL | Entregables individuales en ramas `stage0/*` (p. ej. `stage0/fabian-boxing`, `stage0/alejandro-qbert`) |
 | **1** | Estimador recurrente de viento `τ̂_w(t)` (físico congelado + GRU/LSTM) | Secuencias | Este árbol (`pahm_model/`, `scripts/`, `results/stage1/`) — ver abajo |
 | **2** | Representación **no supervisada** de las perturbaciones (consume `τ̂_w`) | No supervisado | Issues #23–#31 + épica #32 (milestone "Etapa 2") |
-| **3** | Control robusto con RL (PPO/A2C/SAC) sobre el entorno Gymnasium + viento | RL | Pendiente — ver sección 5 (placeholder en `test_pahm_ode_env.py`) |
+| **3** | Control robusto con RL (PPO/A2C/SAC) sobre el entorno Gymnasium + viento | RL | Implementado en `gym_wrapper/`; evidencia cuantitativa en `results/stage3/evaluation/` |
 
 Flujo de datos: **E0** (conceptos RL) → **E1** (`τ̂_w`) → **E2** (modelo del disturbio) → **E3** (controlador robusto).
 
@@ -328,25 +328,72 @@ python train_pid.py --model_path ../pahm_model/pahm_ode_best.pth --output gym_wr
 
 Al desarrollar extensiones sobre este código base, se deben respetar las siguientes decisiones arquitectónicas acordadas:
 
-1. **Espacio de Observaciones 2D:** El entorno Gymnasium está configurado nativamente para entregar un vector continuo de estado $[ \theta, \dot{\theta} ]$ de tamaño 2. Esto garantiza compatibilidad directa con librerías de RL estándar como *Stable Baselines3*.
+1. **Separación de observación base y observación RL:** El entorno físico base conserva el estado continuo $[ \theta, \dot{\theta} ]$. La envoltura `PAHMRLEnv` expone la observación extendida `[sin(theta), cos(theta), theta_dot, sin(error), cos(error)]` para evitar discontinuidades y permitir seguimiento de `theta_ref`.
 2. **Sin Envoltura de Ángulo (*No Wrapping*):** El ángulo en el estado interno se mantiene de forma acumulativa y continua. Envolver el ángulo en el intervalo $[-\pi, \pi]$ dentro del estado de la planta oculta los sobregiros y desincroniza los integradores; cualquier transformación visual o matemática debe realizarse externamente de forma aislada.
 3. **Robustez mediante Domain Randomization:** Para mitigar el sobreajuste (*overfitting*) a la trayectoria inicial desde el reposo, el método `reset` acepta el argumento `options={"randomize": True}`. Esto inicializa el episodio en un punto cinemático aleatorio pero seguro.
 4. **Cinemática del Viento y Estelas:** La actualización visual de las partículas de viento calcula su origen y destino basándose en el vector de desplazamiento real por cuadro ($dx, dy$), aplicando un factor de amplificación visual estático para que el flujo sea perfectamente visible incluso ante brisas de baja magnitud.
 
 ---
 
-## 5. Integración del Agente de Aprendizaje por Refuerzo (RL)
+## 5. Integración y evaluación del agente RL (Etapa 3)
 
-Para completar la Etapa 3 del proyecto, se ha dispuesto una sección explícita dentro del lazo de ejecución de `test_pahm_ode_env.py`:
+La Etapa 3 cuenta con un entorno Gymnasium extendido (`gym_wrapper/pahm_rl_env.py`),
+entrenamiento headless (`gym_wrapper/train_rl.py`), políticas PPO guardadas y una
+evaluación cuantitativa reproducible (`gym_wrapper/evaluate_rl.py`) para cerrar
+FR-18/L4.3.
 
-```python
-elif controller.current_mode == "RL":
-    # -----------------------------------------------------------
-    # POR HACER: Inserte aquí el acoplamiento de su modelo RL.
-    # Deben pasar la observación (obs) a su agente entrenado
-    # y asignar la acción calculada a la variable `rl_action`.
-    # -----------------------------------------------------------
-    rl_action = agente.predict(obs)
+### Controladores entrenados
+
+| Política | Entrenamiento | Modelo |
+|---|---|---|
+| `naive` | Sin viento durante entrenamiento | `results/stage3/final_naive.zip` |
+| `robust` | Con perturbaciones de viento durante entrenamiento | `results/stage3/final_robust.zip` |
+
+El entorno robusto acepta dos fuentes de perturbación:
+
+- `process`: patrones analíticos `calm`, `gust`, `sustained`, `turbulent`.
+- `gmm_sampler`: consumidor de Etapa 2 basado en `WindPerturbationSampler`
+  y artefactos `results/stage2/gmm/` (FR-11).
+
+### Evaluación cuantitativa L4.3 / FR-18
+
+Comando reproducible principal:
+
+```bash
+SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \
+  --wind-source process \
+  --theta-refs-deg=-30,0,30 \
+  --episodes-per-case 3 \
+  --max-steps 500 \
+  --out-dir results/stage3/evaluation
 ```
 
-El script de entrenamiento para RL (`train_rl.py`) deberá desarrollarse de forma independiente y configurarse para operar en modo *headless* (sin renderizado gráfico) para maximizar la tasa de cuadros por segundo y acelerar la convergencia del entrenamiento por gradiente de política.
+Resultado agregado sobre 36 episodios por política:
+
+| Política | RMSE (deg) | MAE (deg) | Error final (deg) | Sobreimpulso (deg) | Return |
+|---|---:|---:|---:|---:|---:|
+| `naive` | 31.37 | 27.79 | 33.76 | 6.42 | 400.87 |
+| `robust` | **22.35** | **19.86** | **14.85** | 9.55 | **581.15** |
+
+Lectura honesta: la política robusta reduce RMSE global en 28.8 %, MAE en
+28.5 % y error final en 56.0 % respecto a la naive. El sobreimpulso aumenta
+(9.55 deg vs 6.42 deg), por lo que debe discutirse como trade-off y no
+ocultarse.
+
+Artefactos:
+
+- `results/stage3/evaluation/stage3_episode_metrics.csv`
+- `results/stage3/evaluation/stage3_summary_by_pattern.csv`
+- `results/stage3/evaluation/stage3_evaluation_results.json`
+- `results/stage3/evaluation/stage3_comparison_report.md`
+
+Smoke test opcional para demostrar el consumidor de Etapa 2 sin reentrenar:
+
+```bash
+SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \
+  --wind-source gmm_sampler \
+  --theta-refs-deg=0 \
+  --episodes-per-case 1 \
+  --max-steps 50 \
+  --out-dir /tmp/stage3_gmm_smoke
+```

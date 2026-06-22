@@ -1,6 +1,7 @@
 {
   "config": {
     "algo": "ppo",
+    "wind_source": "process",
     "episodes_per_case": 3,
     "max_steps": 500,
     "theta_refs_deg": [
@@ -16,10 +17,15 @@
     ],
     "settling_tolerance_deg": 5.0,
     "settling_hold_steps": 50,
-    "ode_model": "/Users/ale/Documents/GitHub_Repositorios/tec/active/proyecto-2-py2-glmpv/pahm_model/pahm_ode_v4_best.pth",
-    "naive_model": "/Users/ale/Documents/GitHub_Repositorios/tec/active/proyecto-2-py2-glmpv/results/stage3/final_naive.zip",
-    "robust_model": "/Users/ale/Documents/GitHub_Repositorios/tec/active/proyecto-2-py2-glmpv/results/stage3/final_robust.zip",
-    "elapsed_s": 28.02333378791809
+    "ode_model": "pahm_model/pahm_ode_v4_best.pth",
+    "env_config": "gym_wrapper/config.json",
+    "naive_model": "results/stage3/final_naive.zip",
+    "robust_model": "results/stage3/final_robust.zip",
+    "gmm_path": "results/stage2/gmm/gmm_k4.pkl",
+    "scaler_path": "results/stage2/gmm/scaler.npz",
+    "max_episode_len": 4000,
+    "elapsed_s": 40.50332808494568,
+    "repro_command": "SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \\\n  --wind-source process \\\n  --ode-model pahm_model/pahm_ode_v4_best.pth \\\n  --config gym_wrapper/config.json \\\n  --naive-model results/stage3/final_naive.zip \\\n  --robust-model results/stage3/final_robust.zip \\\n  --theta-refs-deg=-30,0,30 \\\n  --episodes-per-case 3 \\\n  --max-steps 500 \\\n  --out-dir results/stage3/evaluation"
   },
   "overall_summary": [
     {

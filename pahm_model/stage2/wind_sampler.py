@@ -279,7 +279,13 @@ class WindPerturbationSampler:
         if n < 1 or length < 1:
             raise ValueError(f"n and length must be >= 1, got n={n}, length={length}")
 
-        feats, comps = self._gmm.sample(n)
+        # Draw an advancing seed from the sampler's RNG so successive calls
+        # sample *different* GMM components. The GMM's own random_state is
+        # fixed (for fit-reproducibility per NFR-4); overriding per-call with
+        # a seed drawn from self._rng keeps the stream reproducible for a
+        # given sampler seed while ensuring regime diversity across episodes.
+        gmm_seed = int(self._rng.integers(0, 2**31 - 1))
+        feats, comps = self._gmm.sample(n, random_state=gmm_seed)
         real = np.asarray(feats, dtype=np.float64) * self._std + self._mean
 
         tau = np.empty((n, length), dtype=np.float32)

@@ -15,7 +15,8 @@ from pahm_model.stage2.wind_sampler import (
 class _FakeGMM:
     n_components = 2
 
-    def sample(self, n):
+    def sample(self, n, random_state=None):
+        del random_state
         features = np.array(
             [
                 [0.5, 0.1, 1.0],

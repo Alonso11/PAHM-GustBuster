@@ -1,5 +1,14 @@
 # Justificación de dimensión latente — VAE (E2-05)
 
+## Reproducibilidad
+
+```bash
+# Reentrena los VAE para d ∈ {2,4,8,16} y regenera este archivo + best_config.json:
+uv run python pahm_model/train_vae.py
+```
+
+Salidas esperadas: `results/stage2/vae/best_config.json`, `elbo_justification.md`.
+
 ## Objetivo
 
 Encontrar la dimensión latente d mínima que capture la estructura de las

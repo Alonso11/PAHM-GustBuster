@@ -1,5 +1,14 @@
 # Justificación de complejidad — GMM (E2-04)
 
+## Reproducibilidad
+
+```bash
+# Reentrena los GMM para K=2..12 y regenera este archivo + el selector por BIC:
+uv run python pahm_model/train_gmm.py
+```
+
+Salidas esperadas: `results/stage2/gmm/gmm_k{2..12}.pkl`, `bic_justification.md`.
+
 ## Criterio principal: BIC
 
 El Criterio de Información Bayesiano equilibra bondad de ajuste y complejidad:

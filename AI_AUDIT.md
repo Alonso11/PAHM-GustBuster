@@ -5,9 +5,15 @@ ingenieria y defensa academica.
 
 ## Herramientas
 
-- **Claude Code** (Anthropic) — asistencia en código, depuración y documentación.
-- **Codex** (OpenAI) — consolidacion de ramas, revision de evidencia,
-  alineacion de tests, correccion de contratos y preparacion de cierre de etapa.
+Registro detallado del ecosistema completo en `READMEFINAL.md § AI AUDIT`.
+Resumen:
+
+- **Claude / Claude Code** (Anthropic) — arquitectura, depuración, documentación.
+- **ChatGPT / Codex** (OpenAI) — generación de código iterativo, consolidación
+  de ramas Stage 1/2/3, revisión de evidencia, alineación de tests,
+  corrección de contratos y preparación de cierre de etapa.
+- **Gemini / Gemini CLI** (Google) — consultas rápidas en terminal, diagnósticos.
+- **GitHub Copilot** — autocompletado en tiempo real, boilerplate.
 - **W&B** para logging de experimentos (no generativo).
 
 ## Uso en la Etapa 1

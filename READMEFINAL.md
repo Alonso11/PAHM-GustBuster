@@ -1,7 +1,7 @@
 # README DEL REPOSITORIO - PROYECTO 2 APRENDIZAJE AUTOMÁTICO
-Repositorio para el proyecto sobre aprendizaje reforzado 
+Repositorio para el proyecto sobre aprendizaje reforzado
 
-## Integrantes 
+## Integrantes
 
 - Fabián Alonso Gómez Quesada 2021022735
 - David Andrés Leitón Flores 2021103803
@@ -9,21 +9,21 @@ Repositorio para el proyecto sobre aprendizaje reforzado
 - Leonardo Pérez Sandoval 2021123224
 - Alejandro Vázquez Jiménez 2020007275
 
-## Preparación del entorno 
+## Preparación del entorno
 ```
 uv sync        # Instala todas las dependencias desde uv.lock
 
 ```
 
-## Estructura del repositorio 
+## Estructura del repositorio
 
-Se debe descargar la carpeta Datos.zip en la raiz del repositorio. Se puede hacer mediante el siguiente comando o de manera manual descargando el archivo zip desde el tec digital. EL repositorio ya incluye la carpeta Datos ubicada correctamente, este paso es solamente necesario si ese no fuera el caso. 
+Se debe descargar la carpeta Datos.zip en la raiz del repositorio. Se puede hacer mediante el siguiente comando o de manera manual descargando el archivo zip desde el tec digital. EL repositorio ya incluye la carpeta Datos ubicada correctamente, este paso es solamente necesario si ese no fuera el caso.
 
 ```
 bash scripts/setup_data.sh
 ```
 
-El directorio local despúes de clonar el repo debe tener la siguiente estructura: 
+El directorio local despúes de clonar el repo debe tener la siguiente estructura:
 ```text
 .
 ├── Etapa0_Alejandro/
@@ -53,42 +53,42 @@ El directorio local despúes de clonar el repo debe tener la siguiente estructur
 └── uv.lock
 ```
 
-## Ejecución de la etapa 0 
-Para la ejecución de los juegos desde la raiz del proyecto, se requieren los siguientes comandos: 
-### Descargar la biblioteca para integrar SB3 con ale-py 
+## Ejecución de la etapa 0
+Para la ejecución de los juegos desde la raiz del proyecto, se requieren los siguientes comandos:
+### Descargar la biblioteca para integrar SB3 con ale-py
 
 ```
 pip install "stable-baselines3[extra]" ale-py shimmy "autorom[accept-rom-license]" wandb
 AutoROM --accept-license
 ```
 
-### Boxing 
+### Boxing
 
 ```
 python Etapa0_Fabian/fabian_boxing/scripts/demo.py --model Etapa0_Fabian/fabian_boxing/models/boxing_dqn_final --slow
 ```
 
-### Assault 
+### Assault
 
 ```
 python Etapa0_David/rl-atari-assault/demo.py --model-path Etapa0_David/rl-atari-assault/models/best_model.zip
 ```
 
-### Freeway 
+### Freeway
 
 ```
 cd Etapa0_Mariano/
-python freeway_qdn.py --mode demo 
+python freeway_dqn.py --mode demo
 ```
 
-### AirRaid 
+### AirRaid
 
 ```
 cd Etapa0_Leonardo/
 python demo_dqn.py --checkpoint checkpoints/ckpt_02000000.pt --episodes 5
 ```
 
-### Qbert 
+### Qbert
 
 ```
 python Etapa0_Alejandro/alejandro_qbert/scripts/demo_qbert_dqn.py --model Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
@@ -104,7 +104,7 @@ Dashboard W&B:
 https://wandb.ai/vasquezale0817-itcr/pahm-proyecto2-stage0
 ```
 
-## Ejecución de la etapa 1 
+## Ejecución de la etapa 1
 
 Inventario de datos (genera reporte exploratorio)
 ```
@@ -121,19 +121,19 @@ uv run python scripts/run_ode_baseline.py
 Calcular residuos
 ```
 uv run python scripts/compute_residuals.py
-``` 
+```
 Verificación end-to-end
 ```
 uv run python scripts/verify_pipeline.py
 ```
-Entrenar el estimador de viento 
+Entrenar el estimador de viento
 ```
 uv run python pahm_model/train_wind_estimator.py \
   --config configs/stage1_tbptt.json \
   --checkpoint-dir results/stage1/run_tbptt \
   --run-name stage1-tbptt
 ```
-Evaluar el modelo 
+Evaluar el modelo
 ```
 uv run python pahm_model/evaluate_stage1.py \
   --config configs/stage1_tbptt.json \
@@ -141,7 +141,7 @@ uv run python pahm_model/evaluate_stage1.py \
   --output results/stage1/run_tbptt/comparison_table.csv
 ```
 
-## Ejecución de la etapa 2 
+## Ejecución de la etapa 2
 
 Extraer viento
 ```
@@ -155,16 +155,16 @@ Entrenar GMM (incluyendo BIC sweep automático)
 ```
 uv run python pahm_model/train_gmm.py --config configs/stage2_config.json -v
 ```
-Entrenar VAE (opcional) 
+Entrenar VAE (opcional)
 
 ```
 uv run python pahm_model/train_vae.py \
   --config configs/stage2_config.json -v
 ```
 
-## Ejecución de la etapa 3 / Demostración del sistema funcional 
+## Ejecución de la etapa 3 / Demostración del sistema funcional
 
-Para ver el controlador ingenuo (Naive): 
+Para ver el controlador ingenuo (Naive):
 
 ```
 cd gym_wrapper && python3 demo_rl.py \
@@ -172,7 +172,7 @@ cd gym_wrapper && python3 demo_rl.py \
     --rl_model ../results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip
 ```
 
-Para ver el controlador robusto: 
+Para ver el controlador robusto:
 
 ```
 cd gym_wrapper && python3 demo_rl.py \
@@ -180,7 +180,7 @@ cd gym_wrapper && python3 demo_rl.py \
     --rl_model ../results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip
 ```
 
-## AI AUDIT 
+## AI AUDIT
 
 Esta sección documenta la metodología de trabajo asistido por Inteligencia Artificial empleada durante el desarrollo del Proyecto 2. El proceso no se limitó a una herramienta única, sino a un ecosistema sinérgico de asistentes especializados, cada uno cumpliendo una función crítica en el ciclo de vida del desarrollo.
 
@@ -203,4 +203,4 @@ La IA no solo sirvió para escribir código, sino como un auditor de calidad con
 
 * **Validación de Dashboards:** Mediante el análisis visual de las curvas de W&B enviadas al chat, se logró diagnosticar problemas de timing en el registro de métricas mucho antes de que se convirtieran en cuellos de botella del proyecto.
 * **Debugging de Terminal:** El uso de Gemini CLI para interpretar errores de red o excepciones de ejecución permitió resolver problemas en el contenedor sin necesidad de abandonar el flujo de trabajo.
-* **Cuestionamiento de la Causa Raíz:** En lugar de buscar soluciones paliativas, se instó a los modelos a explicar el "porqué" de cada error. Este enfoque transformó el debugging en una instancia de aprendizaje. 
+* **Cuestionamiento de la Causa Raíz:** En lugar de buscar soluciones paliativas, se instó a los modelos a explicar el "porqué" de cada error. Este enfoque transformó el debugging en una instancia de aprendizaje.

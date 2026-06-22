@@ -1,5 +1,11 @@
 # Etapa 1 - Notas de cierre de issues
 
+> **SUPERSeded:** este documento fue escrito antes de resolver NFR-6f con
+> supervisión sintética. El cierre oficial y actualizado está en
+> [`stage1_closure_report.md`](stage1_closure_report.md) (NFR-6f RESUELTO 7/7).
+> Se conserva este archivo únicamente como bitácora histórica de los
+> issues #16/#18/#20.
+
 Estado preparado desde `integration/stage1-final`.
 
 ## Verificacion local

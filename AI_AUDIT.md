@@ -6,11 +6,13 @@ ingeniería y defensa académica. Requerido por CON-4 del enunciado.
 ## Herramientas utilizadas
 
 | Herramienta | Rol principal |
-|---|---|
+|---|---|---|
 | Claude (Anthropic) | Arquitectura, depuración, documentación, revisión de contratos |
 | ChatGPT (OpenAI) | Generación de código iterativo, consolidación de ramas, corrección de contratos |
 | Gemini / Gemini CLI | Consultas rápidas en terminal, diagnósticos en entorno local |
 | GitHub Copilot | Autocompletado en tiempo real, boilerplate |
+| OpenCode (CLI) | Asistente agéntico en terminal para revisiones estructuradas, aplicación de correcciones post-evaluación LLM del profesor y verificación de estática (ruff) |
+| Antigravity (CLI) | Asistente agéntico en terminal para diagnóstico de incumplimientos, aplicación de correcciones de contrato y cierre de brechas identificadas en la evaluación LLM |
 
 W&B se utilizó para logging de experimentos (no es herramienta generativa).
 
@@ -62,6 +64,37 @@ Stable-Baselines3. El uso de IA en esa etapa se documenta en cada entregable
   naive vs robusto con métricas de seguimiento, tiempo de estabilización y sobreimpulso.
 - **Documentación de la demo:** `gym_wrapper/demo_rl.py` con acoplamiento de la
   política en el modo RL de la interfaz gráfica.
+
+### Post-evaluación LLM del profesor — Correcciones L2–L5
+
+Tras la evaluación preliminar del profesor mediante LLM (rúbrica L2–L5,
+puntaje 59/90), se utilizaron **OpenCode** y **Antigravity** como asistentes
+agénticos en terminal para diagnosticar y cerrar las brechas identificadas:
+
+- **L2.5 — Comparación honesta de modelos:** creación de `evaluate_stage1.py`
+  y `plot_stage1_comparison.py` para evaluar las tres configuraciones (ODE pura,
+  ODE+residual, ODE+estimador) sobre el mismo conjunto de prueba retenido,
+  con la misma escala vertical, eliminando el cherry-picking señalado por la
+  rúbrica.
+- **L3.1 + L3.3 — Scripts de Etapa 2 y conexión FR-11:** creación de los
+  scripts `extract_wind_signals.py`, `build_wind_features.py`, `train_gmm.py`,
+  `train_vae.py` (que existían como artefactos pero no en el repositorio), e
+  integración del `WindPerturbationSampler` en `PAHMRLEnv` y `train_rl.py`
+  como consumidor del modelo GMM (--wind_source gmm_sampler).
+- **L4.3 — Comparación cuantitativa de controladores:** creación de
+  `gym_wrapper/evaluate_rl.py` con métricas RMSE, MAE, tiempo de
+  estabilización (ts) y sobreimpulso (Mp), más tabla comparativa.
+- **L5.1 — Externalización de hiperparámetros:** creación de
+  `configs/stage3_config.json` y `gym_wrapper/rl_config.py` con dataclass
+  tipada, eliminando el hardcodeo de 40+ líneas en `train_rl.py`.
+- **L5.3 — Prueba faltante (NFR-6a):** creación de
+  `pahm_model/tests/test_ode_parameters.py` que verifica que los parámetros
+  físicos α, β, γ cargados de los `.pth` coinciden con los valores calibrados
+  esperados.
+- **L5.4 — Configuración de linter:** adición de la sección `[tool.ruff]` en
+  `pyproject.toml` con reglas seleccionadas e ignoradas explícitamente.
+- **L5.5 — Archivo de auditoría:** consolidación de la información de
+  auditoría en `AI_AUDIT.md` como archivo independiente (CON-4).
 
 ---
 

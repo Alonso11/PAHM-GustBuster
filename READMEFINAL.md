@@ -94,6 +94,16 @@ python demo_dqn.py --checkpoint checkpoints/ckpt_02000000.pt --episodes 5
 python Etapa0_Alejandro/alejandro_qbert/scripts/demo_qbert_dqn.py --model Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
 ```
 
+Modelo entrenado (W&B Artifact):
+```
+vasquezale0817-itcr/pahm-proyecto2-stage0/qbert_dqn_alejandro_400k:v0
+```
+
+Dashboard W&B:
+```
+https://wandb.ai/vasquezale0817-itcr/pahm-proyecto2-stage0
+```
+
 ## Ejecución de la etapa 1 
 
 Inventario de datos (genera reporte exploratorio)

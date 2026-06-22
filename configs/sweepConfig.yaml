@@ -4,7 +4,7 @@
 # val/l_recon (MSE de reconstrucción) sin colapsar tau_w a cero.
 #
 # Uso:
-#   wandb sweep configs/sweep_config.yaml          # registra el sweep → imprime SWEEP_ID
+#   wandb sweep configs/sweepConfig.yaml          # registra el sweep → imprime SWEEP_ID
 #   wandb agent <SWEEP_ID> --count 20              # lanza agentes locales
 #   uv run python pahm_model/train_wind_estimator.py --config configs/stage1_config.json --sweep
 #
@@ -18,10 +18,18 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Método: Bayes (Gaussian Process) — eficiente para ≤6 parámetros continuos.
 # Presupuesto: 20–30 trials (suficiente para explorar el espacio con Bayes).
-# Parada anticipada: HyperBand con max_iter=100 épocas — aborta trials que
+# Parada anticipada: HyperBand con max_iter=50 épocas — aborta trials que
 # no mejoran en los primeros 20 épocas para ahorrar cómputo.
 
 program: pahm_model/train_wind_estimator.py
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - --config
+  - configs/stage1_config.json
+  - --sweep
 
 method: bayes
 
@@ -30,10 +38,10 @@ metric:
   goal: minimize
 
 # Parada anticipada por HyperBand: cancela runs que van mal en las primeras
-# épocas. s=1 → compara en épocas 3, 9, 27, 81 (potencias de 3 × bracket).
+# épocas. s=1 → compara en épocas 3, 9, 27 (potencias de 3 × bracket).
 early_terminate:
   type: hyperband
-  max_iter: 100
+  max_iter: 50
   s: 1
 
 parameters:
@@ -75,9 +83,8 @@ parameters:
     max: 0.002    # 2e-3
 
   # ── Épocas de warmup ──────────────────────────────────────────────────────
-  # Con num_epochs=100 y patience=15, warmup=20 consume el 20% del presupuesto
-  # antes de que el LR llegue al máximo. Reducir a 5–10 para llegar más rápido
-  # al régimen de entrenamiento completo.
+  # Con num_epochs=50 y patience=15, warmup de 5-10 permite estabilizar
+  # antes de evaluar el rendimiento real.
   warmup_epochs:
     values: [5, 10]
 
@@ -88,8 +95,8 @@ parameters:
 #   - freeze_physics: true          (CON-1: no re-entrenar alpha/beta/gamma)
 #   - use_residual: false           (Stage 1: solo WindEstimator compensa la física)
 #   - num_layers: 1                 (añadir capas sin fijar lambda_1 no ayuda)
-#   - batch_size: 4                 (limitado por BucketBatchSampler + secuencias largas)
+#   - batch_size: 16                (limitado por BucketBatchSampler + secuencias largas)
 #   - dt: 0.02                      (fijo por los datos reales)
-#   - num_epochs: 100               (early_terminate controla el presupuesto real)
+#   - num_epochs: 50                (early_terminate controla el presupuesto real)
 #   - patience: 15                  (early stopping estándar)
 #   - weight_decay: 1e-5            (regularización L2 mínima, no interferir con lambda_1)

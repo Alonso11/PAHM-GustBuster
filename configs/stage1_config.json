@@ -17,7 +17,7 @@
     "max_angle": 120,
     "prepadding": 1500,
     "extension": null,
-    "batch_size": 4,
+    "batch_size": 16,
 
     "_comment_model": "Model architecture",
     "cell_type": "gru",
@@ -27,11 +27,12 @@
     "use_residual": false,
     "freeze_physics": true,
     "device": "auto",
+    "tbptt_window": 500,
 
     "_comment_training": "Training hyperparameters",
     "learning_rate": 1e-3,
     "weight_decay": 1e-5,
-    "num_epochs": 100,
+    "num_epochs": 50,
     "warmup_epochs": 10,
     "patience": 15,
 

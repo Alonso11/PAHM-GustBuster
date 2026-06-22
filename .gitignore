@@ -103,3 +103,5 @@ results/stage1/synthetic/
 results/stage2/wind_signals/*.npz__pycache__/
 *.pyc
 wandb/
+
+results/stage1/checkpoints/

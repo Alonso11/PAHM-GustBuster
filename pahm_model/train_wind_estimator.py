@@ -276,6 +276,7 @@ def main():
                 cfg.training.num_epochs = wc.get("num_epochs", cfg.training.num_epochs)
                 cfg.training.warmup_epochs = wc.get("warmup_epochs", cfg.training.warmup_epochs)
                 cfg.model.hidden_size = wc.get("hidden_size", cfg.model.hidden_size)
+                cfg.model.cell_type = wc.get("cell_type", cfg.model.cell_type)
                 cfg.loss.lambda_1 = wc.get("lambda_1", cfg.loss.lambda_1)
                 cfg.loss.lambda_2 = wc.get("lambda_2", cfg.loss.lambda_2)
                 # Aísla los checkpoints de cada run del sweep para que no se pisen

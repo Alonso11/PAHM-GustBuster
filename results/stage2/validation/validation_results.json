@@ -1,12 +1,12 @@
 {
   "synthetic": {
     "GMM": {
-      "ari": 0.4133,
-      "nmi": 0.5938,
+      "ari": 0.4034,
+      "nmi": 0.5862,
       "confusion_matrix": [
         [
-          54,
-          11,
+          53,
+          12,
           0,
           0
         ],
@@ -31,8 +31,8 @@
       ]
     },
     "VAE": {
-      "ari": 0.4893,
-      "nmi": 0.5983,
+      "ari": 0.4959,
+      "nmi": 0.5611,
       "confusion_matrix": [
         [
           65,
@@ -41,16 +41,16 @@
           0
         ],
         [
-          36,
+          39,
           0,
-          1,
-          28
+          12,
+          14
         ],
         [
-          0,
+          1,
           0,
           51,
-          14
+          13
         ],
         [
           0,
@@ -75,7 +75,7 @@
         }
       },
       "1": {
-        "n_windows": 3054,
+        "n_windows": 3050,
         "dominant_traj": "BRandom4",
         "traj_dist_top5": {
           "BRandom4": 667,
@@ -86,71 +86,71 @@
         }
       },
       "2": {
-        "n_windows": 1873,
+        "n_windows": 1872,
         "dominant_traj": "BRandom4",
         "traj_dist_top5": {
           "BRandom4": 216,
           "BRandom2": 153,
           "BRandom1": 147,
           "BRandom_me3": 100,
-          "BRandom_me2": 96
+          "BRandom_me2": 95
         }
       },
       "3": {
-        "n_windows": 2083,
+        "n_windows": 2088,
         "dominant_traj": "Control_1",
         "traj_dist_top5": {
           "Control_1": 147,
-          "Control_3": 144,
+          "Control_3": 145,
           "Control_2": 138,
-          "Control_7": 103,
+          "Control_7": 104,
           "Control_8": 100
         }
       }
     },
     "VAE_real": {
       "0": {
-        "n_windows": 1193,
+        "n_windows": 1507,
         "dominant_traj": "Altos_3",
         "traj_dist_top5": {
-          "Altos_3": 184,
-          "Altos_2": 183,
-          "Altos_4": 182,
-          "Altos_5": 181,
-          "Altos_1": 175
+          "Altos_3": 194,
+          "Altos_4": 193,
+          "Altos_5": 193,
+          "Altos_2": 192,
+          "Altos_1": 188
         }
       },
       "1": {
-        "n_windows": 3602,
+        "n_windows": 3061,
         "dominant_traj": "BRandom4",
         "traj_dist_top5": {
-          "BRandom4": 664,
+          "BRandom4": 667,
+          "BRandom1": 357,
           "BRandom2": 357,
-          "BRandom1": 356,
           "BRandom_me4": 137,
-          "BRandom_me5": 130
+          "BRandom_me5": 135
         }
       },
       "2": {
-        "n_windows": 2110,
-        "dominant_traj": "BRandom4",
+        "n_windows": 1703,
+        "dominant_traj": "Control_3",
         "traj_dist_top5": {
-          "BRandom4": 219,
-          "BRandom2": 154,
-          "BRandom1": 153,
-          "BRandom_me2": 112,
-          "BRandom_me": 108
+          "Control_3": 124,
+          "Control_2": 122,
+          "Control_1": 118,
+          "BRandom_me3": 96,
+          "Control_6": 87
         }
       },
       "3": {
-        "n_windows": 1297,
-        "dominant_traj": "Control_3",
+        "n_windows": 1931,
+        "dominant_traj": "BRandom4",
         "traj_dist_top5": {
-          "Control_3": 87,
-          "Control_1": 86,
-          "Control_4": 81,
-          "Control_2": 81,
-          "Control_5": 76
+          "BRandom4": 217,
+          "BRandom2": 154,
+          "BRandom1": 148,
+          "BRandom_me": 107,
+          "BRandom_me2": 106
         }
       }
     }

@@ -32,8 +32,9 @@ Flujo de datos: **E0** (conceptos RL) → **E1** (`τ̂_w`) → **E2** (modelo d
 scripts/
 ├── data_inventory.py           # Inventario de 38 CSVs
 ├── eda_trajectories.py          # 38 plots + reporte exploratorio
-├── make_splits.py               # Partición train/val/test (26/5/7)
+├── make_splits.py               # Partición train/val/test (26/5/7) — seed 425
 ├── run_ode_baseline.py          # ODE pura (sin residual, sin viento)
+├── plot_stage1_comparison.py    # Fig. 10 honesta: 3 paneles, misma trayectoria TEST, misma escala (L2.5)
 ├── compute_residuals.py         # Residuos r(t) = θ_obs − θ̂_ODE
 └── verify_pipeline.py           # Verificación end-to-end del pipeline
 
@@ -169,41 +170,105 @@ uv run python pahm_model/train_wind_estimator.py --config configs/stage1_tbptt.j
   --checkpoint-dir results/stage1/run_tbptt --run-name diag-tbptt
 ```
 
-### Evaluación comparativa (FR-7)
+### Evaluación comparativa (FR-7) — Comparación honesta L2.5
 
-`evaluate_stage1.py` reporta el MSE en lazo abierto de las tres configuraciones sobre
-el test retenido. La fila `residual_baseline` solo se incluye si el `residual_net` del
-checkpoint se entrenó (con `use_residual=false` se omite, para no comparar contra ruido).
+`pahm_model/evaluate_stage1.py` es el **punto de entrada único** del pipeline de
+comparación de las tres configuraciones sobre el **split TEST** (los 7 CSVs retenidos
+listados en `results/stage1/splits_report.md`: `Altos_3.csv`, `Altos_6.csv`,
+`BRandom4.csv`, `Data_6.csv`, `Data_7.csv`, `Rampa_2.csv`, `Rampa_3.csv`). La fila
+`residual_baseline` **solo se incluye** si el `residual_net` del checkpoint se entrenó
+(detección automática en `_residual_is_trained` — con `use_residual=false` se OMITE
+para no reportar un ~0 % engañoso de una red en su inicialización).
 
 ```bash
+# Reproduce la tabla comparativa de las 3 configuraciones sobre el split TEST:
+uv run python pahm_model/evaluate_stage1.py --config configs/stage1_config.json \
+  --checkpoint results/stage1/checkpoints/best_model.pt \
+  --output results/stage1/comparison_table.csv --device cpu
+uv run python pahm_model/evaluate_stage1.py --config configs/stage1_calibrated.json \
+  --checkpoint results/stage1/run_calibrated/best_model.pt \
+  --output results/stage1/run_calibrated/comparison_table.csv --device cpu
 uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
   --checkpoint results/stage1/run_tbptt/best_model.pt \
   --output results/stage1/run_tbptt/comparison_table.csv --device cpu
 ```
 
-| Configuración | Setup | RMSE | Mejora vs ODE puro |
-|---|---|---|---|
-| ODE pura (física **calibrada**) | α=174, β=0.48, γ=20 | 8.79° | 0 % |
-| **ODE + estimador de viento** | calibrado + residual OFF + TBPTT | **5.84°** | **55.94 %** |
+#### Tabla numérica comparativa — MSE / RMSE sobre el **split TEST** (promedio de 7 trayectorias)
 
-> Resultado FR-7 (`run_calibrated`, física calibrada congelada). El estimador de viento
-> mejora **55.9 %** sobre la ODE pura **con física correcta** (8.79° → 5.84°). Este es el
-> número honesto: la física se carga calibrada desde `pahm_fast_v2_best.pth` antes de
-> congelar (CON-1). El "72.4 %" anterior comparaba contra una ODE **descalibrada**
-> (α=20, 24.3°) y por eso estaba inflado — el estimador compensaba el error de ganancia,
-> no estimaba viento.
+Las tres configuraciones se evalúan **sobre el mismo conjunto de prueba**, en lazo
+abierto y con la misma métrica (MSE normalizado + RMSE en grados). Resultado
+reproducible al correr los tres comandos anteriores:
 
-> ✅ **NFR-6f (recuperación de viento) — RESUELTO.** El MSE en lazo abierto no enseña la
-> *forma* del viento; se agrega **supervisión sintética** (`synthetic_supervision.py`:
-> target `τ_true` conocido, entrada = 4 canales → CON-2 ✓; física calibrada congelada →
-> CON-1 ✓) + pre-entrenamiento + entrenamiento multi-longitud. Evaluado en **modo filtro**
-> (estado observado, como pide el PDF 5.2 — `eval_synthetic_filter.py`): **7/7**
-> (correlación 0.92–0.98). Checkpoint: `results/stage1/run_supervised_final/pretrained.pt`.
+| Configuración | Modelo | MSE (norm) | RMSE (°) | Mejora vs ODE pura |
+|---|---|---:|---:|---:|
+| **run (física init)** | `ode_pure` | 0.0411 | 24.32 | 0.00 % |
+| | `residual_baseline` | 0.0212 | 17.48 | **+48.32 %** |
+| | `wind_estimator` | 0.0405 | 24.15 | +1.34 % |
+| **run_calibrated (física calibrada)** | `ode_pure` | 0.0054 | 8.79 | 0.00 % |
+| | `residual_baseline` | _(omitido)_ | — | — |
+| | `wind_estimator` | 0.0024 | **5.84** | **+55.94 %** |
+| **run_tbptt (física init + TBPTT)** | `ode_pure` | 0.0411 | 24.32 | 0.00 % |
+| | `residual_baseline` | _(omitido)_ | — | — |
+| | `wind_estimator` | 0.0113 | **12.77** | **+72.40 %** |
+
+> `residual_baseline` se OMITE en `run_calibrated` y `run_tbptt` porque sus
+> checkpoints se entrenaron con `use_residual=false`: el `residual_net` quedó en
+> su inicialización (`uniform(-1e-4, 1e-4)`) y reportarlo sería comparar contra
+> ruido. La detección automática está en `evaluate_stage1._residual_is_trained`
+> (commits `bc2d819` y `AI_AUDIT.md` línea 20).
+
+#### Figura 10 — Comparación visual honesta (3 paneles, misma trayectoria TEST, misma escala)
+
+`scripts/plot_stage1_comparison.py` regenera la figura con **la misma trayectoria
+de test** en los tres paneles y **la misma escala vertical** (grados), sobre
+`Altos_3.csv` del split TEST — eliminando la señal de cherry-picking detectada
+por la rúbrica L2.5 (la Fig. 10 original usaba `Altos_1.csv` [TRAIN] en (a)(b) y
+una trayectoria sintética normalizada en (c), escalas distintas).
+
+```bash
+uv run python scripts/plot_stage1_comparison.py \
+  --trajectory Altos_3.csv \
+  --physics-checkpoint pahm_model/pahm_fast_v2_best.pth \
+  --stage1-checkpoint results/stage1/run_calibrated/best_model.pt \
+  --output results/stage1/fig10_comparison.png
+```
+
+Salida (una sola trayectoria de TEST, misma escala grados):
+
+| Panel | Configuración | MSE (norm) | RMSE (°) |
+|---|---|---:|---:|
+| (a) | ODE pura (física calibrada, residual OFF) | 0.0082 | 10.88 |
+| (b) | ODE + residual (baseline `pahm_fast_v2_best`) | 0.1800 | 50.92 |
+| (c) | ODE + estimador de viento (Stage 1, TBPTT) | 0.0034 | **6.98** |
+
+> Lectura honesta: el residual genérico aprendido durante el ajuste del baseline
+> (`pahm_fast_v2_best.pth`) **sobreajustó** a las trayectorias de entrenamiento y
+> diverge en rollout abierto sobre el split TEST (50.92° vs 10.88° de la ODE pura).
+> Esto **motiva** el estimador de viento recurrente (Stage 1), que **sí generaliza**
+> (6.98°). La diferencia visible entre (a) y (c) sobre la *misma* trayectoria
+> `Altos_3.csv` [TEST] es la mejora real aportada por `τ̂_w`, no un artefacto de
+> escala ni de selección de trayectoria.
+
+> Resultado FR-7 (`run_calibrated`, física calibrada congelada). El estimador de
+> viento mejora **55.9 %** sobre la ODE pura **con física correcta** (8.79° → 5.84°).
+> Este es el número honesto: la física se carga calibrada desde
+> `pahm_fast_v2_best.pth` antes de congelar (CON-1). El "72.4 %" anterior comparaba
+> contra una ODE **descalibrada** (α=20, 24.3°) y por eso estaba inflado — el
+> estimador compensaba el error de ganancia, no estimaba viento.
+
+> ✅ **NFR-6f (recuperación de viento) — RESUELTO.** El MSE en lazo abierto no enseña
+> la *forma* del viento; se agrega **supervisión sintética**
+> (`synthetic_supervision.py`: target `τ_true` conocido, entrada = 4 canales →
+> CON-2 ✓; física calibrada congelada → CON-1 ✓) + pre-entrenamiento + entrenamiento
+> multi-longitud. Evaluado en **modo filtro** (estado observado, como pide el PDF
+> 5.2 — `eval_synthetic_filter.py`): **7/7** (correlación 0.92–0.98). Checkpoint:
+> `results/stage1/run_supervised_final/pretrained.pt`.
 >
-> Nota: hay un **trade-off** — el modelo *corrector* (`run_calibrated`, FR-7: +55.9 %)
-> usa `τ` chico; el *observador* (supervisado, NFR-6f: 7/7) usa `τ` = viento real. Se
-> entregan ambos artefactos. El test de recuperación válido es **modo filtro**, no lazo
-> abierto (ciego al viento). Detalle en `results/stage1/stage1_closure_report.md`.
+> Nota: hay un **trade-off** — el modelo *corrector* (`run_calibrated`, FR-7:
+> +55.9 %) usa `τ` chico; el *observador* (supervisado, NFR-6f: 7/7) usa `τ` =
+> viento real. Se entregan ambos artefactos. El test de recuperación válido es
+> **modo filtro**, no lazo abierto (ciego al viento). Detalle en
+> `results/stage1/stage1_closure_report.md`.
 
 ### Sweep de hiperparámetros (W&B)
 

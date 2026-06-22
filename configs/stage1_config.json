@@ -1,0 +1,47 @@
+{
+    "_comment_seed": "Random seed for reproducibility (NFR-4)",
+    "seed": 425,
+
+    "_comment_paths": "Data, splits, checkpoints and results directories",
+    "data_dir": "data/data",
+    "splits_path": "results/stage1/splits.json",
+    "checkpoint_dir": "results/stage1/checkpoints",
+    "results_dir": "results/stage1",
+
+    "_comment_data": "Dataset parameters",
+    "train_ratio": 0.70,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "normalize_angles": true,
+    "min_angle": -120,
+    "max_angle": 120,
+    "prepadding": 1500,
+    "extension": null,
+    "batch_size": 4,
+
+    "_comment_model": "Model architecture",
+    "cell_type": "gru",
+    "hidden_size": 64,
+    "num_layers": 1,
+    "window_size": 100,
+    "use_residual": false,
+    "freeze_physics": true,
+    "device": "auto",
+
+    "_comment_training": "Training hyperparameters",
+    "learning_rate": 1e-3,
+    "weight_decay": 1e-5,
+    "num_epochs": 100,
+    "warmup_epochs": 10,
+    "patience": 15,
+
+    "_comment_loss": "Regularized loss weights — lambda_1 reducido de 1.0 a 0.01.\n    Con lambda_1=1.0 la parsimonia aplasta el gradiente de reconstruccion\n    y el estimador nunca sale de tau_w≈0. Ver diagnóstico en residuals_report.",
+    "lambda_1": 0.01,
+    "lambda_2": 0.01,
+
+    "_comment_ode": "ODE solver parameters",
+    "dt": 0.02,
+
+    "_comment_grad_clip": "Gradient clipping aplicado en train_wind_estimator.py (max_norm=1.0).\n    No configurable aquí — valor fijo conservador estándar para RNNs.",
+    "_grad_clip_max_norm": 1.0
+}

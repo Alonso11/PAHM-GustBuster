@@ -8,6 +8,212 @@ Este repositorio contiene la línea base de software e infraestructura de simula
 
 ---
 
+## Etapas del proyecto
+
+El proyecto se organiza en cuatro etapas (entrega: **19-jun-2026**). La Etapa 0 es
+individual; las Etapas 1–3 son grupales.
+
+| Etapa | Tema | Pilar | Estado / ubicación |
+|---|---|---|---|
+| **0** | Inducción a RL: agente DQN/Double DQN en un juego ATARI | RL | Entregables individuales en ramas `stage0/*` (p. ej. `stage0/fabian-boxing`, `stage0/alejandro-qbert`) |
+| **1** | Estimador recurrente de viento `τ̂_w(t)` (físico congelado + GRU/LSTM) | Secuencias | Este árbol (`pahm_model/`, `scripts/`, `results/stage1/`) — ver abajo |
+| **2** | Representación **no supervisada** de las perturbaciones (consume `τ̂_w`) | No supervisado | Issues #23–#31 + épica #32 (milestone "Etapa 2") |
+| **3** | Control robusto con RL (PPO/A2C/SAC) sobre el entorno Gymnasium + viento | RL | Pendiente — ver sección 5 (placeholder en `test_pahm_ode_env.py`) |
+
+Flujo de datos: **E0** (conceptos RL) → **E1** (`τ̂_w`) → **E2** (modelo del disturbio) → **E3** (controlador robusto).
+
+---
+
+## Etapa 1 — Pipeline de Datos, Línea Base Física y Estimador de Viento
+
+### Estructura de archivos agregados para Etapa 1
+
+```text
+scripts/
+├── data_inventory.py           # Inventario de 38 CSVs
+├── eda_trajectories.py          # 38 plots + reporte exploratorio
+├── make_splits.py               # Partición train/val/test (26/5/7)
+├── run_ode_baseline.py          # ODE pura (sin residual, sin viento)
+├── compute_residuals.py         # Residuos r(t) = θ_obs − θ̂_ODE
+└── verify_pipeline.py           # Verificación end-to-end del pipeline
+
+pahm_model/
+├── pahm_fast.py                 # PAHMFastModel + freeze_physics (CON-1)
+├── pahm_ode.py                  # PAHMHybridODE + freeze_physics (CON-1)
+├── wind_estimator.py            # WindEstimator GRU/LSTM (CON-2)
+├── pahm_estimator.py            # PAHMEstimatorModel (WindEstimator → ODE) + truncated BPTT
+├── wind_loss.py                 # Pérdida regularizada (recon + parsimonia + suavidad) (FR-6)
+├── config.py                    # Cargador tipado de stage1_config.json
+├── env_utils.py                 # Detección automática de dispositivo (CPU/CUDA/MPS)
+├── train_wind_estimator.py      # Entry point de entrenamiento (W&B, checkpoints, sweep)
+├── evaluate_stage1.py           # Comparación ODE vs residual vs viento, MSE lazo abierto (FR-7)
+├── evaluate_wind_recovery.py    # Recuperación de viento sintético + plausibilidad real
+├── eval_synthetic.py            # Evaluación sintética (NFR-6f)
+├── generate_synthetic_wind.py   # Generador de trayectorias sintéticas con tau_w conocido
+├── dataloader.py                # PAHMDataset original
+├── utils.py                     # Solvers e interpolación
+├── tests/
+│   ├── test_freeze_physics.py   # 12 tests CON-1
+│   ├── test_wind_estimator.py   # 26 tests (Leo) formas, CON-2
+│   ├── test_estimator_model.py  # 7 tests tau_w + gradientes
+│   ├── test_evaluate_stage1.py
+│   ├── test_evaluate_wind_recovery.py
+│   └── test_generate_synthetic_wind.py
+
+configs/
+├── stage1_config.json           # Config base de Etapa 1 (residual OFF, física congelada)
+├── stage1_tbptt.json            # Variante con truncated BPTT (tbptt_window=200)
+├── stage1_calibrated.json       # Variante para reentrenar con física calibrada
+└── sweep_stage1.yaml            # Barrido de hiperparámetros W&B (--sweep)
+
+results/stage1/
+├── data_inventory.md            # 38 CSVs, 6 categorías
+├── splits.json                  # Particiones reproducibles (seed=425)
+├── baselines/                   # MSE por trayectoria (mean=618.73)
+├── residuals/                   # RMSE por trayectoria (mean=23.52°)
+├── run_tbptt/                   # Entrenamiento/evaluación TBPTT adoptado como baseline
+├── wind_validation/             # Evidencia histórica #21: recuperación/plausibilidad
+├── stage1_closure_report.md     # Evidencia de cierre #20
+└── comparison_table.csv         # Tabla comparativa de evaluación (FR-7)
+```
+
+### ⚠️ IMPORTANTE: El modelo trabaja en RADIANES
+
+El modelo **PAHMFastModel** y **PAHMHybridODE** operan internamente en **radianes** (theta, theta_dot). Sin embargo, para la comparación con ground truth en reportes se convierten a grados. Esto es visible en:
+
+- `scripts/run_ode_baseline.py:73`: `theta_pred_deg = np.rad2deg(prediction[0, :, 0].numpy())`
+- `PAHMDataset` normaliza los ángulos con `norm()` que mapea [-120°, 120°] → [-1, 1]
+- La verificación end-to-end (`verify_pipeline.py`) compara la salida del modelo en radianes contra grados reales aplicando `rad2deg`
+
+**Al construir features para el WindEstimator**, los features son `[sin θ, cos θ, θ̇, u]` con θ en **radianes** (salida directa del modelo FÍSICO, no del dataloader normalizado).
+
+### Cómo correr las pruebas
+
+```bash
+# Todas las pruebas unitarias
+uv run pytest pahm_model/tests/ -v
+
+# Lint/estilo estático
+uv run ruff check pahm_model
+
+# Verificación end-to-end del pipeline completo (datos → modelo)
+uv run python scripts/verify_pipeline.py
+
+# Pipeline completo de Etapa 1
+uv run python scripts/data_inventory.py
+uv run python scripts/make_splits.py
+uv run python scripts/run_ode_baseline.py
+uv run python scripts/compute_residuals.py
+```
+
+### Constraints verificados (CON)
+
+| ID | Descripción | Verificado en |
+|---|---|---|
+| **CON-1** | α, β, γ congelados (requires_grad=False) en Stage 1 | `test_freeze_physics.py` |
+| **CON-2** | Features del WindEstimator son exactamente [sinθ, cosθ, θ̇, u] (4 canales) | `test_wind_estimator.py` (Leo) |
+| **NFR-6b** | Reproducibilidad con seed fija (seed=425) | `test_wind_estimator.py` (Leo) |
+| **NFR-6c** | Shape del output consistente (batch, seq_len, 1) | `test_wind_estimator.py` (Leo)
+
+### Rendimiento del entrenamiento: batching + bucketing por longitud
+
+El `forward` del estimador (`PAHMEstimatorModel`) es un **rollout autoregresivo
+paso a paso** (un bucle de Python sobre la longitud de la secuencia, ~7 000
+pasos en promedio). El costo lo domina ese bucle, no el tamaño de cada operación,
+así que el entrenamiento está **limitado por la latencia de lanzamiento de
+kernels** (la GPU queda al ~14 % de uso con `batch_size=1`).
+
+Para acelerar sin cambiar la física se introdujeron tres piezas en
+`train_wind_estimator.py` / `wind_loss.py` (config: `batch_size > 1`):
+
+- **Máscara de padding en `WindLoss`** — con `batch_size > 1`, `collate_fn`
+  rellena con ceros las secuencias cortas hasta igualar la más larga del batch.
+  `build_mask()` arma una máscara `(batch, seq_len-1, 1)` desde `lengths` y los
+  tres términos de la pérdida (reconstrucción, parsimonia, suavizado) promedian
+  **solo sobre pasos reales**, de modo que el relleno no contamina el gradiente.
+- **`BucketBatchSampler`** — agrupa en cada batch secuencias de longitud
+  parecida. Como el costo del batch lo fija la secuencia más larga, juntar
+  longitudes dispares (p. ej. 24 k con 4 k) desperdiciaría miles de pasos de
+  padding. El bucketing minimiza ese desperdicio y baraja solo el *orden* de los
+  batches por época para conservar algo de aleatoriedad.
+
+**Efecto medido** (26 trayectorias de entrenamiento, `batch_size=4`):
+
+| Configuración | Pasos de bucle / época | Tiempo / época |
+|---|---|---|
+| `batch_size=1` (base) | 171 776 | ~600 s |
+| `batch_size=4`, aleatorio | 67 512 (2.5×) | — |
+| **`batch_size=4` + bucketing** | **52 198 (3.3×)** | **~256 s (≈2.4× más rápido)** |
+
+Nota: la utilización de GPU sigue en ~14 % (el cuello es estructural del rollout
+secuencial); la ganancia es de *wall-clock* por época, no de uso de GPU. La
+validación corre a `batch_size=1` y es el siguiente cuello (~40 % del tiempo de
+época).
+
+### Truncated BPTT (clave para que el estimador aprenda)
+
+El rollout autoregresivo se desenrolla sobre la secuencia completa (~24 000 pasos en
+`Altos_*.csv`). Con BPTT completo el gradiente hacia la GRU **se desvanece** y el
+estimador queda pegado en `τ̂_w ≈ cte`. La solución es **truncated BPTT**
+(`tbptt_window` en `pahm_estimator.py`): cada *N* pasos se hace `detach()` del estado
+físico y del hidden, cortando el grafo de autograd **sin** reiniciar la simulación.
+
+- `tbptt_window = 0` → BPTT completo (comportamiento anterior).
+- `tbptt_window = 200` (en `configs/stage1_tbptt.json`) → 200 pasos = 4 s a `dt=0.02`.
+
+El TBPTT es solo de entrenamiento: **no** altera la predicción del rollout, el lazo
+abierto, el ángulo continuo de la planta (invariante #2) ni la evaluación.
+
+```bash
+uv run python pahm_model/train_wind_estimator.py --config configs/stage1_tbptt.json \
+  --checkpoint-dir results/stage1/run_tbptt --run-name diag-tbptt
+```
+
+### Evaluación comparativa (FR-7)
+
+`evaluate_stage1.py` reporta el MSE en lazo abierto de las tres configuraciones sobre
+el test retenido. La fila `residual_baseline` solo se incluye si el `residual_net` del
+checkpoint se entrenó (con `use_residual=false` se omite, para no comparar contra ruido).
+
+```bash
+uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
+  --checkpoint results/stage1/run_tbptt/best_model.pt \
+  --output results/stage1/run_tbptt/comparison_table.csv --device cpu
+```
+
+| Configuración | Setup | RMSE | Mejora vs ODE puro |
+|---|---|---|---|
+| ODE pura (física **calibrada**) | α=174, β=0.48, γ=20 | 8.79° | 0 % |
+| **ODE + estimador de viento** | calibrado + residual OFF + TBPTT | **5.84°** | **55.94 %** |
+
+> Resultado FR-7 (`run_calibrated`, física calibrada congelada). El estimador de viento
+> mejora **55.9 %** sobre la ODE pura **con física correcta** (8.79° → 5.84°). Este es el
+> número honesto: la física se carga calibrada desde `pahm_fast_v2_best.pth` antes de
+> congelar (CON-1). El "72.4 %" anterior comparaba contra una ODE **descalibrada**
+> (α=20, 24.3°) y por eso estaba inflado — el estimador compensaba el error de ganancia,
+> no estimaba viento.
+
+> ✅ **NFR-6f (recuperación de viento) — RESUELTO.** El MSE en lazo abierto no enseña la
+> *forma* del viento; se agrega **supervisión sintética** (`synthetic_supervision.py`:
+> target `τ_true` conocido, entrada = 4 canales → CON-2 ✓; física calibrada congelada →
+> CON-1 ✓) + pre-entrenamiento + entrenamiento multi-longitud. Evaluado en **modo filtro**
+> (estado observado, como pide el PDF 5.2 — `eval_synthetic_filter.py`): **7/7**
+> (correlación 0.92–0.98). Checkpoint: `results/stage1/run_supervised_final/pretrained.pt`.
+>
+> Nota: hay un **trade-off** — el modelo *corrector* (`run_calibrated`, FR-7: +55.9 %)
+> usa `τ` chico; el *observador* (supervisado, NFR-6f: 7/7) usa `τ` = viento real. Se
+> entregan ambos artefactos. El test de recuperación válido es **modo filtro**, no lazo
+> abierto (ciego al viento). Detalle en `results/stage1/stage1_closure_report.md`.
+
+### Sweep de hiperparámetros (W&B)
+
+```bash
+wandb sweep configs/sweep_stage1.yaml
+wandb agent <sweep-id>   # el entrenamiento lee wandb.config con --sweep
+```
+
+---
+
 ## 1. Estructura del Repositorio
 
 El código está organizado siguiendo principios de diseño limpio, separación de responsabilidades (SRP) y el patrón Composite para la interfaz gráfica.
@@ -37,14 +243,44 @@ El código está organizado siguiendo principios de diseño limpio, separación 
 
 ## 2. Requisitos e Instalación
 
-El entorno requiere Python 3.12+ y las dependencias estándar de aprendizaje profundo y simulación física. Puedes instalar los paquetes necesarios ejecutando:
+El entorno requiere Python 3.12+ y las dependencias estándar de aprendizaje profundo y simulación física. Las dependencias están declaradas en `pyproject.toml`/`requirements.txt`; con `uv` basta:
 
 ```bash
-pip install torch numpy gymnasium pygame pandas wandb
-
+uv sync          # instala todo desde uv.lock (incluye RL: stable-baselines3, gymnasium, pygame)
 ```
 
+O con pip:
+
+```bash
+pip install torch numpy pandas wandb scikit-learn matplotlib torchdiffeq \
+            stable-baselines3 gymnasium tensorboard tqdm rich pygame
+```
+
+> Nota (Etapa 3): el entorno base importa `pygame` aun en modo *headless*; para
+> entrenar/evaluar sin pantalla, exportar `SDL_VIDEODRIVER=dummy`.
+
 *Nota: Si utilizas arquitecturas Neural ODE puras (`pahm_ode.py`), asegúrate de contar con la biblioteca `torchdiffeq`.*
+
+### Detección automática de dispositivo (CPU / CUDA)
+
+El entorno incluye `pahm_model/env_utils.py` que detecta el hardware disponible:
+
+```bash
+uv run python pahm_model/env_utils.py
+# PyTorch 2.12.0+cu130
+# Device: cuda
+# CUDA:   True (v13.0)
+# GPU:    NVIDIA GeForce GTX 1660 Ti x1
+# CC:     (7, 5)
+```
+
+Todos los modelos aceptan `device="cpu"` por defecto. Para usar GPU:
+
+```python
+from env_utils import get_device
+device = get_device()  # "cuda", "mps", o "cpu"
+model = PAHMFastModel(device=device, dt=0.02)
+```
 
 ---
 

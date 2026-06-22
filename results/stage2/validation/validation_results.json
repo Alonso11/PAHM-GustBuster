@@ -1,0 +1,158 @@
+{
+  "synthetic": {
+    "GMM": {
+      "ari": 0.4133,
+      "nmi": 0.5938,
+      "confusion_matrix": [
+        [
+          54,
+          11,
+          0,
+          0
+        ],
+        [
+          0,
+          65,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          49,
+          0
+        ],
+        [
+          0,
+          65,
+          0,
+          0
+        ]
+      ]
+    },
+    "VAE": {
+      "ari": 0.5225,
+      "nmi": 0.5742,
+      "confusion_matrix": [
+        [
+          65,
+          0,
+          0,
+          0
+        ],
+        [
+          33,
+          10,
+          11,
+          11
+        ],
+        [
+          0,
+          6,
+          49,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          65
+        ]
+      ]
+    }
+  },
+  "real_exploratory": {
+    "GMM_real": {
+      "0": {
+        "n_windows": 1192,
+        "dominant_traj": "Altos_3",
+        "traj_dist_top5": {
+          "Altos_3": 184,
+          "Altos_2": 183,
+          "Altos_5": 182,
+          "Altos_4": 180,
+          "Altos_6": 177
+        }
+      },
+      "1": {
+        "n_windows": 3054,
+        "dominant_traj": "BRandom4",
+        "traj_dist_top5": {
+          "BRandom4": 667,
+          "BRandom1": 357,
+          "BRandom2": 357,
+          "BRandom_me5": 125,
+          "BRandom_me3": 124
+        }
+      },
+      "2": {
+        "n_windows": 1873,
+        "dominant_traj": "BRandom4",
+        "traj_dist_top5": {
+          "BRandom4": 216,
+          "BRandom2": 153,
+          "BRandom1": 147,
+          "BRandom_me3": 100,
+          "BRandom_me2": 96
+        }
+      },
+      "3": {
+        "n_windows": 2083,
+        "dominant_traj": "Control_1",
+        "traj_dist_top5": {
+          "Control_1": 147,
+          "Control_3": 144,
+          "Control_2": 138,
+          "Control_7": 103,
+          "Control_8": 100
+        }
+      }
+    },
+    "VAE_real": {
+      "0": {
+        "n_windows": 3647,
+        "dominant_traj": "BRandom4",
+        "traj_dist_top5": {
+          "BRandom4": 664,
+          "BRandom2": 358,
+          "BRandom1": 357,
+          "BRandom_me4": 149,
+          "BRandom_me3": 146
+        }
+      },
+      "1": {
+        "n_windows": 1250,
+        "dominant_traj": "Altos_2",
+        "traj_dist_top5": {
+          "Altos_2": 188,
+          "Altos_3": 187,
+          "Altos_5": 185,
+          "Altos_4": 184,
+          "Altos_6": 179
+        }
+      },
+      "2": {
+        "n_windows": 2070,
+        "dominant_traj": "BRandom4",
+        "traj_dist_top5": {
+          "BRandom4": 208,
+          "BRandom1": 154,
+          "BRandom2": 154,
+          "BRandom_me2": 104,
+          "BRandom_me": 102
+        }
+      },
+      "3": {
+        "n_windows": 1235,
+        "dominant_traj": "Control_1",
+        "traj_dist_top5": {
+          "Control_1": 82,
+          "Control_3": 81,
+          "Control_4": 79,
+          "Control_2": 75,
+          "Control_5": 75
+        }
+      }
+    }
+  }
+}

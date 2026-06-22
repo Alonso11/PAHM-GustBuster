@@ -73,7 +73,7 @@ class LearnedPAHMODE(gym.Env):
         # Cargar Modelo ODE
         print(f"🔄 Cargando modelo ODE desde: {self.model_path}")
         try:
-            checkpoint = torch.load(self.model_path, map_location=self.device)
+            checkpoint = torch.load(self.model_path, map_location=self.device, weights_only=False)
             arch = checkpoint.get('architecture', 'ode')
             
             if arch == 'fast':

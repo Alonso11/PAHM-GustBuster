@@ -2,10 +2,12 @@
 # .gitignore — RL Atari Assault / Proyecto 2
 # ============================================================
 # REGLA GENERAL:
-#   - Código fuente      → SÍ se sube
-#   - Modelos entrenados → SÍ se suben (flujo Colab → GitHub → PC)
-#   - Dependencias       → NO se suben (.venv, __pycache__)
-#   - Logs voluminosos   → NO se suben (tensorboard, wandb)
+#   - Código fuente      → Sí se sube
+#   - Modelos entrenados → Sí se suben (flujo Colab → GitHub → PC)
+#                         (los .pth/.pt ya comprometidos se mantienen tracked)
+#   - Dependencias       → No se suben (.venv, __pycache__)
+#   - Logs voluminosos   → No se suben (tensorboard, wandb)
+# Directorios de datos externos → No se suben
 # ============================================================
 
 # ------------------------------------------------------------
@@ -80,3 +82,22 @@ Desktop.ini
 videos/*.mp4
 videos/*.avi
 videos/*.gif
+
+# ------------------------------------------------------------
+# Datos externos y artefactos regenerables (Etapa 1/2)
+# ------------------------------------------------------------
+data/
+datos/
+Datos.zip
+
+# Plots y arrays regenerables por los scripts de evaluación
+results/**/*.png
+results/**/*.npz
+results/**/*.npy
+results/stage1/eda/*/
+results/stage1/baselines/plots/
+results/stage1/baselines/predictions/
+results/stage1/residuals/plots/
+results/stage1/residuals/arrays/
+results/stage1/synthetic/
+results/stage2/wind_signals/*.npz

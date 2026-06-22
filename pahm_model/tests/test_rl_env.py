@@ -34,6 +34,16 @@ MODEL_PATH = os.path.join(
 )
 CONFIG_PATH = os.path.join(GYM_DIR, "config.json")
 
+# Skip todo el módulo si falta el checkpoint o la config — evita fallos
+# duros en máquinas sin los artefactos de Etapa 3 (criteria del L2.5 audit).
+pytestmark = pytest.mark.skipif(
+    not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH),
+    reason=(
+        f"Requiere {MODEL_PATH} y {CONFIG_PATH} (artefactos de Etapa 3). "
+        "Ejecute el entrenamiento de la ODE o desempaquete el checkpoint."
+    ),
+)
+
 
 # ── Fixture compartido ────────────────────────────────────────────────────────
 

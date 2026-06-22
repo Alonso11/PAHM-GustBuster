@@ -281,27 +281,124 @@ wandb agent <sweep-id>   # el entrenamiento lee wandb.config con --sweep
 
 ## 1. Estructura del Repositorio
 
-El código está organizado siguiendo principios de diseño limpio, separación de responsabilidades (SRP) y el patrón Composite para la interfaz gráfica.
-
+El código está organizado siguiendo **principios de diseño limpio**, **SRP**
+(Single Responsibility Principle), el **patrón Composite** para la interfaz
+gráfica y los principios **SOLID** + **PEPA** (Principios y Estándares para
+el Aprendizaje: parsimonia, nombrado consistente, constantes centralizadas
+en `configs/*.json` y `config.py`, una sola fuente de verdad para
+parámetros físicos). El paquete `pahm_model/` se documenta a sí mismo en
+[`pahm_model/README.md`](pahm_model/README.md); aquí se resume el árbol.
 
 ```text
 ├── gym_wrapper/               # Entorno de Simulación e Interfaz Gráfica
 │   ├── config.json            # Parámetros visuales, geometría y colores (SSOT Layout)
 │   ├── pid_config.json        # Ganancias calculadas Kp, Ki, Kd de la planta linealizada
 │   ├── learned_pahm_ode.py    # Entorno Gymnasium de la planta (Neural ODE / Fast RNN)
+│   ├── pahm_rl_env.py         # Entorno Gymnasium RL para Etapa 3 (setpoint + viento exógeno)
+│   ├── train_rl.py            # CLI: entrena PPO/A2C/SAC sobre PAHMRLEnv (W&B)
+│   ├── demo_rl.py             # CLI: demo en vivo del controlador robusto vs. naive
 │   ├── pahm_ui.py             # Módulo de UI en Pygame (VBox, HBox, Controles Polares)
 │   ├── wind_process.py        # Generador exógeno estocástico de patrones de viento
 │   ├── pid.py                 # Implementación del controlador PID con compensación cuadrática
 │   └── test_pahm_ode_env.py   # Lazo principal interactivo y demostración visual
 │
-└── pahm_model/                # Modelos Dinámicos y Scripts de Entrenamiento
-    ├── dataloader.py          # Utilidad para carga y segmentación de datos reales en RAM
-    ├── pahm_fast.py           # Modelo de célula recurrente física (Physics RNN con RK4)
-    ├── pahm_ode.py            # Modelo híbrido Neural ODE (vía torchdiffeq)
-    ├── utils.py               # Solvers numéricos nativos e interpolación por Splines Cúbicos
-    ├── train_ode.py           # Script de entrenamiento en dos fases (Física -> Híbrido)
-    └── train_pid.py           # Sintonización analítica de ganancias por asignación de polos
-
+├── scripts/                   # Pipeline de datos + línea base + Fig. 10 (ver §Etapa 1)
+│   ├── data_inventory.py      # Inventario + reporte de los 38 CSVs del PAHM
+│   ├── eda_trajectories.py   # 38 plots + reporte exploratorio
+│   ├── make_splits.py        # Partición train/val/test (26/5/7) reproducible, seed 425
+│   ├── run_ode_baseline.py   # ODE pura (sin residual, sin viento) sobre las 38 trayectorias
+│   ├── compute_residuals.py  # Residuos r(t) = θ_obs − θ̂_ODE (diagnóstico Stage 1/2)
+│   ├── plot_stage1_comparison.py  # Fig. 10 honesta: 3 paneles, misma trayectoria TEST, escala igual
+│   ├── verify_pipeline.py    # Verificación end-to-end del pipeline de Etapa 1
+│   ├── quick_eval_test.py    # Sanity check de evaluación sobre test retenido
+│   ├── plot_training_log.py  # Plotea curvas de entrenamiento desde train.log (sin W&B)
+│   ├── setup_data.sh         # Descarga y verifica el dataset de TEC Digital
+│   └── setup_env.sh          # Crea el entorno con uv (alias de `uv sync`)
+│
+├── pahm_model/                # Modelo híbrido PAHM (caja gris): física + estimador de viento
+│   # Base del profesor (Etapa 0 / línea base física)
+│   ├── dataloader.py          # PAHMDataset: carga + normalización + padding (rango [-120°, 120°])
+│   ├── pahm_fast.py           # PAHMFastModel: célula RK4 vectorizada + freeze_physics (CON-1)
+│   ├── pahm_ode.py            # PAHMHybridODE: Neural ODE vía torchdiffeq + freeze_physics (CON-1)
+│   ├── utils.py               # Solvers numéricos nativos e interpolación por Splines Cúbicos
+│   ├── train_ode.py           # CLI base: entrena PAHMFastModel puro (física + residual)
+│   ├── train_pid.py           # CLI base: sintoniza PID sobre el PAHM (asignación de polos)
+│   ├── test_ode.py            # Smoke script (no pytest): sanity check del ODE
+│   # Stage 1 (estimador recurrente de viento)
+│   ├── wind_estimator.py      # WindEstimator GRU/LSTM (CON-2): τ̂_w de [sin θ, cos θ, θ̇, u]
+│   ├── pahm_estimator.py      # PAHMEstimatorModel: WindEstimator → ODE + TBPTT + física calibrada
+│   ├── wind_loss.py           # WindLoss regularizada (MSE + parsimonia λ₁ + suavidad λ₂) (FR-6)
+│   ├── config.py              # Cargador tipado (dataclasses) de configs/stage1_*.json
+│   ├── env_utils.py           # Detección automática de dispositivo (CUDA/CPU/MPS)
+│   ├── train_wind_estimator.py     # CLI: entrena Stage-1 con W&B, checkpoints, sweep, TBPTT
+│   ├── evaluate_stage1.py          # CLI: comparación ODE vs residual vs viento sobre TEST (FR-7)
+│   ├── evaluate_wind_recovery.py   # CLI: recuperación de τ_w sintético + plausibilidad real
+│   ├── eval_synthetic.py           # CLI: recuperación sintética (4 patrones: calma, ráfaga, ...)
+│   ├── eval_synthetic_filter.py    # CLI: evaluación en modo filtro (estado observado, PDF 5.2)
+│   ├── generate_synthetic_wind.py  # CLI: genera trayectorias sintéticas con τ_w conocido
+│   ├── synthetic_supervision.py    # Genera supervisión sintética (weak labels) para pre-entrenar
+│   # Stage 2 (representación no supervisada de τ_w)
+│   ├── extract_wind_signals.py     # CLI E2-01: extrae τ_w(t) para 38 trayectorias reales (FR-8)
+│   ├── build_wind_features.py      # CLI E2-02: pipeline de 17 features (12 stat + 5 FFT) (FR-9)
+│   ├── build_synthetic_labeled.py # CLI E2-03: dataset sintético etiquetado (calma/ráfaga/...)
+│   ├── train_gmm.py                # CLI E2-04: GMM con selección de K por BIC + prior físico
+│   ├── train_vae.py                # CLI E2-05: VAE con barrido de dim latente (codo MSE)
+│   ├── run_validation.py           # CLI E2-06: validación ARI/NMI del clustering (FR-10)
+│   ├── stage2/                     # Sub-módulos puros (sin CLI) de la Etapa 2
+│   │   ├── features.py              # 20 funciones puras de features (statísticos + FFT)
+│   │   ├── gmm_model.py             # GMMWindModel + BICSweep (selección de K)
+│   │   ├── vae_model.py             # Encoder/Decoder/WindVAE (barrido de dim latente)
+│   │   └── validate_clustering.py   # Funciones puras de ARI/NMI (ajustado/simple)
+│   └── tests/                      # Tests pytest (112 tests L2.5, ver §Cómo correr)
+│       ├── test_freeze_physics.py   # 12 tests CON-1 (freeze/unfreeze + gradientes)
+│       ├── test_wind_estimator.py   # 33 cases CON-2 (shapes, features, near-zero init)
+│       ├── test_estimator_model.py  # 7 tests tau_w + gradientes + TBPTT
+│       ├── test_loss.py             # 17 tests MSE/parsimonia/suavidad + config loader
+│       ├── test_evaluate_stage1.py  # 2 tests comparador FR-7 (CSV schema + tabla)
+│       ├── test_evaluate_wind_recovery.py  # 4 tests helpers recuperación
+│       ├── test_generate_synthetic_wind.py # 30 cases generador sintético (NFR-6f)
+│       ├── test_wind_ode_integration.py    # 8 tests integración tau_w=0 + pérdida
+│       └── test_rl_env.py                 # 11 tests entorno Gymnasium RL (Etapa 3)
+│
+├── configs/                   # Configs JSON para todas las etapas
+│   ├── stage1_config.json           # Config base Stage 1 (residual OFF, física congelada)
+│   ├── stage1_calibrated.json       # Variante con física calibrada (α=174, β=0.48, γ=20)
+│   ├── stage1_tbptt.json           # Variante con truncated BPTT (tbptt_window=200)
+│   ├── stage1_supervised.json      # Variante para supervisión sintética (NFR-6f)
+│   ├── stage2_config.json          # Config de Etapa 2 (features, GMM, VAE)
+│   ├── sweep_stage1.yaml           # Barrido de hiperparámetros W&B (--sweep)
+│   └── sweepConfig.yaml            # Barrido alternativo (legacy)
+│
+├── results/stage1/            # Evidencia y artefactos de Etapa 1
+│   ├── splits.json + splits_report.md  # Partición 26/5/7 reproducible (seed 425)
+│   ├── comparison_table.csv      # Tabla comparativa FR-7 (3 configs × 3 modelos, split TEST)
+│   ├── run_calibrated/           # Entrenamiento con física calibrada (55.9 % mejora)
+│   ├── run_tbptt/                # Entrenamiento con TBPTT (72.4 % mejora, física descalibrada)
+│   ├── run_supervised_final/     # Checkpoint NFR-6f (recuperación 7/7 en modo filtro)
+│   ├── baselines/                # MSE por trayectoria del baseline ODE puro
+│   ├── residuals/                # RMSE por trayectoria de los residuos
+│   ├── wind_validation/          # Evidencia histórica de recuperación/plausibilidad
+│   ├── stage1_closure_report.md  # Evidencia de cierre oficial de Etapa 1
+│   └── fig10_comparison.png      # Fig. 10 honesta (L2.5): 3 paneles misma trayectoria TEST
+│
+├── results/stage2/            # Evidencia y artefactos de Etapa 2
+│   ├── wind_signals/            # τ_w extraído por trayectoria (E2-01)
+│   ├── features/                # Features extraídos (E2-02)
+│   ├── synthetic_labeled/       # Dataset sintético etiquetado (E2-03)
+│   ├── gmm/                     # Modelos GMM (E2-04) + BIC justificación
+│   ├── vae/                     # Modelos VAE (E2-05) + ELBO justificación
+│   └── validation/              # Resultados ARI/NMI (E2-06)
+│
+├── results/stage3/            # Modelos RL de Etapa 3 (naive vs robust)
+│   ├── final_naive.zip
+│   └── final_robust.zip
+│
+├── AI_AUDIT.md                # Trazabilidad del uso de IA (E1-20) — ver también READMEFINAL.md §AI AUDIT
+├── READMEFINAL.md             # Guía de entrega final (comandos por etapa, integrantes, AI audit)
+├── proy2.pdf                  # PDF del informe académico
+├── pyproject.toml             # Declaración de dependencias (uv + pip)
+├── uv.lock                    # Lock del entorno reproducible
+└── requirements.txt           #_REQUIREMENTS.txt legacy (export de pip)
 ```
 
 ---

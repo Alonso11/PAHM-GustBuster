@@ -78,7 +78,7 @@ python Etapa0_David/rl-atari-assault/demo.py --model-path Etapa0_David/rl-atari-
 
 ```
 cd Etapa0_Mariano/
-python freeway_qdn.py --mode demo 
+python freeway_dqn.py --mode demo 
 ```
 
 ### AirRaid 

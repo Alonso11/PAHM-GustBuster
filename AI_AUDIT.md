@@ -4,9 +4,14 @@ Registro del uso de asistentes de IA en el proyecto, para trazabilidad (E1-20).
 
 ## Herramientas
 
-- **Claude Code** (Anthropic) — asistencia en código, depuración y documentación.
-- **Codex** (OpenAI) — consolidación de ramas Stage 1, revisión de evidencia,
-  alineación de tests y preparación de cierre de issues.
+Registro detallado del ecosistema completo en `READMEFINAL.md § AI AUDIT`.
+Resumen:
+
+- **Claude / Claude Code** (Anthropic) — arquitectura, depuración, documentación.
+- **ChatGPT / Codex** (OpenAI) — generación de código iterativo, consolidación
+  de ramas Stage 1, revisión de evidencia, alineación de tests.
+- **Gemini / Gemini CLI** (Google) — consultas rápidas en terminal, diagnósticos.
+- **GitHub Copilot** — autocompletado en tiempo real, boilerplate.
 - **W&B** para logging de experimentos (no generativo).
 
 ## Uso en la Etapa 1

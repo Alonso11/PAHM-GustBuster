@@ -1,5 +1,19 @@
 # Resumen de validación — E2-06
 
+## Reproducibilidad
+
+```bash
+# Reentrena GMM y VAE (E2-04, E2-05), genera el dataset sintético etiquetado
+# (E2-03) si no existe y ejecuta la validación ARI/NMI (E2-06):
+uv run python pahm_model/train_gmm.py
+uv run python pahm_model/train_vae.py
+uv run python pahm_model/run_validation.py
+```
+
+Salidas esperadas:
+- `results/stage2/gmm/gmm_k*.pkl`, `results/stage2/vae/best_config.json`
+- `results/stage2/validation/validation_results.json` (este resumen)
+
 ## Métricas sobre datos sintéticos etiquetados
 
 | Modelo | ARI | NMI | ARI ≥ 0.3 |

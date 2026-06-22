@@ -15,3 +15,10 @@ results/stage1/residuals/arrays/
 Datos.zip
 datos/
 data/
+
+# ── Resultados generados (regenerables con scripts) ──────────────────────────
+results/stage2/wind_signals/*.npz
+results/stage1/synthetic/
+
+# ── W&B logs locales ─────────────────────────────────────────────────────────
+wandb/

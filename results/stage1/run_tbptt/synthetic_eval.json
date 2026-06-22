@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "total": 7,
+    "passed": 0
+  },
+  "thresholds": {
+    "pearson_r_min": 0.7,
+    "nrmse_max": 0.6
+  },
+  "results": [
+    {
+      "pattern": "step_amp5.0",
+      "pearson_r": 0.4292,
+      "nrmse": 1.0626,
+      "rmse": 2.3008,
+      "tau_w_std": 2.1653,
+      "passes": false
+    },
+    {
+      "pattern": "step_amp10.0",
+      "pearson_r": 0.4292,
+      "nrmse": 1.4622,
+      "rmse": 6.3324,
+      "tau_w_std": 4.3306,
+      "passes": false
+    },
+    {
+      "pattern": "ramp_amp8.0",
+      "pearson_r": 0.4386,
+      "nrmse": 1.0987,
+      "rmse": 2.5372,
+      "tau_w_std": 2.3094,
+      "passes": false
+    },
+    {
+      "pattern": "sine_amp4.0_f0.05Hz",
+      "pearson_r": -0.1218,
+      "nrmse": 1.4179,
+      "rmse": 4.0112,
+      "tau_w_std": 2.8289,
+      "passes": false
+    },
+    {
+      "pattern": "sine_amp4.0_f0.2Hz",
+      "pearson_r": -0.0859,
+      "nrmse": 1.4166,
+      "rmse": 4.0074,
+      "tau_w_std": 2.8289,
+      "passes": false
+    },
+    {
+      "pattern": "gust_amp10.0_w2.0s",
+      "pearson_r": 0.0764,
+      "nrmse": 1.3232,
+      "rmse": 3.0208,
+      "tau_w_std": 2.2829,
+      "passes": false
+    },
+    {
+      "pattern": "gust_amp6.0_w5.0s",
+      "pearson_r": 0.1322,
+      "nrmse": 1.2812,
+      "rmse": 2.4802,
+      "tau_w_std": 1.9358,
+      "passes": false
+    }
+  ]
+}

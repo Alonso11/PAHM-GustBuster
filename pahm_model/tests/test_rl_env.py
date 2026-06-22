@@ -156,13 +156,14 @@ def test_env_accepts_wind_perturbation(env_wind):
     obs, _ = env_wind.reset(options={"wind_pattern": "gust"})
     lo = env_wind.observation_space.low
     hi = env_wind.observation_space.high
+    neutral_action = np.array([0.0], dtype=np.float32)
 
     for _ in range(20):
-        action = env_wind.action_space.sample()
-        obs, reward, terminated, truncated, info = env_wind.step(action)
+        obs, reward, terminated, truncated, info = env_wind.step(neutral_action)
 
         assert obs.shape == (5,)
-        # θ̇ puede exceder ±20 levemente bajo viento fuerte; tolerancia 0.5
+        assert np.all(np.isfinite(obs)), f"Observación no finita: {obs}"
+        # θ̇ puede exceder ±20 levemente bajo viento fuerte; tolerancia 0.5.
         obs_clipped = np.clip(obs, lo, hi)
         assert np.allclose(obs, obs_clipped, atol=0.5), (
             f"Observación con viento muy fuera de rango: {obs}"

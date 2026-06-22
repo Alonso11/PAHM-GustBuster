@@ -8,6 +8,22 @@ Este repositorio contiene la línea base de software e infraestructura de simula
 
 ---
 
+## Etapas del proyecto
+
+El proyecto se organiza en cuatro etapas (entrega: **19-jun-2026**). La Etapa 0 es
+individual; las Etapas 1–3 son grupales.
+
+| Etapa | Tema | Pilar | Estado / ubicación |
+|---|---|---|---|
+| **0** | Inducción a RL: agente DQN/Double DQN en un juego ATARI | RL | Entregables individuales en ramas `stage0/*` (p. ej. `stage0/fabian-boxing`, `stage0/alejandro-qbert`) |
+| **1** | Estimador recurrente de viento `τ̂_w(t)` (físico congelado + GRU/LSTM) | Secuencias | Este árbol (`pahm_model/`, `scripts/`, `results/stage1/`) — ver abajo |
+| **2** | Representación **no supervisada** de las perturbaciones (consume `τ̂_w`) | No supervisado | Issues #23–#31 + épica #32 (milestone "Etapa 2") |
+| **3** | Control robusto con RL (PPO/A2C/SAC) sobre el entorno Gymnasium + viento | RL | Implementado en `gym_wrapper/`; evidencia cuantitativa en `results/stage3/evaluation/` |
+
+Flujo de datos: **E0** (conceptos RL) → **E1** (`τ̂_w`) → **E2** (modelo del disturbio) → **E3** (controlador robusto).
+
+---
+
 ## Etapa 1 — Pipeline de Datos, Línea Base Física y Estimador de Viento
 
 ### Estructura de archivos agregados para Etapa 1
@@ -25,21 +41,40 @@ pahm_model/
 ├── pahm_fast.py                 # PAHMFastModel + freeze_physics (CON-1)
 ├── pahm_ode.py                  # PAHMHybridODE + freeze_physics (CON-1)
 ├── wind_estimator.py            # WindEstimator GRU/LSTM (CON-2)
-├── pahm_estimator.py            # PAHMEstimatorModel (WindEstimator → ODE)
+├── pahm_estimator.py            # PAHMEstimatorModel (WindEstimator → ODE) + truncated BPTT
+├── wind_loss.py                 # Pérdida regularizada (recon + parsimonia + suavidad) (FR-6)
 ├── config.py                    # Cargador tipado de stage1_config.json
-├── train_wind_estimator.py      # Entry point para entrenamiento
+├── env_utils.py                 # Detección automática de dispositivo (CPU/CUDA/MPS)
+├── train_wind_estimator.py      # Entry point de entrenamiento (W&B, checkpoints, sweep)
+├── evaluate_stage1.py           # Comparación ODE vs residual vs viento, MSE lazo abierto (FR-7)
+├── evaluate_wind_recovery.py    # Recuperación de viento sintético + plausibilidad real
+├── eval_synthetic.py            # Evaluación sintética (NFR-6f)
+├── generate_synthetic_wind.py   # Generador de trayectorias sintéticas con tau_w conocido
 ├── dataloader.py                # PAHMDataset original
 ├── utils.py                     # Solvers e interpolación
 ├── tests/
 │   ├── test_freeze_physics.py   # 12 tests CON-1
 │   ├── test_wind_estimator.py   # 26 tests (Leo) formas, CON-2
-│   └── test_estimator_model.py  # 7 tests tau_w + gradientes
+│   ├── test_estimator_model.py  # 7 tests tau_w + gradientes
+│   ├── test_evaluate_stage1.py
+│   ├── test_evaluate_wind_recovery.py
+│   └── test_generate_synthetic_wind.py
+
+configs/
+├── stage1_config.json           # Config base de Etapa 1 (residual OFF, física congelada)
+├── stage1_tbptt.json            # Variante con truncated BPTT (tbptt_window=200)
+├── stage1_calibrated.json       # Variante para reentrenar con física calibrada
+└── sweep_stage1.yaml            # Barrido de hiperparámetros W&B (--sweep)
 
 results/stage1/
 ├── data_inventory.md            # 38 CSVs, 6 categorías
 ├── splits.json                  # Particiones reproducibles (seed=425)
 ├── baselines/                   # MSE por trayectoria (mean=618.73)
-└── residuals/                   # RMSE por trayectoria (mean=23.52°)
+├── residuals/                   # RMSE por trayectoria (mean=23.52°)
+├── run_tbptt/                   # Entrenamiento/evaluación TBPTT adoptado como baseline
+├── wind_validation/             # Evidencia histórica #21: recuperación/plausibilidad
+├── stage1_closure_report.md     # Evidencia de cierre #20
+└── comparison_table.csv         # Tabla comparativa de evaluación (FR-7)
 ```
 
 ### ⚠️ IMPORTANTE: El modelo trabaja en RADIANES
@@ -57,6 +92,9 @@ El modelo **PAHMFastModel** y **PAHMHybridODE** operan internamente en **radiane
 ```bash
 # Todas las pruebas unitarias
 uv run pytest pahm_model/tests/ -v
+
+# Lint/estilo estático
+uv run ruff check pahm_model
 
 # Verificación end-to-end del pipeline completo (datos → modelo)
 uv run python scripts/verify_pipeline.py
@@ -112,6 +150,68 @@ secuencial); la ganancia es de *wall-clock* por época, no de uso de GPU. La
 validación corre a `batch_size=1` y es el siguiente cuello (~40 % del tiempo de
 época).
 
+### Truncated BPTT (clave para que el estimador aprenda)
+
+El rollout autoregresivo se desenrolla sobre la secuencia completa (~24 000 pasos en
+`Altos_*.csv`). Con BPTT completo el gradiente hacia la GRU **se desvanece** y el
+estimador queda pegado en `τ̂_w ≈ cte`. La solución es **truncated BPTT**
+(`tbptt_window` en `pahm_estimator.py`): cada *N* pasos se hace `detach()` del estado
+físico y del hidden, cortando el grafo de autograd **sin** reiniciar la simulación.
+
+- `tbptt_window = 0` → BPTT completo (comportamiento anterior).
+- `tbptt_window = 200` (en `configs/stage1_tbptt.json`) → 200 pasos = 4 s a `dt=0.02`.
+
+El TBPTT es solo de entrenamiento: **no** altera la predicción del rollout, el lazo
+abierto, el ángulo continuo de la planta (invariante #2) ni la evaluación.
+
+```bash
+uv run python pahm_model/train_wind_estimator.py --config configs/stage1_tbptt.json \
+  --checkpoint-dir results/stage1/run_tbptt --run-name diag-tbptt
+```
+
+### Evaluación comparativa (FR-7)
+
+`evaluate_stage1.py` reporta el MSE en lazo abierto de las tres configuraciones sobre
+el test retenido. La fila `residual_baseline` solo se incluye si el `residual_net` del
+checkpoint se entrenó (con `use_residual=false` se omite, para no comparar contra ruido).
+
+```bash
+uv run python pahm_model/evaluate_stage1.py --config configs/stage1_tbptt.json \
+  --checkpoint results/stage1/run_tbptt/best_model.pt \
+  --output results/stage1/run_tbptt/comparison_table.csv --device cpu
+```
+
+| Configuración | Setup | RMSE | Mejora vs ODE puro |
+|---|---|---|---|
+| ODE pura (física **calibrada**) | α=174, β=0.48, γ=20 | 8.79° | 0 % |
+| **ODE + estimador de viento** | calibrado + residual OFF + TBPTT | **5.84°** | **55.94 %** |
+
+> Resultado FR-7 (`run_calibrated`, física calibrada congelada). El estimador de viento
+> mejora **55.9 %** sobre la ODE pura **con física correcta** (8.79° → 5.84°). Este es el
+> número honesto: la física se carga calibrada desde `pahm_fast_v2_best.pth` antes de
+> congelar (CON-1). El "72.4 %" anterior comparaba contra una ODE **descalibrada**
+> (α=20, 24.3°) y por eso estaba inflado — el estimador compensaba el error de ganancia,
+> no estimaba viento.
+
+> ✅ **NFR-6f (recuperación de viento) — RESUELTO.** El MSE en lazo abierto no enseña la
+> *forma* del viento; se agrega **supervisión sintética** (`synthetic_supervision.py`:
+> target `τ_true` conocido, entrada = 4 canales → CON-2 ✓; física calibrada congelada →
+> CON-1 ✓) + pre-entrenamiento + entrenamiento multi-longitud. Evaluado en **modo filtro**
+> (estado observado, como pide el PDF 5.2 — `eval_synthetic_filter.py`): **7/7**
+> (correlación 0.92–0.98). Checkpoint: `results/stage1/run_supervised_final/pretrained.pt`.
+>
+> Nota: hay un **trade-off** — el modelo *corrector* (`run_calibrated`, FR-7: +55.9 %)
+> usa `τ` chico; el *observador* (supervisado, NFR-6f: 7/7) usa `τ` = viento real. Se
+> entregan ambos artefactos. El test de recuperación válido es **modo filtro**, no lazo
+> abierto (ciego al viento). Detalle en `results/stage1/stage1_closure_report.md`.
+
+### Sweep de hiperparámetros (W&B)
+
+```bash
+wandb sweep configs/sweep_stage1.yaml
+wandb agent <sweep-id>   # el entrenamiento lee wandb.config con --sweep
+```
+
 ---
 
 ## 1. Estructura del Repositorio
@@ -143,12 +243,21 @@ El código está organizado siguiendo principios de diseño limpio, separación 
 
 ## 2. Requisitos e Instalación
 
-El entorno requiere Python 3.12+ y las dependencias estándar de aprendizaje profundo y simulación física. Puedes instalar los paquetes necesarios ejecutando:
+El entorno requiere Python 3.12+ y las dependencias estándar de aprendizaje profundo y simulación física. Las dependencias están declaradas en `pyproject.toml`/`requirements.txt`; con `uv` basta:
 
 ```bash
-pip install torch numpy gymnasium pygame pandas wandb
-
+uv sync          # instala todo desde uv.lock (incluye RL: stable-baselines3, gymnasium, pygame)
 ```
+
+O con pip:
+
+```bash
+pip install torch numpy pandas wandb scikit-learn matplotlib torchdiffeq \
+            stable-baselines3 gymnasium tensorboard tqdm rich pygame
+```
+
+> Nota (Etapa 3): el entorno base importa `pygame` aun en modo *headless*; para
+> entrenar/evaluar sin pantalla, exportar `SDL_VIDEODRIVER=dummy`.
 
 *Nota: Si utilizas arquitecturas Neural ODE puras (`pahm_ode.py`), asegúrate de contar con la biblioteca `torchdiffeq`.*
 
@@ -184,7 +293,7 @@ Para levantar el simulador visual, inspeccionar la dinámica del péndulo, grafi
 
 ```bash
 cd gym_wrapper
-python test_pahm_ode_env.py  --reset_angle 720 --max_steps 10000000 --model ../pahm_model/pahm_fast_v2_best.pth --pid pid_config.json 
+python test_pahm_ode_env.py  --reset_angle 720 --max_steps 10000000 --model ../pahm_model/pahm_fast_v2_best.pth --pid pid_config.json
 ```
 
 **Controles de la Interfaz:**
@@ -219,25 +328,71 @@ python train_pid.py --model_path ../pahm_model/pahm_ode_best.pth --output gym_wr
 
 Al desarrollar extensiones sobre este código base, se deben respetar las siguientes decisiones arquitectónicas acordadas:
 
-1. **Espacio de Observaciones 2D:** El entorno Gymnasium está configurado nativamente para entregar un vector continuo de estado $[ \theta, \dot{\theta} ]$ de tamaño 2. Esto garantiza compatibilidad directa con librerías de RL estándar como *Stable Baselines3*.
+1. **Separación de observación base y observación RL:** El entorno físico base conserva el estado continuo $[ \theta, \dot{\theta} ]$. La envoltura `PAHMRLEnv` expone la observación extendida `[sin(theta), cos(theta), theta_dot, sin(error), cos(error)]` para evitar discontinuidades y permitir seguimiento de `theta_ref`.
 2. **Sin Envoltura de Ángulo (*No Wrapping*):** El ángulo en el estado interno se mantiene de forma acumulativa y continua. Envolver el ángulo en el intervalo $[-\pi, \pi]$ dentro del estado de la planta oculta los sobregiros y desincroniza los integradores; cualquier transformación visual o matemática debe realizarse externamente de forma aislada.
 3. **Robustez mediante Domain Randomization:** Para mitigar el sobreajuste (*overfitting*) a la trayectoria inicial desde el reposo, el método `reset` acepta el argumento `options={"randomize": True}`. Esto inicializa el episodio en un punto cinemático aleatorio pero seguro.
 4. **Cinemática del Viento y Estelas:** La actualización visual de las partículas de viento calcula su origen y destino basándose en el vector de desplazamiento real por cuadro ($dx, dy$), aplicando un factor de amplificación visual estático para que el flujo sea perfectamente visible incluso ante brisas de baja magnitud.
 
 ---
 
-## 5. Integración del Agente de Aprendizaje por Refuerzo (RL)
+## 5. Integración y evaluación del agente RL (Etapa 3)
 
-Para completar la Etapa 3 del proyecto, se ha dispuesto una sección explícita dentro del lazo de ejecución de `test_pahm_ode_env.py`:
+La Etapa 3 cuenta con un entorno Gymnasium extendido (`gym_wrapper/pahm_rl_env.py`),
+entrenamiento headless (`gym_wrapper/train_rl.py`), políticas PPO guardadas y una
+evaluación cuantitativa reproducible (`gym_wrapper/evaluate_rl.py`).
 
-```python
-elif controller.current_mode == "RL":
-    # -----------------------------------------------------------
-    # POR HACER: Inserte aquí el acoplamiento de su modelo RL.
-    # Deben pasar la observación (obs) a su agente entrenado
-    # y asignar la acción calculada a la variable `rl_action`.
-    # -----------------------------------------------------------
-    rl_action = agente.predict(obs)
+### Controladores entrenados
+
+| Política | Entrenamiento | Modelo |
+|---|---|---|
+| `naive` | Sin viento durante entrenamiento | `results/stage3/final_naive.zip` |
+| `robust` | Con perturbaciones de viento durante entrenamiento | `results/stage3/final_robust.zip` |
+
+El entorno robusto acepta dos fuentes de perturbación:
+
+- `process`: patrones analíticos `calm`, `gust`, `sustained`, `turbulent`.
+- `gmm_sampler`: consumidor de Etapa 2 basado en `WindPerturbationSampler`
+  y artefactos `results/stage2/gmm/`.
+
+### Evaluación cuantitativa
+
+Comando reproducible principal:
+
+```bash
+SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \
+  --wind-source process \
+  --theta-refs-deg=-30,0,30 \
+  --episodes-per-case 3 \
+  --max-steps 500 \
+  --out-dir results/stage3/evaluation
 ```
 
-El script de entrenamiento para RL (`train_rl.py`) deberá desarrollarse de forma independiente y configurarse para operar en modo *headless* (sin renderizado gráfico) para maximizar la tasa de cuadros por segundo y acelerar la convergencia del entrenamiento por gradiente de política.
+Resultado agregado sobre 36 episodios por política:
+
+| Política | RMSE (deg) | MAE (deg) | Error final (deg) | Sobreimpulso (deg) | Return |
+|---|---:|---:|---:|---:|---:|
+| `naive` | 31.37 | 27.79 | 33.76 | 6.42 | 400.87 |
+| `robust` | **22.35** | **19.86** | **14.85** | 9.55 | **581.15** |
+
+Lectura honesta: la política robusta reduce RMSE global en 28.8 %, MAE en
+28.5 % y error final en 56.0 % respecto a la naive. El sobreimpulso aumenta
+(9.55 deg vs 6.42 deg), por lo que debe discutirse como trade-off y no
+ocultarse.
+
+Artefactos:
+
+- `results/stage3/evaluation/stage3_episode_metrics.csv`
+- `results/stage3/evaluation/stage3_summary_by_pattern.csv`
+- `results/stage3/evaluation/stage3_evaluation_results.json`
+- `results/stage3/evaluation/stage3_comparison_report.md`
+
+Smoke test opcional para demostrar el consumidor de Etapa 2 sin reentrenar:
+
+```bash
+SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \
+  --wind-source gmm_sampler \
+  --theta-refs-deg=0 \
+  --episodes-per-case 1 \
+  --max-steps 50 \
+  --out-dir /tmp/stage3_gmm_smoke
+```

@@ -1,0 +1,178 @@
+{
+  "window_size": 100,
+  "hop_size": 25,
+  "feature_names": [
+    "mean",
+    "std",
+    "min",
+    "max",
+    "abs_mean",
+    "rms",
+    "energy",
+    "zero_crossings",
+    "skewness",
+    "kurtosis",
+    "peak_to_peak",
+    "iqr",
+    "fft_energy_low",
+    "fft_energy_mid",
+    "fft_energy_high",
+    "dominant_freq",
+    "spectral_centroid"
+  ],
+  "real": {
+    "Altos_1": {
+      "n_windows": 241,
+      "tau_w_std": 3.0203
+    },
+    "Altos_2": {
+      "n_windows": 241,
+      "tau_w_std": 2.9999
+    },
+    "Altos_3": {
+      "n_windows": 241,
+      "tau_w_std": 2.9935
+    },
+    "Altos_4": {
+      "n_windows": 241,
+      "tau_w_std": 2.9884
+    },
+    "Altos_5": {
+      "n_windows": 241,
+      "tau_w_std": 2.9712
+    },
+    "Altos_6": {
+      "n_windows": 241,
+      "tau_w_std": 2.9912
+    },
+    "BRandom1": {
+      "n_windows": 517,
+      "tau_w_std": 2.0791
+    },
+    "BRandom2": {
+      "n_windows": 517,
+      "tau_w_std": 2.1084
+    },
+    "BRandom4": {
+      "n_windows": 899,
+      "tau_w_std": 2.3074
+    },
+    "BRandom_me": {
+      "n_windows": 227,
+      "tau_w_std": 2.2066
+    },
+    "BRandom_me2": {
+      "n_windows": 227,
+      "tau_w_std": 2.1787
+    },
+    "BRandom_me3": {
+      "n_windows": 298,
+      "tau_w_std": 2.4196
+    },
+    "BRandom_me4": {
+      "n_windows": 298,
+      "tau_w_std": 2.3983
+    },
+    "BRandom_me5": {
+      "n_windows": 298,
+      "tau_w_std": 2.4239
+    },
+    "Control_1": {
+      "n_windows": 245,
+      "tau_w_std": 2.1759
+    },
+    "Control_2": {
+      "n_windows": 245,
+      "tau_w_std": 2.2097
+    },
+    "Control_3": {
+      "n_windows": 245,
+      "tau_w_std": 2.214
+    },
+    "Control_4": {
+      "n_windows": 157,
+      "tau_w_std": 2.1236
+    },
+    "Control_5": {
+      "n_windows": 157,
+      "tau_w_std": 2.1284
+    },
+    "Control_6": {
+      "n_windows": 157,
+      "tau_w_std": 2.1433
+    },
+    "Control_7": {
+      "n_windows": 191,
+      "tau_w_std": 2.4414
+    },
+    "Control_8": {
+      "n_windows": 191,
+      "tau_w_std": 2.4462
+    },
+    "Data_1": {
+      "n_windows": 100,
+      "tau_w_std": 2.1331
+    },
+    "Data_10": {
+      "n_windows": 100,
+      "tau_w_std": 2.1738
+    },
+    "Data_2": {
+      "n_windows": 100,
+      "tau_w_std": 2.1565
+    },
+    "Data_3": {
+      "n_windows": 100,
+      "tau_w_std": 2.1567
+    },
+    "Data_4": {
+      "n_windows": 100,
+      "tau_w_std": 2.1752
+    },
+    "Data_5": {
+      "n_windows": 100,
+      "tau_w_std": 2.1363
+    },
+    "Data_6": {
+      "n_windows": 100,
+      "tau_w_std": 2.171
+    },
+    "Data_7": {
+      "n_windows": 100,
+      "tau_w_std": 2.1764
+    },
+    "Data_8": {
+      "n_windows": 100,
+      "tau_w_std": 2.1625
+    },
+    "Data_9": {
+      "n_windows": 100,
+      "tau_w_std": 2.103
+    },
+    "Manual_1": {
+      "n_windows": 100,
+      "tau_w_std": 2.1666
+    },
+    "Manual_2": {
+      "n_windows": 100,
+      "tau_w_std": 2.1569
+    },
+    "Manual_3": {
+      "n_windows": 100,
+      "tau_w_std": 2.1854
+    },
+    "Rampa_1": {
+      "n_windows": 187,
+      "tau_w_std": 2.817
+    },
+    "Rampa_2": {
+      "n_windows": 200,
+      "tau_w_std": 2.7521
+    },
+    "Rampa_3": {
+      "n_windows": 200,
+      "tau_w_std": 2.7472
+    }
+  },
+  "synthetic": {}
+}

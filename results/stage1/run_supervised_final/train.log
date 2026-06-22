@@ -1,0 +1,127 @@
+nohup: ignoring input
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/alonso11/.netrc.
+wandb: Currently logged in as: fabi-goque (py2-glmpv) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: setting up run ufv6taa8
+wandb: Tracking run with wandb version 0.27.2
+wandb: Run data is saved locally in /home/alonso11/Documents/TEC2026/Aprendizaje_automatico/proyecto2/proyecto-2-py2-glmpv/wandb/run-20260611_225756-ufv6taa8
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run diag-supervised-final
+wandb: ⭐️ View project at https://wandb.ai/py2-glmpv/pahm-stage1
+wandb: 🚀 View run at https://wandb.ai/py2-glmpv/pahm-stage1/runs/ufv6taa8
+/home/alonso11/Documents/TEC2026/Aprendizaje_automatico/proyecto2/proyecto-2-py2-glmpv/pahm_model/train_wind_estimator.py:393: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  print(f"    pretrain {it + 1:5d}: L_sup={float(l_pre):.4f}")
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 32-33, summary, console lines 81-88
+wandb:
+wandb: Run history:
+wandb:           epoch ▁▁▁▂▂▂▂▂▃▃▃▃▄▄▄▄▄▅▅▅▅▅▆▆▆▆▇▇▇▇▇███
+wandb: train/grad_norm ▂▁▂▃▂▃▁▁▁▂▁▂▂▂█▃▆▁▃▂▃▅▂▂▅▂▁▄▃▂▂▄▂▂
+wandb:      train/loss █▅▂▂▃▃▂▂▁▂▂▂▁▂▄▂▄▁▂▂▃▅▃▂▂▂▂▂▁▂▂▂▁▂
+wandb:        train/lr ▁▄████████████████████████████████
+wandb: val/l_parsimony █▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:     val/l_recon █▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:    val/l_smooth ▁▁▆▄▄▅▇██▆▅▅▅▅▄▃▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:        val/loss █▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:
+wandb: Run summary:
+wandb:           epoch 33
+wandb: train/grad_norm 39.16397
+wandb:      train/loss 0.54148
+wandb:        train/lr 0.001
+wandb: val/l_parsimony 0.00901
+wandb:     val/l_recon 0.01053
+wandb:    val/l_smooth 4e-05
+wandb:        val/loss 0.01958
+wandb:
+wandb: 🚀 View run diag-supervised-final at: https://wandb.ai/py2-glmpv/pahm-stage1/runs/ufv6taa8
+wandb: ⭐️ View project at: https://wandb.ai/py2-glmpv/pahm-stage1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20260611_225756-ufv6taa8/logs
+=== Stage 1 Wind Estimator Training ===
+Config:        configs/stage1_supervised.json
+Seed:          425
+Device:        cuda:0
+Freeze:        True
+Cell:          gru
+Hidden:        64
+Window:        100
+TBPTT window:  200
+LR:            0.001
+Weight decay:  1e-05
+Epochs:        100
+Warmup:        3
+Lambda 1/2:    0.01 / 0.01
+
+Loading data...
+  Train files:   26
+  Val files:     5
+  Train batches: 7 (bucketing, batch_size=4)
+
+Building model...
+  Física calibrada cargada de pahm_model/pahm_fast_v2_best.pth: α=174.28 β=0.484 γ=19.90
+  Params device: {device(type='cuda', index=0)}
+  Trainable params: 6
+  Supervisión sintética: λ_sup=0.1, 120 trayectorias, longitudes=[600, 1500, 3000] (física α=174.3)
+  Pre-entrenamiento supervisado: 1500 pasos, lr=0.003
+    pretrain   100: L_sup=19.4750
+    pretrain   200: L_sup=12.8008
+    pretrain   300: L_sup=5.6048
+    pretrain   400: L_sup=9.6170
+    pretrain   500: L_sup=22.4586
+    pretrain   600: L_sup=10.3826
+    pretrain   700: L_sup=6.7639
+    pretrain   800: L_sup=7.5824
+    pretrain   900: L_sup=5.5608
+    pretrain  1000: L_sup=1.7713
+    pretrain  1100: L_sup=3.5461
+    pretrain  1200: L_sup=3.4953
+    pretrain  1300: L_sup=3.1512
+    pretrain  1400: L_sup=5.7860
+    pretrain  1500: L_sup=3.5148
+  Checkpoint pre-entrenado guardado: results/stage1/run_supervised_final/pretrained.pt
+
+ Epoch    Train Loss      Val Loss     L_recon      L_pars      L_smth       L_sup          LR  GradNorm      Time
+--------------------------------------------------------------------------------------------------------------
+     0      2.186641      1.642154    0.380644    1.261490    0.000021    2.749215    3.33e-04    44.171    173.9s
+     1      1.290136      0.345319    0.082257    0.263021    0.000041    3.208006    6.67e-04    30.027    170.2s
+     2      0.624296      0.044108    0.017429    0.025853    0.000826    5.100452    1.00e-03    35.627    170.9s
+     3      0.542351      0.024497    0.012805    0.011122    0.000571    5.059572    1.00e-03    64.111    156.7s
+     4      0.757638      0.058904    0.019856    0.038479    0.000570    7.200921    1.00e-03    41.812    156.4s
+     5      0.750857      0.092235    0.025982    0.065643    0.000610    6.623070    1.00e-03    59.757    160.1s
+     6      0.571471      0.083904    0.023880    0.059051    0.000973    4.758601    1.00e-03    29.384    163.5s
+     7      0.648306      0.078410    0.022632    0.054616    0.001163    5.624369    1.00e-03    26.399    167.2s
+     8      0.369343      0.049088    0.016438    0.031554    0.001096    2.853941    1.00e-03    25.652    162.4s
+     9      0.660414      0.032477    0.014189    0.017389    0.000899    6.156125    1.00e-03    42.661    161.0s
+    10      0.530890      0.028253    0.013739    0.013814    0.000700    5.019209    1.00e-03    28.570    154.9s
+    11      0.560333      0.025570    0.011801    0.013089    0.000680    5.338265    1.00e-03    43.487    155.6s
+    12      0.375851      0.057897    0.017570    0.039727    0.000600    3.331420    1.00e-03    47.501    155.8s
+    13      0.471919      0.079680    0.021889    0.057176    0.000615    3.894041    1.00e-03    47.804    157.3s
+    14      1.033742      0.066226    0.019176    0.046538    0.000511    9.512353    1.00e-03   154.198    154.2s
+    15      0.518881      0.051237    0.016151    0.034718    0.000368    4.458262    1.00e-03    63.668    156.9s
+    16      1.023867      0.023591    0.010637    0.012545    0.000409    9.796438    1.00e-03   111.274    154.0s
+    17      0.319372      0.019732    0.010276    0.009408    0.000049    2.936873    1.00e-03    33.957    153.1s
+    18      0.706941      0.015637    0.009499    0.006110    0.000028    6.877646    1.00e-03    54.137    152.8s
+    19      0.517560      0.016038    0.009613    0.006396    0.000029    5.012782    1.00e-03    49.395    152.9s
+    20      0.780677      0.032248    0.012603    0.019628    0.000017    7.586325    1.00e-03    66.239    152.4s
+    21      1.265826      0.067103    0.020139    0.046947    0.000017   12.100420    1.00e-03    94.973    155.0s
+    22      0.721296      0.046967    0.015894    0.031055    0.000018    6.440522    1.00e-03    41.441    154.5s
+    23      0.489538      0.025550    0.011219    0.014313    0.000018    4.489914    1.00e-03    43.529    153.2s
+    24      0.503950      0.017543    0.009908    0.007610    0.000025    4.814490    1.00e-03   100.423    152.4s
+    25      0.658773      0.025423    0.010730    0.014671    0.000021    6.384904    1.00e-03    45.549    154.0s
+    26      0.537357      0.066026    0.019701    0.046305    0.000020    4.795834    1.00e-03    25.668    154.5s
+    27      0.706381      0.034420    0.012953    0.021446    0.000021    6.410400    1.00e-03    88.377    154.0s
+    28      0.385266      0.025977    0.010921    0.015033    0.000023    3.489502    1.00e-03    70.403    153.2s
+    29      0.497275      0.023575    0.010223    0.013298    0.000054    4.717642    1.00e-03    43.081    153.0s
+    30      0.537543      0.048744    0.016286    0.032368    0.000090    4.970721    1.00e-03    41.968    153.7s
+    31      0.573537      0.038620    0.014697    0.023886    0.000037    5.160497    1.00e-03    88.806    153.3s
+    32      0.433204      0.042723    0.019461    0.023222    0.000040    4.005866    1.00e-03    44.288    154.0s
+    33      0.541485      0.019578    0.010530    0.009011    0.000037    5.115416    1.00e-03    39.164    153.3s
+
+Early stopping after 34 epochs (no improvement for 15)
+
+=== Training complete ===
+Best val loss: 0.015637
+Checkpoint:    results/stage1/run_supervised_final/best_model.pt
+Device used:   cuda:0

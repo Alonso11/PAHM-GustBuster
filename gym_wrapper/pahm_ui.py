@@ -5,7 +5,7 @@
 # Proyecto 2
 
 # Versión: 1.4.0
-# Descripción: Módulo SSOT para elementos gráficos. Implementa patrón Composite 
+# Descripción: Módulo SSOT para elementos gráficos. Implementa patrón Composite
 # para layouts (VBox) y aísla la responsabilidad de la UI de los scripts de test (SRP).
 
 import pygame
@@ -17,9 +17,12 @@ from collections import deque
 
 # --- Carga de Configuración SSOT ---
 def load_config(filename='config.json'):
-    if not os.path.exists(filename):
-        raise FileNotFoundError(f"Archivo de configuración {filename} no encontrado.")
-    with open(filename, 'r') as f:
+    # Buscar el archivo en el directorio del módulo pahm_ui
+    module_dir = os.path.dirname(__file__)
+    filepath = os.path.join(module_dir, filename)
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Archivo de configuración {filepath} no encontrado.")
+    with open(filepath, 'r') as f:
         return json.load(f)
 
 CONFIG = load_config()
@@ -149,13 +152,13 @@ class RadioGroup(UIElement):
         for i, opt in enumerate(self.options):
             y_c = self.rect.y + i * (2 * r + CONFIG["layout"]["item_spacing"]) + r
             center = (self.rect.x + r, y_c)
-            
+
             color = CONFIG["colors"]["secondary"] if i == self.hovered_idx else CONFIG["colors"]["secondary_hover"]
             pygame.draw.circle(screen, color, center, r, 2)
-            
+
             if opt == self.selected_text:
                 pygame.draw.circle(screen, CONFIG["colors"]["primary"], center, r - 3)
-            
+
             surf = font.render(opt, True, CONFIG["colors"]["text"])
             screen.blit(surf, (center[0] + r + 10, center[1] - r))
 
@@ -193,14 +196,14 @@ class Slider(UIElement):
         bg_color = CONFIG["colors"]["secondary_hover"] if self.hovered else CONFIG["colors"]["secondary"]
         pygame.draw.rect(screen, bg_color, self.rect)
         pygame.draw.rect(screen, CONFIG["colors"]["border"], self.rect, 2)
-        
+
         rel_pos = (self.val - self.min_val) / (self.max_val - self.min_val)
         hx = self.rect.x + rel_pos * self.rect.width
         h_rect = pygame.Rect(hx - 5, self.rect.y - 2, 10, self.rect.height + 4)
-        
+
         h_color = CONFIG["colors"]["primary_hover"] if self.dragging else CONFIG["colors"]["primary"]
         pygame.draw.rect(screen, h_color, h_rect)
-        
+
         # Etiqueta de valor
         font = font_dict['small']
         surf = font.render(self.fmt.format(self.val), True, CONFIG["colors"]["text"])
@@ -236,7 +239,7 @@ class ToggleButton(UIElement):
         color = CONFIG["colors"]["primary"] if self.active else CONFIG["colors"]["secondary"]
         pygame.draw.rect(screen, color, self.rect, border_radius=5)
         surf = font_dict['small'].render(self.text, True, [255,255,255])
-        
+
         txt_rect = surf.get_rect(center=self.rect.center)
         screen.blit(surf, txt_rect)
 
@@ -258,14 +261,14 @@ class WindPolarControl(UIElement):
 
     def draw(self, screen, font_dict):
         cx, cy = self.rect.center
-        
+
         pygame.draw.circle(screen, CONFIG["colors"]["wind_bg"], (cx, cy), self.r)
         pygame.draw.circle(screen, CONFIG["colors"]["border"], (cx, cy), self.r, 2)
-        
+
         # Ejes
         pygame.draw.line(screen, CONFIG["colors"]["secondary"], (cx - self.r, cy), (cx + self.r, cy))
         pygame.draw.line(screen, CONFIG["colors"]["secondary"], (cx, cy - self.r), (cx, cy + self.r))
-        
+
         # Vector de viento
         if self.mag > 0.01:
             vx = cx + math.cos(self.angle) * self.mag * self.r
@@ -301,14 +304,14 @@ class Oscilloscope(UIElement):
         self.max_samples = max_samples
         self.input_data = deque(maxlen=max_samples)
         self.output_data = deque(maxlen=max_samples)
-        
+
         self.input_min, self.input_max = 0.0, 1.0
         self.output_min, self.output_max = -2.1, 2.1
 
     def add_sample(self, in_val, out_val):
         self.input_data.append(in_val)
         self.output_data.append(out_val)
-        
+
         valid_out = [v for v in self.output_data if np.isfinite(v)]
         if valid_out:
             c_min, c_max = min(valid_out), max(valid_out)
@@ -330,15 +333,15 @@ class Oscilloscope(UIElement):
     def draw(self, screen, font_dict):
         pygame.draw.rect(screen, CONFIG["colors"]["osc_bg"], self.rect)
         pygame.draw.rect(screen, CONFIG["colors"]["border"], self.rect, 1)
-        
+
         # Grilla
         for i in range(1, 4):
             y = self.rect.y + (i * self.rect.height // 4)
             pygame.draw.line(screen, CONFIG["colors"]["osc_grid"], (self.rect.x, y), (self.rect.right, y))
-            
+
         self._draw_signal(screen, self.input_data, self.input_min, self.input_max, CONFIG["colors"]["osc_in"])
         self._draw_signal(screen, self.output_data, self.output_min, self.output_max, CONFIG["colors"]["osc_out"])
-        
+
         # Etiquetas
         f = font_dict['small']
         screen.blit(f.render("PWM Input", True, CONFIG["colors"]["osc_in"]), (self.rect.x + 5, self.rect.y + 5))
@@ -352,7 +355,7 @@ class Oscilloscope(UIElement):
         screen.blit(f.render(in_str, True, CONFIG["colors"]["osc_in"]), (self.rect.x + 5 + offset, self.rect.y + 5))
         screen.blit(f.render(out_str, True, CONFIG["colors"]["osc_out"]), (self.rect.x + 5 + offset, self.rect.y + 25))
 
-        
+
 class PAHMController:
     """Controlador principal de interfaz. Expone estados para el lazo de simulación."""
     def __init__(self, screen_w, screen_h):
@@ -361,23 +364,23 @@ class PAHMController:
             'title': pygame.font.Font(None, CONFIG["fonts"]["title_size"]),
             'small': pygame.font.Font(None, CONFIG["fonts"]["small_size"])
         }
-        
+
         self.panel_rect = pygame.Rect(
-            screen_w - CONFIG["layout"]["panel_width"], 0, 
+            screen_w - CONFIG["layout"]["panel_width"], 0,
             CONFIG["layout"]["panel_width"], screen_h
         )
-        
+
         self.step_counter = 0
         self.last_action = 0.0
-        
+
         # Modos incluyendo PID y RL
         modes = ["Off", "Step", "Sine", "Random", "Manual", "PID", "RL"]
-        
+
         # Construcción del Layout
         self.radio_group = RadioGroup(modes, default_idx=2)
         self.slider_pwm = Slider(0.0, 1.0, 0.0)
         self.slider_sp = Slider(CONFIG["physics"]["min_setpoint_deg"], CONFIG["physics"]["max_setpoint_deg"], 0.0, fmt="{:.1f}°")
-        
+
         self.toggle_wind = ToggleButton("Wind Off")
         self.wind_polar = WindPolarControl()
 
@@ -386,11 +389,11 @@ class PAHMController:
         # El WindProcess vive en el lazo (test_*), no aquí (SRP: la UI
         # expone intención, el lazo ejecuta el modelo).
         self.wind_pattern = RadioGroup(["Manu", "Calm", "Gust", "Sust", "Turb"])
-        
+
         # Ocultar elementos según el contexto se maneja en el update_logic
         g_space = CONFIG["layout"]["group_spacing"]
         i_space = CONFIG["layout"]["item_spacing"]
-        
+
         self.ui_tree = VBox([
             TextLabel("Control Panel", "title"),
             VBox([TextLabel("Mode:", "default"), self.radio_group], spacing=i_space),
@@ -399,7 +402,7 @@ class PAHMController:
             VBox([TextLabel("Wind Perturbation:", "default"), self.toggle_wind,
                   HBox([self.wind_polar, self.wind_pattern], spacing=g_space)], spacing=i_space)
         ], spacing=g_space)
-        
+
         # Posición inicial del layout
         pad = CONFIG["layout"]["padding"]
         self.ui_tree.set_pos(self.panel_rect.x + pad, pad)
@@ -421,7 +424,7 @@ class PAHMController:
     def wind_pattern_mode(self):
         """Mnemónico del patrón de viento seleccionado ("Manu","Calm",...)."""
         return self.wind_pattern.selected_text
-    
+
     def handle_event(self, event):
         self.ui_tree.handle_event(event)
 
@@ -432,12 +435,12 @@ class PAHMController:
 
     def get_action(self, rl_agent_action=0.0, pid_action=0.0):
         """
-        Calcula la acción según el modo. 
+        Calcula la acción según el modo.
         Acepta inyecciones del lazo principal para modos PID/RL.
         """
         self.step_counter += 1
         mode = self.current_mode
-        
+
         if mode == "Off": act = 0.0
         elif mode == "Step": act = 0.2
         elif mode == "Sine": act = 0.25 * (1 + np.sin(self.step_counter * 2 * np.pi / 150)) / 2
@@ -446,7 +449,7 @@ class PAHMController:
         elif mode == "PID": act = pid_action
         elif mode == "RL": act = rl_agent_action
         else: act = 0.0
-        
+
         # Saturación de seguridad
         self.last_action = np.clip(act, 0.0, 1.0)
         return self.last_action
@@ -454,7 +457,7 @@ class PAHMController:
     def draw(self, screen):
         # Fondo del panel
         pygame.draw.rect(screen, CONFIG["layout"]["panel_bg"], self.panel_rect)
-        pygame.draw.line(screen, CONFIG["colors"]["border"], 
+        pygame.draw.line(screen, CONFIG["colors"]["border"],
                          (self.panel_rect.x, 0), (self.panel_rect.x, self.panel_rect.height), 2)
-        
+
         self.ui_tree.draw(screen, self.font_dict)

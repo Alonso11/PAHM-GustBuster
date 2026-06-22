@@ -10,7 +10,12 @@ Extiende LearnedPAHMODE con:
   * Observación extendida [sin(theta), cos(theta), theta_dot, sin(e), cos(e)]
     donde e = theta - theta_ref.  Usar sin/cos evita discontinuidades en ±π.
   * Función de recompensa orientada a seguimiento de setpoint — FR-13.
-  * Inyección de perturbaciones WindProcess durante el entrenamiento — FR-12.
+  * Inyección de perturbaciones durante el entrenamiento — FR-12. Dos fuentes
+    intercambiables (Strategy):
+      - "process"     -> WindProcess (patrones analíticos provistos).
+      - "gmm_sampler" -> WindPerturbationSampler de la Etapa 2 (FR-11):
+        muestrea regímenes del GMM ajustado sobre τ̂_w y sintetiza una
+        secuencia temporalmente suave (proceso OU) por episodio.
   * Domain Randomization en reset() — FR-12.
 
 Decisiones de diseño:
@@ -19,6 +24,10 @@ Decisiones de diseño:
   - La escala de viento (max_wind_torque) se lee de config.json para mantener
     la configuración centralizada (NFR-1).
   - Los pesos de la recompensa son configurables externamente (NFR-1).
+  - La fuente de viento es una decisión de CONSTRUCCIÓN (wind_source), no de
+    episodio: mantiene PAHMRLEnv con una sola responsabilidad por instancia y
+    evita mezclar contratos distintos (mag/phi paso a paso vs. secuencia
+    pre-muestreada) dentro de un mismo reset().
 """
 
 import os
@@ -33,6 +42,27 @@ from typing import Optional
 sys.path.insert(0, os.path.dirname(__file__))
 from learned_pahm_ode import LearnedPAHMODE
 from wind_process import WindProcess
+
+# Consumidor de la Etapa 2 (FR-11). Import perezoso/opcional: el entorno debe
+# seguir funcionando con wind_source="process" aunque pahm_model/stage2 o sus
+# artefactos no estén disponibles (p. ej. checkouts parciales, CI ligero).
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+try:
+    from pahm_model.stage2.wind_sampler import (
+        WindPerturbationSampler,
+        to_wind_magnitude,
+    )
+    _STAGE2_AVAILABLE = True
+except ImportError:
+    _STAGE2_AVAILABLE = False
+
+_VALID_WIND_SOURCES = ("process", "gmm_sampler")
+
+# Artefactos por defecto del muestreador GMM (Etapa 2 — FR-11).
+_DEFAULT_GMM_PATH = os.path.join(_REPO_ROOT, "results", "stage2", "gmm", "gmm_k4.pkl")
+_DEFAULT_SCALER_PATH = os.path.join(_REPO_ROOT, "results", "stage2", "gmm", "scaler.npz")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Valores por defecto de la función de recompensa (sobreescribibles en config)
@@ -74,6 +104,10 @@ class PAHMRLEnv(gym.Env):
         reset_angle_deg: float = 120.0,
         use_wind: bool = True,
         wind_seed: Optional[int] = None,
+        wind_source: str = "process",
+        gmm_path: Optional[str] = None,
+        scaler_path: Optional[str] = None,
+        max_episode_len: int = 4000,
     ):
         """
         Args:
@@ -84,9 +118,35 @@ class PAHMRLEnv(gym.Env):
             dt:              Paso de integración [s].
             reset_angle_deg: Límite de terminación [°].
             use_wind:        Si True, inyecta viento durante los episodios.
-            wind_seed:       Semilla del WindProcess (None = no determinista).
+            wind_seed:       Semilla del generador de viento (None = no
+                             determinista). Aplica tanto a WindProcess como
+                             al WindPerturbationSampler.
+            wind_source:     "process" (WindProcess, default) o
+                             "gmm_sampler" (Etapa 2 — FR-11: regímenes
+                             muestreados del GMM ajustado sobre τ̂_w).
+            gmm_path:        Ruta al .pkl del GMMWindModel (Etapa 2). Si es
+                             None, usa results/stage2/gmm/gmm_k4.pkl.
+                             Solo se usa si wind_source="gmm_sampler".
+            scaler_path:     Ruta al scaler.npz asociado al GMM. Si es None,
+                             usa results/stage2/gmm/scaler.npz.
+            max_episode_len: Longitud máxima (en pasos) de la secuencia
+                             τ_w(t) pre-muestreada por episodio cuando
+                             wind_source="gmm_sampler". Debe cubrir el
+                             max_episode_steps usado en entrenamiento/eval.
         """
         super().__init__()
+
+        if wind_source not in _VALID_WIND_SOURCES:
+            raise ValueError(
+                f"wind_source debe ser uno de {_VALID_WIND_SOURCES}, "
+                f"recibido: {wind_source!r}"
+            )
+        if wind_source == "gmm_sampler" and not _STAGE2_AVAILABLE:
+            raise ImportError(
+                "wind_source='gmm_sampler' requiere pahm_model.stage2 "
+                "(wind_sampler.py, gmm_model.py). Verifique que el paquete "
+                "esté en el repositorio e instalado (scikit-learn)."
+            )
 
         # ── Cargar configuración ──────────────────────────────────────────────
         if config_path is None:
@@ -119,13 +179,36 @@ class PAHMRLEnv(gym.Env):
         )
         self.dt = dt
         self.reset_angle_deg = reset_angle_deg
+        self.max_wind_torque = max_wind_torque
 
         # ── Viento ────────────────────────────────────────────────────────────
+        # Strategy: "process" (WindProcess) o "gmm_sampler" (Etapa 2, FR-11).
+        # Ambas fuentes exponen un contrato común hacia step(): producir, paso
+        # a paso, (mag, phi) con mag normalizado en [0, 1].
         self.use_wind = use_wind
+        self.wind_source = wind_source
         self._wind_process: Optional[WindProcess] = None
+        self._wind_sampler: Optional["WindPerturbationSampler"] = None
         self._wind_seed = wind_seed
-        if use_wind and "wind_patterns" in self._cfg:
+        self._max_episode_len = int(max_episode_len)
+
+        if use_wind and wind_source == "process" and "wind_patterns" in self._cfg:
             self._wind_process = WindProcess(self._cfg["wind_patterns"], seed=wind_seed)
+        elif use_wind and wind_source == "gmm_sampler":
+            gmm_path = gmm_path or _DEFAULT_GMM_PATH
+            scaler_path = scaler_path or _DEFAULT_SCALER_PATH
+            self._wind_sampler = WindPerturbationSampler.from_artifacts(
+                gmm_path=gmm_path,
+                scaler_path=scaler_path,
+                fs=1.0 / dt,
+                seed=wind_seed if wind_seed is not None else 0,
+            )
+
+        # Buffer de la secuencia τ_w(t) pre-muestreada del episodio actual
+        # (solo se usa con wind_source="gmm_sampler"; ver _draw_gmm_episode).
+        self._wind_mag_seq: Optional[np.ndarray] = None
+        self._wind_phi_episode: float = 0.0
+        self._wind_step_idx: int = 0
 
         # ── Setpoint ──────────────────────────────────────────────────────────
         self.theta_ref: float = 0.0  # [rad] — se fija en reset()
@@ -161,7 +244,8 @@ class PAHMRLEnv(gym.Env):
             "randomize" (bool)     — Domain Randomization en estado y setpoint.
             "theta_ref" (float)    — Setpoint explícito [rad].
             "initial_state" (list) — Estado inicial explícito [theta, theta_dot].
-            "wind_pattern" (str)   — Patrón de viento: calm | gust | sustained | turbulent.
+            "wind_pattern" (str)   — Patrón de viento (solo wind_source="process"):
+                                     calm | gust | sustained | turbulent.
         """
         options = options or {}
 
@@ -183,6 +267,9 @@ class PAHMRLEnv(gym.Env):
             pattern = options.get("wind_pattern", "calm")
             self._wind_process.set_pattern(pattern)
             self._wind_active = pattern != "calm"
+        elif self._wind_sampler is not None:
+            self._draw_gmm_episode()
+            self._wind_active = True
         else:
             self._wind_active = False
 
@@ -196,6 +283,9 @@ class PAHMRLEnv(gym.Env):
         # Actualizar viento antes del paso
         if self._wind_process is not None and self._wind_active:
             mag, phi = self._wind_process.step(self.dt)
+            self._base.set_wind(active=True, mag=mag, angle=phi)
+        elif self._wind_sampler is not None and self._wind_active:
+            mag, phi = self._next_gmm_wind_sample()
             self._base.set_wind(active=True, mag=mag, angle=phi)
         else:
             self._base.set_wind(active=False, mag=0.0, angle=0.0)
@@ -219,6 +309,42 @@ class PAHMRLEnv(gym.Env):
 
     def close(self):
         self._base.close()
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Helpers privados — fuente de viento Etapa 2 (gmm_sampler, FR-11)
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def _draw_gmm_episode(self) -> None:
+        """Pre-muestrea una secuencia τ_w(t) del WindPerturbationSampler.
+
+        Se muestrea UNA secuencia completa (un régimen GMM, suave vía proceso
+        OU) por episodio en lugar de un componente por paso, para que la
+        perturbación sea temporalmente coherente — igual que un patrón real
+        de WindProcess es coherente dentro de un episodio.
+        """
+        tau, _ = self._wind_sampler.sample(
+            n=1, length=self._max_episode_len, return_labels=True
+        )
+        mag = to_wind_magnitude(tau[0], self.max_wind_torque)
+        self._wind_mag_seq = mag.astype(np.float32)
+        # Dirección fija por episodio (consistente con phi_deg=0 en los
+        # patrones analíticos de config.json; el signo de tau ya está
+        # absorbido por to_wind_magnitude/abs()).
+        self._wind_phi_episode = 0.0
+        self._wind_step_idx = 0
+
+    def _next_gmm_wind_sample(self) -> tuple:
+        """Devuelve (mag, phi) del siguiente paso de la secuencia GMM.
+
+        Si el episodio supera la longitud pre-muestreada (max_episode_len),
+        se re-muestrea una nueva secuencia para no quedarse sin datos —
+        debería ser infrecuente si max_episode_len cubre max_episode_steps.
+        """
+        if self._wind_step_idx >= len(self._wind_mag_seq):
+            self._draw_gmm_episode()
+        mag = float(self._wind_mag_seq[self._wind_step_idx])
+        self._wind_step_idx += 1
+        return mag, self._wind_phi_episode
 
     # ─────────────────────────────────────────────────────────────────────────
     # Helpers privados

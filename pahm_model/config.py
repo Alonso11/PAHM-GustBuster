@@ -56,6 +56,8 @@ class ModelConfig:
     window_size: int = 100
     use_residual: bool = False
     freeze_physics: bool = True
+    tbptt_window: int = 0
+    physics_checkpoint: str | None = None
     device: str = "auto"
 
 
@@ -67,6 +69,7 @@ class TrainingConfig:
     num_epochs: int = 100
     warmup_epochs: int = 20
     patience: int = 15
+    grad_clip_max_norm: float = 1.0
 
 
 @dataclass
@@ -74,6 +77,11 @@ class LossConfig:
     """Regularized loss weights."""
     lambda_1: float = 1.0
     lambda_2: float = 0.01
+    lambda_sup: float = 0.0          # peso de la supervisión sintética (0 = off)
+    n_synthetic: int = 64            # nº total de trayectorias sintéticas (se reparte por longitud)
+    synthetic_seq_lens: list = field(default_factory=lambda: [600])  # longitudes a entrenar
+    synthetic_pretrain_steps: int = 0  # pasos de pre-entrenamiento supervisado (0 = off)
+    synthetic_pretrain_lr: float = 3e-3
 
 
 @dataclass
@@ -129,6 +137,8 @@ def load_config(path=None):
         window_size=raw.get("window_size", cfg.model.window_size),
         use_residual=raw.get("use_residual", cfg.model.use_residual),
         freeze_physics=raw.get("freeze_physics", cfg.model.freeze_physics),
+        tbptt_window=raw.get("tbptt_window", cfg.model.tbptt_window),
+        physics_checkpoint=raw.get("physics_checkpoint", cfg.model.physics_checkpoint),
         device=resolve_device(raw.get("device", cfg.model.device)),
     )
 
@@ -138,11 +148,20 @@ def load_config(path=None):
         num_epochs=raw.get("num_epochs", cfg.training.num_epochs),
         warmup_epochs=raw.get("warmup_epochs", cfg.training.warmup_epochs),
         patience=raw.get("patience", cfg.training.patience),
+        grad_clip_max_norm=raw.get("grad_clip_max_norm", cfg.training.grad_clip_max_norm),
     )
 
     cfg.loss = LossConfig(
         lambda_1=raw.get("lambda_1", cfg.loss.lambda_1),
         lambda_2=raw.get("lambda_2", cfg.loss.lambda_2),
+        lambda_sup=raw.get("lambda_sup", cfg.loss.lambda_sup),
+        n_synthetic=raw.get("n_synthetic", cfg.loss.n_synthetic),
+        synthetic_seq_lens=raw.get(
+            "synthetic_seq_lens",
+            [raw["synthetic_seq_len"]] if "synthetic_seq_len" in raw
+            else cfg.loss.synthetic_seq_lens),
+        synthetic_pretrain_steps=raw.get("synthetic_pretrain_steps", cfg.loss.synthetic_pretrain_steps),
+        synthetic_pretrain_lr=raw.get("synthetic_pretrain_lr", cfg.loss.synthetic_pretrain_lr),
     )
 
     cfg.ode = ODEConfig(

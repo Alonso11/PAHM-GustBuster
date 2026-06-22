@@ -24,6 +24,7 @@ if _PAHM_MODEL_DIR not in sys.path:
 # Shared fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture(scope="session")
 def repo_root() -> str:
     """Absolute path to the repository root (where this conftest lives)."""

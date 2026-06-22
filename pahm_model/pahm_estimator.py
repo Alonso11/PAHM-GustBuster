@@ -126,7 +126,10 @@ class PAHMEstimatorModel(nn.Module):
                 loaded[name] = float(torch.exp(state[key]).item())
         _logger.info(
             "Física calibrada cargada de %s: α=%.2f β=%.3f γ=%.2f",
-            checkpoint_path, loaded['log_alpha'], loaded['log_beta'], loaded['log_gamma']
+            checkpoint_path,
+            loaded["log_alpha"],
+            loaded["log_beta"],
+            loaded["log_gamma"],
         )
 
     @staticmethod

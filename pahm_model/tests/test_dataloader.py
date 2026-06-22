@@ -8,9 +8,6 @@ Covers the three behaviors flagged as critical by the L2.5 audit:
     cleanup from Tanda 2).
 """
 
-import os
-import sys
-
 import numpy as np
 import pytest
 import torch
@@ -23,6 +20,7 @@ from dataloader import PAHMDataset, get_dataloaders, collate_fn
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def tiny_dataset(tmp_path):
@@ -47,13 +45,16 @@ def tiny_dataset(tmp_path):
 # 1. Angle normalization endpoints
 # ---------------------------------------------------------------------------
 
+
 class TestAngleNormalization:
     """``PAHMDataset.norm`` maps [-120°, 120°] → [-1, 1] linearly."""
 
     def test_slope_and_intercept(self, tiny_dataset):
         ds = tiny_dataset
         assert ds.angle_norm_slope == pytest.approx(2.0 / 240.0)
-        assert ds.angle_norm_intercept == pytest.approx(1.0 - ds.angle_norm_slope * 120.0)
+        assert ds.angle_norm_intercept == pytest.approx(
+            1.0 - ds.angle_norm_slope * 120.0
+        )
 
     def test_upper_bound_maps_to_one(self, tiny_dataset):
         ds = tiny_dataset
@@ -71,6 +72,7 @@ class TestAngleNormalization:
 # ---------------------------------------------------------------------------
 # 2. Prepadding
 # ---------------------------------------------------------------------------
+
 
 class TestPrepadding:
     """1500 zeros are prepended to both PWM and angle sequences."""
@@ -93,6 +95,7 @@ class TestPrepadding:
 # ---------------------------------------------------------------------------
 # 3. get_dataloaders produces consistent splits
 # ---------------------------------------------------------------------------
+
 
 class TestGetDataloaders:
     """``get_dataloaders`` partitions the dataset without dropping rows."""
@@ -136,6 +139,7 @@ class TestGetDataloaders:
 # ---------------------------------------------------------------------------
 # 4. collate_fn padding
 # ---------------------------------------------------------------------------
+
 
 class TestCollateFn:
     """``collate_fn`` pads sequences to the same length and returns lengths."""

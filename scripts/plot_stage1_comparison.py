@@ -48,8 +48,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "pahm_model"))
 
-from pahm_fast import PAHMFastModel
-from pahm_estimator import PAHMEstimatorModel
+from pahm_fast import PAHMFastModel  # noqa: E402
+from pahm_estimator import PAHMEstimatorModel  # noqa: E402
 
 DATA_DIR = ROOT / "data" / "data"
 SPLITS_PATH = ROOT / "results" / "stage1" / "splits.json"
@@ -89,10 +89,13 @@ def _load_trajectory(file_name: str) -> tuple[np.ndarray, np.ndarray]:
 
     pwm = np.concatenate((PREPADDING, pwm_raw)).reshape(-1, 1).astype(np.float32)
     angle_norm = (
-        np.concatenate((PREPADDING, angle_deg))
-        * ANGLE_NORM_SLOPE
-        + ANGLE_NORM_INTERCEPT
-    ).reshape(-1, 1).astype(np.float32)
+        (
+            np.concatenate((PREPADDING, angle_deg)) * ANGLE_NORM_SLOPE
+            + ANGLE_NORM_INTERCEPT
+        )
+        .reshape(-1, 1)
+        .astype(np.float32)
+    )
     return pwm, angle_norm
 
 
@@ -104,7 +107,9 @@ def _build_pahm_fast(physics_ckpt: Path, device: str) -> PAHMFastModel:
     return model
 
 
-def _build_estimator(stage1_ckpt: Path, physics_ckpt: Path, device: str) -> PAHMEstimatorModel:
+def _build_estimator(
+    stage1_ckpt: Path, physics_ckpt: Path, device: str
+) -> PAHMEstimatorModel:
     model = PAHMEstimatorModel(
         dt=DT,
         hidden_size=64,
@@ -123,26 +128,28 @@ def _build_estimator(stage1_ckpt: Path, physics_ckpt: Path, device: str) -> PAHM
     return model
 
 
-def _rollout_pahm_fast(model: PAHMFastModel, pwm: np.ndarray, angle_norm: np.ndarray,
-                       device: str) -> np.ndarray:
+def _rollout_pahm_fast(
+    model: PAHMFastModel, pwm: np.ndarray, angle_norm: np.ndarray, device: str
+) -> np.ndarray:
     seq_len = pwm.shape[0]
     u = torch.tensor(pwm, dtype=torch.float32).unsqueeze(0).to(device)
-    init_state = torch.tensor(
-        [[float(angle_norm[0, 0]), 0.0]], dtype=torch.float32
-    ).to(device)
+    init_state = torch.tensor([[float(angle_norm[0, 0]), 0.0]], dtype=torch.float32).to(
+        device
+    )
     t = torch.linspace(0.0, (seq_len - 1) * DT, seq_len, device=device)
     with torch.no_grad():
         pred = model(t, u, initial_state=init_state)
     return pred[0, :, 0].cpu().numpy()
 
 
-def _rollout_estimator(model: PAHMEstimatorModel, pwm: np.ndarray, angle_norm: np.ndarray,
-                       device: str) -> np.ndarray:
+def _rollout_estimator(
+    model: PAHMEstimatorModel, pwm: np.ndarray, angle_norm: np.ndarray, device: str
+) -> np.ndarray:
     seq_len = pwm.shape[0]
     u = torch.tensor(pwm, dtype=torch.float32).unsqueeze(0).to(device)
-    init_state = torch.tensor(
-        [[float(angle_norm[0, 0]), 0.0]], dtype=torch.float32
-    ).to(device)
+    init_state = torch.tensor([[float(angle_norm[0, 0]), 0.0]], dtype=torch.float32).to(
+        device
+    )
     t = torch.linspace(0.0, (seq_len - 1) * DT, seq_len, device=device)
     with torch.no_grad():
         pred = model(t, u, initial_state=init_state)
@@ -167,8 +174,14 @@ def _plot(panels: list[dict], trajectory_name: str, output: Path) -> None:
 
     for ax, p in zip(axes, panels):
         ax.plot(time_s, angle_deg_gt, color="black", lw=1.0, label="θ real")
-        ax.plot(time_s, p["pred_deg"], color=p["color"], lw=1.0, alpha=0.85,
-                label=p["label"])
+        ax.plot(
+            time_s,
+            p["pred_deg"],
+            color=p["color"],
+            lw=1.0,
+            alpha=0.85,
+            label=p["label"],
+        )
         ax.set_ylim(ymin, ymax)
         ax.set_xlabel("tiempo (s)")
         ax.set_title(
@@ -196,14 +209,22 @@ def _parse_args() -> argparse.Namespace:
         description="Plot honest 3-panel Stage 1 comparison (same test trajectory, same scale).",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    ap.add_argument("--trajectory", default=DEFAULT_TRAJECTORY,
-                    help="Test-split CSV trajectory to plot.")
-    ap.add_argument("--physics-checkpoint", default=DEFAULT_PHYSICS_CKPT,
-                    help="Calibrated physics + residual baseline checkpoint.")
-    ap.add_argument("--stage1-checkpoint", default=DEFAULT_STAGE1_CKPT,
-                    help="Stage 1 wind-estimator checkpoint.")
-    ap.add_argument("--output", default=DEFAULT_OUTPUT,
-                    help="Output PNG path.")
+    ap.add_argument(
+        "--trajectory",
+        default=DEFAULT_TRAJECTORY,
+        help="Test-split CSV trajectory to plot.",
+    )
+    ap.add_argument(
+        "--physics-checkpoint",
+        default=DEFAULT_PHYSICS_CKPT,
+        help="Calibrated physics + residual baseline checkpoint.",
+    )
+    ap.add_argument(
+        "--stage1-checkpoint",
+        default=DEFAULT_STAGE1_CKPT,
+        help="Stage 1 wind-estimator checkpoint.",
+    )
+    ap.add_argument("--output", default=DEFAULT_OUTPUT, help="Output PNG path.")
     ap.add_argument("--device", default="cpu", help="torch device.")
     return ap.parse_args()
 
@@ -240,8 +261,14 @@ def main() -> None:
         mse = _mse_norm(pred[1:], target[1:])
         rmse = float(np.sqrt(mse) * DEG_PER_NORM)
         return dict(
-            letter=letter, name=name, label=f"θ̂ ({name})", color=color,
-            pred_deg=_deg_from_norm(pred), target=target, mse_norm=mse, rmse_deg=rmse,
+            letter=letter,
+            name=name,
+            label=f"θ̂ ({name})",
+            color=color,
+            pred_deg=_deg_from_norm(pred),
+            target=target,
+            mse_norm=mse,
+            rmse_deg=rmse,
         )
 
     panels = [
@@ -254,11 +281,11 @@ def main() -> None:
 
     rel = os.path.relpath(output, ROOT)
     print(f"Figura escrita en: {rel}")
-    print(
-        f"{'panel':<7} {'config':<22} {'MSE_norm':>10} {'RMSE_deg':>10}"
-    )
+    print(f"{'panel':<7} {'config':<22} {'MSE_norm':>10} {'RMSE_deg':>10}")
     for p in panels:
-        print(f"({p['letter']})    {p['name']:<22} {p['mse_norm']:>10.4f} {p['rmse_deg']:>10.2f}")
+        print(
+            f"({p['letter']})    {p['name']:<22} {p['mse_norm']:>10.4f} {p['rmse_deg']:>10.2f}"
+        )
     print(f"Trayectoria: {args.trajectory}  (split TEST → sin fuga train/test)")
 
 

@@ -50,7 +50,9 @@ class TestAngleNormalization:
     def test_slope_and_intercept(self, tiny_dataset):
         ds = tiny_dataset
         assert ds.angle_norm_slope == pytest.approx(2.0 / 240.0)
-        assert ds.angle_norm_intercept == pytest.approx(1.0 - ds.angle_norm_slope * 120.0)
+        assert ds.angle_norm_intercept == pytest.approx(
+            1.0 - ds.angle_norm_slope * 120.0
+        )
 
     def test_upper_bound_maps_to_one(self, tiny_dataset):
         ds = tiny_dataset

@@ -1,24 +1,103 @@
-data/
-__pycache__/
-*.pyc
+# ============================================================
+# .gitignore — RL Atari Assault / Proyecto 2
+# ============================================================
+# REGLA GENERAL:
+#   - Código fuente      → Sí se sube
+#   - Modelos entrenados → Sí se suben (flujo Colab → GitHub → PC)
+#                         (los .pth/.pt ya comprometidos se mantienen tracked)
+#   - Dependencias       → No se suben (.venv, __pycache__)
+#   - Logs voluminosos   → No se suben (tensorboard, wandb)
+# Directorios de datos externos → No se suben
+# ============================================================
+
+# ------------------------------------------------------------
+# Entorno virtual de Python
+# ------------------------------------------------------------
 .venv/
+venv/
+env/
+ENV/
+.env/
+
+# ------------------------------------------------------------
+# Python compilado
+# ------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ------------------------------------------------------------
+# Jupyter
+# ------------------------------------------------------------
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ------------------------------------------------------------
+# Weights & Biases (logs locales, no subir)
+# ------------------------------------------------------------
+wandb/
+
+# ------------------------------------------------------------
+# TensorBoard (logs voluminosos, no subir)
+# ------------------------------------------------------------
+logs/tensorboard/
+*.tfevents.*
+
+# ------------------------------------------------------------
+# Variables de entorno y secretos
+# ------------------------------------------------------------
+.env
+.envrc
+*.secret
+secrets.yaml
+
+# ------------------------------------------------------------
+# Sistema operativo
+# ------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+Desktop.ini
+
+# ------------------------------------------------------------
+# IDEs y editores
+# ------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ------------------------------------------------------------
+# Videos generados (pueden ser muy pesados)
+# ------------------------------------------------------------
+videos/*.mp4
+videos/*.avi
+videos/*.gif
+
+# ------------------------------------------------------------
+# Datos externos y artefactos regenerables (Etapa 1/2)
+# ------------------------------------------------------------
+data/
+datos/
+Datos.zip
+
+# Plots y arrays regenerables por los scripts de evaluación
 results/**/*.png
-results/**/*.pt
-results/**/*.pth
+results/**/*.npz
 results/**/*.npy
 results/stage1/eda/*/
 results/stage1/baselines/plots/
 results/stage1/baselines/predictions/
 results/stage1/residuals/plots/
 results/stage1/residuals/arrays/
-*.egg-info/
-Datos.zip
-datos/
-data/
-
-# ── Resultados generados (regenerables con scripts) ──────────────────────────
-results/stage2/wind_signals/*.npz
 results/stage1/synthetic/
-
-# ── W&B logs locales ─────────────────────────────────────────────────────────
-wandb/
+results/stage2/wind_signals/*.npz

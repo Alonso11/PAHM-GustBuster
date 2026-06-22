@@ -15,6 +15,7 @@ import os
 import sys
 
 import matplotlib
+
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
@@ -61,9 +62,7 @@ class TrajectoryRunner:
 
         u_tensor = torch.tensor(pwm_array, dtype=torch.float32).view(1, -1, 1)
 
-        initial_state = torch.tensor(
-            [[angle_array_deg[0], 0.0]], dtype=torch.float32
-        )
+        initial_state = torch.tensor([[angle_array_deg[0], 0.0]], dtype=torch.float32)
 
         t = torch.linspace(0, (seq_len - 1) * self.dt, seq_len)
 
@@ -87,15 +86,17 @@ class BaselineReporter:
         self.results = []
 
     def add(self, fname, split, mse, theta_pred_deg, theta_gt_deg, t_array):
-        self.results.append({
-            "file": fname,
-            "split": split,
-            "mse": mse,
-            "pred_path": f"pred_{fname.replace('.csv', '.npy')}",
-            "t_array": t_array,
-            "theta_pred_deg": theta_pred_deg,
-            "theta_gt_deg": theta_gt_deg,
-        })
+        self.results.append(
+            {
+                "file": fname,
+                "split": split,
+                "mse": mse,
+                "pred_path": f"pred_{fname.replace('.csv', '.npy')}",
+                "t_array": t_array,
+                "theta_pred_deg": theta_pred_deg,
+                "theta_gt_deg": theta_gt_deg,
+            }
+        )
 
     def save_predictions(self):
         """Save per-trajectory prediction arrays."""
@@ -113,7 +114,9 @@ class BaselineReporter:
 
         t = rec["t_array"]
         axes[0].plot(t, rec["theta_gt_deg"], label="Ground truth", linewidth=0.6)
-        axes[0].plot(t, rec["theta_pred_deg"], label="ODE prediction", linewidth=0.6, alpha=0.8)
+        axes[0].plot(
+            t, rec["theta_pred_deg"], label="ODE prediction", linewidth=0.6, alpha=0.8
+        )
         axes[0].set_ylabel(r"$\theta$ (deg)")
         axes[0].set_title(f"{rec['file']} [{rec['split']}] — MSE={rec['mse']:.2f}")
         axes[0].legend(fontsize=8)
@@ -138,12 +141,15 @@ class BaselineReporter:
         summary = {
             "model": "PAHMFastModel (pure ODE, no residual)",
             "dt": self.results[0]["t_array"][1] - self.results[0]["t_array"][0]
-                  if len(self.results[0]["t_array"]) > 1 else 0.02,
+            if len(self.results[0]["t_array"]) > 1
+            else 0.02,
             "results": [
                 {"file": r["file"], "split": r["split"], "mse": round(r["mse"], 4)}
                 for r in self.results
             ],
-            "total_mse": round(sum(r["mse"] for r in self.results) / len(self.results), 4),
+            "total_mse": round(
+                sum(r["mse"] for r in self.results) / len(self.results), 4
+            ),
         }
         path = os.path.join(self.output_dir, "baseline_ode_pure.json")
         with open(path, "w") as f:
@@ -181,12 +187,19 @@ def _parse_args() -> argparse.Namespace:
         description="Open-loop pure-ODE baseline runner (no residual, no wind).",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument("--data-dir", default=DATA_DIR,
-                        help="Dataset directory containing the CSV files.")
-    parser.add_argument("--splits", default=SPLITS_PATH,
-                        help="Path to the splits.json file.")
-    parser.add_argument("--output-dir", default=OUTPUT_DIR,
-                        help="Directory for baseline report, plots and JSON.")
+    parser.add_argument(
+        "--data-dir",
+        default=DATA_DIR,
+        help="Dataset directory containing the CSV files.",
+    )
+    parser.add_argument(
+        "--splits", default=SPLITS_PATH, help="Path to the splits.json file."
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=OUTPUT_DIR,
+        help="Directory for baseline report, plots and JSON.",
+    )
     return parser.parse_args()
 
 

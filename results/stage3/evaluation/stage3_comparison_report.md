@@ -3,12 +3,28 @@
 ## Protocolo
 
 - Algoritmo: `PPO`.
+- Fuente de viento: `process`.
 - Episodios por caso: 3.
 - Pasos maximos por episodio: 500.
 - Setpoints evaluados [deg]: [-30.0, 0.0, 30.0].
-- Patrones de viento: calm, gust, sustained, turbulent.
+- Escenarios de viento: calm, gust, sustained, turbulent.
 - Criterio de asentamiento: error absoluto <= 5.0 deg durante 50 pasos consecutivos.
-- Tiempo total de evaluacion: 28.0 s.
+- Tiempo total de evaluacion: 40.5 s.
+
+Comando reproducible:
+
+```bash
+SDL_VIDEODRIVER=dummy uv run python gym_wrapper/evaluate_rl.py \
+  --wind-source process \
+  --ode-model pahm_model/pahm_ode_v4_best.pth \
+  --config gym_wrapper/config.json \
+  --naive-model results/stage3/final_naive.zip \
+  --robust-model results/stage3/final_robust.zip \
+  --theta-refs-deg=-30,0,30 \
+  --episodes-per-case 3 \
+  --max-steps 500 \
+  --out-dir results/stage3/evaluation
+```
 
 ## Resultado global
 

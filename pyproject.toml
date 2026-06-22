@@ -28,3 +28,22 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.15.16",
 ]
+
+[tool.pytest.ini_options]
+# Los tests viven en pahm_model/tests/; los scripts/ son CLIs y se validan
+# con smoke tests colocados también en pahm_model/tests/ cuando aplique.
+testpaths = ["pahm_model/tests"]
+# -ra resume al final qué tests pasaron/fallaron/skiperaron por sección.
+addopts = "-ra"
+# Marcadores personalizados: `integration` (tests que cargan checkpoints o
+#写了 archivos), `slow` (tests > 10 s aprox.).  Usar `-m "not slow"` para
+# correr solo los rápidos.
+markers = [
+    "integration: tests que cargan checkpoints reales o escriben archivos",
+    "slow: tests que tardan >10s aprox (p. ej. PPO en test_rl_env.py)",
+]
+# Filtrado de warnings de terceros que no aportan al diagnóstico.
+filterwarnings = [
+    "ignore::DeprecationWarning:torch.jit._script",
+    "ignore::UserWarning:pygame.pkgdata",
+]

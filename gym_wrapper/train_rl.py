@@ -104,6 +104,7 @@ def make_env(
     gmm_path: str | None = None,
     scaler_path: str | None = None,
     max_episode_len: int = 4000,
+    include_cluster_obs: bool = False,
 ):
     """Crea una instancia del entorno envuelta en Monitor.
 
@@ -111,6 +112,10 @@ def make_env(
         "process"     -> WindProcess, patrones analíticos (default).
         "gmm_sampler" -> WindPerturbationSampler de la Etapa 2 (FR-11):
                          regímenes muestreados del GMM sobre τ̂_w.
+    include_cluster_obs:
+        Si True (y wind_source="gmm_sampler"), añade el one-hot del cluster
+        GMM a la observación del agente (5+K-dim). Default False para
+        preservar compatibilidad por defecto con checkpoints .zip 5-dim.
     """
 
     def _init():
@@ -124,6 +129,7 @@ def make_env(
             gmm_path=gmm_path,
             scaler_path=scaler_path,
             max_episode_len=max_episode_len,
+            include_cluster_obs=include_cluster_obs,
         )
         env = Monitor(env)
         return env
@@ -217,6 +223,19 @@ def parse_args():
         "Solo aplica con --wind_source gmm_sampler.",
     )
     p.add_argument(
+        "--no_cluster_obs", action="store_true",
+        help=(
+            "No añadir el one-hot del cluster GMM a la observación del "
+            "agente (deja la obs 5-dim; solo aplica con "
+            "--wind_source gmm_sampler). Por defecto, cuando "
+            "--wind_source=gmm_sampler, el cluster del régimen muestreado "
+            "se expone al agente (obs 5+K) para cerrar FR-11/L3.3: la "
+            "representación no supervisada de Etapa 2 es consumida tanto "
+            "por la dinámica como por la política. Use este flag sólo si "
+            "quiere reutilizar un checkpoint .zip 5-dim existente."
+        ),
+    )
+    p.add_argument(
         "--config",
         default=os.path.join(os.path.dirname(__file__), "config.json"),
         help="Ruta al config.json del entorno (visual / reward / wind_patterns).",
@@ -239,6 +258,11 @@ def main():
     # ── Configuración y rutas ─────────────────────────────────────────────────
     use_wind = args.variant == "robust"
     wind_source = args.wind_source if use_wind else "process"
+    # Por defecto el agente ve el cluster del régimen GMM (cierre FR-11/L3.3);
+    # --no_cluster_obs desactiva para reutilizar checkpoints 5-dim.
+    include_cluster_obs = (
+        use_wind and wind_source == "gmm_sampler" and not args.no_cluster_obs
+    )
     timestamp = int(time.time())
     src_tag = f"_{wind_source}" if use_wind else ""
     run_name = args.run_name or f"pahm_{args.variant}{src_tag}_{args.algo}_{timestamp}"
@@ -268,6 +292,11 @@ def main():
         )
     print(f"📁  Salida: {out_dir}")
     print(f"🔢  Pasos totales: {args.total_timesteps:,}  |  Entornos: {args.n_envs}")
+    if use_wind and wind_source == "gmm_sampler":
+        print(
+            f"🧭  cluster-obs: {include_cluster_obs} "
+            f"({'5+K' if include_cluster_obs else '5-dim retrocompat'})"
+        )
 
     # ── Hiperparámetros por algoritmo (L5.1: leídos de stage3_config.json) ────
     AlgoClass = ALGO_MAP[args.algo]
@@ -314,6 +343,7 @@ def main():
                     "seed": args.seed,
                     "use_wind": use_wind,
                     "wind_source": wind_source,
+                    "include_cluster_obs": include_cluster_obs,
                     "stage3_config": args.stage3_config,
                     "hparams": vars(hp),
                 },
@@ -339,6 +369,7 @@ def main():
             gmm_path=gmm_path,
             scaler_path=scaler_path,
             max_episode_len=stage3_cfg.max_episode_len,
+            include_cluster_obs=include_cluster_obs,
         )
         for i in range(args.n_envs)
     ]
@@ -368,6 +399,7 @@ def main():
             gmm_path=gmm_path,
             scaler_path=scaler_path,
             max_episode_len=stage3_cfg.max_episode_len,
+            include_cluster_obs=include_cluster_obs,
         )
         return Monitor(env)
 
@@ -418,6 +450,7 @@ def main():
         "seed": args.seed,
         "use_wind": use_wind,
         "wind_source": wind_source,
+        "include_cluster_obs": include_cluster_obs,
         "stage3_config": os.path.abspath(args.stage3_config),
         "hparams": vars(hp),
         "elapsed_s": elapsed,

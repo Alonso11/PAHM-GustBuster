@@ -16,6 +16,10 @@ Extiende LearnedPAHMODE con:
       - "gmm_sampler" -> WindPerturbationSampler de la Etapa 2 (FR-11):
         muestrea regímenes del GMM ajustado sobre τ̂_w y sintetiza una
         secuencia temporalmente suave (proceso OU) por episodio.
+  * Opcionalmente, el identificador del régimen GMM (one-hot del cluster)
+    se añade a la observación del agente cuando ``include_cluster_obs=True``
+    y ``wind_source="gmm_sampler"``: así la representación no supervisada
+    de la Etapa 2 es consumida por la política, no sólo por la dinámica.
   * Domain Randomization en reset() — FR-12.
 
 Decisiones de diseño:
@@ -82,8 +86,13 @@ _SETPOINT_RANGE_DEG = (-60.0, 60.0)
 class PAHMRLEnv(gym.Env):
     """Entorno RL para seguimiento de ángulo en el PAHM con viento.
 
-    Observación (5-dim):
+    Observación (5-dim, por defecto):
         [sin(theta), cos(theta), theta_dot, sin(error), cos(error)]
+
+    Observación extendida (5+K-dim, sólo si ``include_cluster_obs=True`` y
+    ``wind_source="gmm_sampler"``):
+        [sin(theta), cos(theta), theta_dot, sin(error), cos(error),
+         one_hot(cluster_GMM)]
 
     Acción (1-dim):
         [PWM] en [0, 1]
@@ -107,6 +116,7 @@ class PAHMRLEnv(gym.Env):
         gmm_path: str | None = None,
         scaler_path: str | None = None,
         max_episode_len: int = 4000,
+        include_cluster_obs: bool = False,
     ):
         """
         Args:
@@ -132,6 +142,16 @@ class PAHMRLEnv(gym.Env):
                              τ_w(t) pre-muestreada por episodio cuando
                              wind_source="gmm_sampler". Debe cubrir el
                              max_episode_steps usado en entrenamiento/eval.
+            include_cluster_obs: Si True y wind_source="gmm_sampler", añade
+                             el identificador one-hot del cluster GMM a la
+                             observación del agente (5+K-dim). Cierra el
+                             eslabón Etapa 2 -> Etapa 3 en el sentido de la
+                             rúbrica FR-11/L3.3: la representación no
+                             supervisada es consumida no sólo por la
+                             dinámica, sino también por la política.
+                             Default False: preserva la obs 5-dim y la
+                             compatibilidad con los checkpoints .zip ya
+                             entrenados.
         """
         super().__init__()
 
@@ -190,6 +210,10 @@ class PAHMRLEnv(gym.Env):
         self._wind_sampler: WindPerturbationSampler | None = None
         self._wind_seed = wind_seed
         self._max_episode_len = int(max_episode_len)
+        # Cluster GMM del episodio actual (one-hot en la obs si activo).
+        self._include_cluster_obs = bool(include_cluster_obs)
+        self._n_clusters: int = 0
+        self._cluster_label: int = 0
 
         if use_wind and wind_source == "process" and "wind_patterns" in self._cfg:
             self._wind_process = WindProcess(self._cfg["wind_patterns"], seed=wind_seed)
@@ -202,6 +226,12 @@ class PAHMRLEnv(gym.Env):
                 fs=1.0 / dt,
                 seed=wind_seed if wind_seed is not None else 0,
             )
+            # K del GMM cargado, para dimensionar el one-hot de la obs.
+            # getattr cubre el duck-typing del sampler (GMMWindModel o
+            # cualquier objeto con ``n_components``).
+            self._n_clusters = int(
+                getattr(self._wind_sampler._gmm, "n_components", 0)
+            )
 
         # Buffer de la secuencia τ_w(t) pre-muestreada del episodio actual
         # (solo se usa con wind_source="gmm_sampler"; ver _draw_gmm_episode).
@@ -213,14 +243,24 @@ class PAHMRLEnv(gym.Env):
         self.theta_ref: float = 0.0  # [rad] — se fija en reset()
 
         # ── Espacios Gym ──────────────────────────────────────────────────────
-        # Observación: [sin(θ), cos(θ), θ̇, sin(e), cos(e)]
+        # Observación base: [sin(θ), cos(θ), θ̇, sin(e), cos(e)]
         # θ̇ puede superar ±10 rad/s bajo perturbaciones fuertes de viento;
         # se usa ±20 para cubrir el rango físico real de la planta.
-        self.observation_space = spaces.Box(
-            low=np.array([-1.0, -1.0, -20.0, -1.0, -1.0], dtype=np.float32),
-            high=np.array([ 1.0,  1.0,  20.0,  1.0,  1.0], dtype=np.float32),
-            dtype=np.float32,
-        )
+        base_low = np.array([-1.0, -1.0, -20.0, -1.0, -1.0], dtype=np.float32)
+        base_high = np.array([ 1.0,  1.0,  20.0,  1.0,  1.0], dtype=np.float32)
+
+        # Si se pidió cluster-obs y hay sampler GMM con K>0, la observación
+        # crece a 5 + K con el one-hot del cluster ∈ {0,1}^K. Esto extiende
+        # el contrato sin romper el camino 5-dim (include_cluster_obs=False).
+        if self._include_cluster_obs and self._n_clusters > 0:
+            extra_low = np.zeros(self._n_clusters, dtype=np.float32)
+            extra_high = np.ones(self._n_clusters, dtype=np.float32)
+            low = np.concatenate([base_low, extra_low])
+            high = np.concatenate([base_high, extra_high])
+        else:
+            low, high = base_low, base_high
+
+        self.observation_space = spaces.Box(low=low, high=high, dtype=np.float32)
         self.action_space = self._base.action_space
 
         # ── Estado auxiliar ───────────────────────────────────────────────────
@@ -300,6 +340,8 @@ class PAHMRLEnv(gym.Env):
         obs = self._build_obs(obs_base)
         info["theta_ref"] = self.theta_ref
         info["error_deg"] = float(np.rad2deg(error))
+        if self._wind_sampler is not None:
+            info["wind_cluster"] = self._cluster_label
 
         return obs, reward, terminated, truncated, info
 
@@ -321,7 +363,7 @@ class PAHMRLEnv(gym.Env):
         perturbación sea temporalmente coherente — igual que un patrón real
         de WindProcess es coherente dentro de un episodio.
         """
-        tau, _ = self._wind_sampler.sample(
+        tau, labels = self._wind_sampler.sample(
             n=1, length=self._max_episode_len, return_labels=True
         )
         mag = to_wind_magnitude(tau[0], self.max_wind_torque)
@@ -331,6 +373,10 @@ class PAHMRLEnv(gym.Env):
         # absorbido por to_wind_magnitude/abs()).
         self._wind_phi_episode = 0.0
         self._wind_step_idx = 0
+        # Cluster GMM del régimen muestreado para este episodio (base del
+        # one-hot expuesto al agente si include_cluster_obs=True). Con K
+        # fijo,labels[i] ∈ [0, K-1].
+        self._cluster_label = int(labels[0])
 
     def _next_gmm_wind_sample(self) -> tuple:
         """Devuelve (mag, phi) del siguiente paso de la secuencia GMM.
@@ -350,14 +396,25 @@ class PAHMRLEnv(gym.Env):
     # ─────────────────────────────────────────────────────────────────────────
 
     def _build_obs(self, base_obs) -> np.ndarray:
-        """Construye el vector de observación extendido."""
+        """Construye el vector de observación extendido.
+
+        Base 5-dim siempre. Si ``include_cluster_obs=True`` y hay sampler
+        GMM con K>0, se concatena el one-hot del cluster del episodio
+        actual — el agente entonces recibe el régimen de viento como
+        contexto observable (cierre completo de FR-11/L3.3).
+        """
         theta = float(base_obs[0])
         theta_dot = float(base_obs[1])
         error = theta - self.theta_ref
-        return np.array(
+        obs = np.array(
             [np.sin(theta), np.cos(theta), theta_dot, np.sin(error), np.cos(error)],
             dtype=np.float32,
         )
+        if self._include_cluster_obs and self._n_clusters > 0:
+            onehot = np.zeros(self._n_clusters, dtype=np.float32)
+            onehot[self._cluster_label] = 1.0
+            obs = np.concatenate([obs, onehot])
+        return obs
 
     def _compute_reward(self, error: float, theta_dot: float, u: float) -> float:
         """Recompensa orientada a seguimiento de setpoint.

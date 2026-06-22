@@ -1,0 +1,58 @@
+{
+    "_comment_seed": "Random seed for reproducibility (NFR-4)",
+    "seed": 425,
+
+    "_comment_paths": "Data, splits, checkpoints and results directories",
+    "data_dir": "data/data",
+    "splits_path": "results/stage1/splits.json",
+    "checkpoint_dir": "results/stage1/run_supervised",
+    "results_dir": "results/stage1",
+
+    "_comment_data": "Dataset parameters",
+    "train_ratio": 0.70,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "normalize_angles": true,
+    "min_angle": -120,
+    "max_angle": 120,
+    "prepadding": 1500,
+    "extension": null,
+    "batch_size": 4,
+
+    "_comment_model": "Model architecture",
+    "cell_type": "gru",
+    "hidden_size": 64,
+    "num_layers": 1,
+    "window_size": 100,
+    "use_residual": false,
+    "freeze_physics": true,
+    "device": "auto",
+
+    "_comment_physics": "Física calibrada congelada (ver stage1_calibrated.json)",
+    "physics_checkpoint": "pahm_model/pahm_fast_v2_best.pth",
+
+    "_comment_tbptt": "Truncated BPTT",
+    "tbptt_window": 200,
+
+    "_comment_training": "Training hyperparameters",
+    "learning_rate": 1e-3,
+    "weight_decay": 1e-5,
+    "num_epochs": 100,
+    "warmup_epochs": 3,
+    "patience": 15,
+    "grad_clip_max_norm": 10.0,
+
+    "_comment_loss": "Idea 1 — supervisión sintética de forma (NFR-6f). lambda_sup pesa\n    el término MSE(tau_hat, tau_true) sobre vientos sintéticos ALEATORIOS (los 7\n    patrones fijos de eval_synthetic quedan como test held-out). Entrada = 4 canales\n    (CON-2 ok); tau_true es el viento inyectado, no r(t).",
+    "lambda_1": 0.01,
+    "lambda_2": 0.01,
+    "lambda_sup": 0.1,
+    "n_synthetic": 120,
+    "synthetic_seq_lens": [600, 1500, 3000],
+    "synthetic_pretrain_steps": 1500,
+    "synthetic_pretrain_lr": 3e-3,
+
+    "_comment_ode": "ODE solver parameters",
+    "dt": 0.02,
+
+    "_grad_clip_max_norm": 1.0
+}

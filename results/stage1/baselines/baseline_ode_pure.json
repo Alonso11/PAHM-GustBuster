@@ -1,0 +1,197 @@
+{
+  "model": "PAHMFastModel (pure ODE, no residual)",
+  "dt": 0.02,
+  "results": [
+    {
+      "file": "Altos_1.csv",
+      "split": "train",
+      "mse": 1831.9109
+    },
+    {
+      "file": "Altos_2.csv",
+      "split": "train",
+      "mse": 1739.5868
+    },
+    {
+      "file": "Altos_4.csv",
+      "split": "train",
+      "mse": 1766.3993
+    },
+    {
+      "file": "BRandom1.csv",
+      "split": "train",
+      "mse": 346.4857
+    },
+    {
+      "file": "BRandom2.csv",
+      "split": "train",
+      "mse": 346.4888
+    },
+    {
+      "file": "BRandom_me2.csv",
+      "split": "train",
+      "mse": 325.9381
+    },
+    {
+      "file": "BRandom_me3.csv",
+      "split": "train",
+      "mse": 437.9185
+    },
+    {
+      "file": "BRandom_me4.csv",
+      "split": "train",
+      "mse": 415.1363
+    },
+    {
+      "file": "BRandom_me5.csv",
+      "split": "train",
+      "mse": 427.4688
+    },
+    {
+      "file": "Control_2.csv",
+      "split": "train",
+      "mse": 514.4302
+    },
+    {
+      "file": "Control_3.csv",
+      "split": "train",
+      "mse": 533.9807
+    },
+    {
+      "file": "Control_4.csv",
+      "split": "train",
+      "mse": 429.3715
+    },
+    {
+      "file": "Control_5.csv",
+      "split": "train",
+      "mse": 436.9442
+    },
+    {
+      "file": "Control_6.csv",
+      "split": "train",
+      "mse": 429.8038
+    },
+    {
+      "file": "Control_7.csv",
+      "split": "train",
+      "mse": 393.0916
+    },
+    {
+      "file": "Control_8.csv",
+      "split": "train",
+      "mse": 394.3461
+    },
+    {
+      "file": "Data_1.csv",
+      "split": "train",
+      "mse": 400.0117
+    },
+    {
+      "file": "Data_10.csv",
+      "split": "train",
+      "mse": 396.1217
+    },
+    {
+      "file": "Data_2.csv",
+      "split": "train",
+      "mse": 407.5319
+    },
+    {
+      "file": "Data_3.csv",
+      "split": "train",
+      "mse": 382.3441
+    },
+    {
+      "file": "Data_4.csv",
+      "split": "train",
+      "mse": 398.8901
+    },
+    {
+      "file": "Data_8.csv",
+      "split": "train",
+      "mse": 382.9521
+    },
+    {
+      "file": "Data_9.csv",
+      "split": "train",
+      "mse": 396.7473
+    },
+    {
+      "file": "Manual_1.csv",
+      "split": "train",
+      "mse": 406.4666
+    },
+    {
+      "file": "Manual_2.csv",
+      "split": "train",
+      "mse": 412.8529
+    },
+    {
+      "file": "Manual_3.csv",
+      "split": "train",
+      "mse": 409.0574
+    },
+    {
+      "file": "Altos_5.csv",
+      "split": "val",
+      "mse": 1731.8619
+    },
+    {
+      "file": "BRandom_me.csv",
+      "split": "val",
+      "mse": 314.4879
+    },
+    {
+      "file": "Control_1.csv",
+      "split": "val",
+      "mse": 525.2889
+    },
+    {
+      "file": "Data_5.csv",
+      "split": "val",
+      "mse": 440.6961
+    },
+    {
+      "file": "Rampa_1.csv",
+      "split": "val",
+      "mse": 349.0142
+    },
+    {
+      "file": "Altos_3.csv",
+      "split": "test",
+      "mse": 1791.1891
+    },
+    {
+      "file": "Altos_6.csv",
+      "split": "test",
+      "mse": 1743.9867
+    },
+    {
+      "file": "BRandom4.csv",
+      "split": "test",
+      "mse": 393.8549
+    },
+    {
+      "file": "Data_6.csv",
+      "split": "test",
+      "mse": 400.9036
+    },
+    {
+      "file": "Data_7.csv",
+      "split": "test",
+      "mse": 396.3553
+    },
+    {
+      "file": "Rampa_2.csv",
+      "split": "test",
+      "mse": 326.6881
+    },
+    {
+      "file": "Rampa_3.csv",
+      "split": "test",
+      "mse": 335.0033
+    }
+  ],
+  "total_mse": 618.7265
+}

@@ -1,0 +1,49 @@
+[project]
+name = "proyecto-2-py2-glmpv"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10.9",
+    "numpy>=2.4.6",
+    "pandas>=3.0.3",
+    "scikit-learn>=1.9.0",
+    "torch>=2.12.0",
+    "torchdiffeq>=0.2.5",
+    "wandb>=0.27.2",
+    # Etapa 3 — control robusto con RL (entorno Gymnasium + Stable-Baselines3).
+    # SB3 sin el extra "[extra]" a propósito: ese extra arrastra pygame-ce, que
+    # colisiona con pygame (mismo módulo). Se declaran a mano las piezas que usa
+    # train_rl.py: tensorboard (logging) y tqdm+rich (barra de progreso).
+    "stable-baselines3>=2.9.0",
+    "gymnasium>=1.3.0",
+    "tensorboard>=2.20.0",
+    "tqdm>=4.68.0",
+    "rich>=15.0.0",
+    "pygame>=2.6.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "ruff>=0.15.16",
+]
+
+[tool.pytest.ini_options]
+# Los tests viven en pahm_model/tests/; los scripts/ son CLIs y se validan
+# con smoke tests colocados también en pahm_model/tests/ cuando aplique.
+testpaths = ["pahm_model/tests"]
+# -ra resume al final qué tests pasaron/fallaron/skiperaron por sección.
+addopts = "-ra"
+# Marcadores personalizados: `integration` (tests que cargan checkpoints o
+#写了 archivos), `slow` (tests > 10 s aprox.).  Usar `-m "not slow"` para
+# correr solo los rápidos.
+markers = [
+    "integration: tests que cargan checkpoints reales o escriben archivos",
+    "slow: tests que tardan >10s aprox (p. ej. PPO en test_rl_env.py)",
+]
+# Filtrado de warnings de terceros que no aportan al diagnóstico.
+filterwarnings = [
+    "ignore::DeprecationWarning:torch.jit._script",
+    "ignore::UserWarning:pygame.pkgdata",
+]

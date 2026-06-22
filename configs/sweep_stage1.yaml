@@ -1,0 +1,56 @@
+# W&B sweep para Etapa 1 (issue #18 / E1-17) — estrategia ENFOCADA EN CAPACIDAD.
+#
+# Contexto: el run "solo viento" (use_residual=false) se estancó en val~0.037
+# (nivel de la ODE pura). Este sweep prueba si MÁS CAPACIDAD (hidden_size) o un
+# LR MÁS ALTO rescatan al estimador de viento, o si está limitado por estructura.
+# use_residual queda en false (viene de configs/stage1_config.json).
+#
+# Grid hidden_size × learning_rate = 9 corridas. Hyperband corta las que no
+# prometen (~8-12 épocas). El entrenamiento lee estos valores de wandb.config
+# gracias a --sweep (que además aísla los checkpoints por run y no reanuda).
+#
+# Uso:
+#   wandb sweep configs/sweep_stage1.yaml        # crea el sweep -> imprime SWEEP_ID
+#   wandb agent py2-glmpv/pahm-stage1/SWEEP_ID   # lanza un agente (1 GPU)
+
+entity: py2-glmpv
+project: pahm-stage1
+program: pahm_model/train_wind_estimator.py
+method: grid
+
+metric:
+  name: val/loss
+  goal: minimize
+
+# Corte temprano de runs que no prometen (ahorra GPU).
+early_terminate:
+  type: hyperband
+  min_iter: 8
+  eta: 3
+
+parameters:
+  # --- ejes del estudio: capacidad y LR ---
+  hidden_size:
+    values: [64, 128, 256]          # 64 = baseline; 128/256 = test de capacidad
+  learning_rate:
+    values: [0.001, 0.003, 0.005]   # 1e-3 baseline; sube para intentar escapar del plateau
+  # --- fijos ---
+  lambda_2:
+    value: 0.0                      # suavidad era despreciable; 0 = máxima libertad al viento
+  weight_decay:
+    value: 0.00001
+  num_epochs:
+    value: 35                       # runs cortos: el plateau (si lo hay) se ve a ~ep15
+  warmup_epochs:
+    value: 6
+
+# Comando: los hiperparámetros NO van como flags CLI; el script los toma de
+# wandb.config (--sweep). Por eso se omite ${args}.
+command:
+  - ${env}
+  - python
+  - -u
+  - ${program}
+  - --config
+  - configs/stage1_config.json
+  - --sweep

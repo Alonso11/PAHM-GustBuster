@@ -1,0 +1,387 @@
+{
+  "model": "PAHMFastModel (pure ODE, no residual)",
+  "note": "r(t) is for diagnostic purposes only. It must NOT be used as input to the wind estimator.",
+  "results": [
+    {
+      "file": "Altos_1.csv",
+      "split": "train",
+      "rmse": 25.5674,
+      "mse": 653.6943,
+      "residual_mean": 19.28,
+      "residual_std": 16.7922,
+      "residual_min": -14.5058,
+      "residual_max": 83.9235
+    },
+    {
+      "file": "Altos_2.csv",
+      "split": "train",
+      "rmse": 24.2385,
+      "mse": 587.5037,
+      "residual_mean": 18.6624,
+      "residual_std": 15.4667,
+      "residual_min": -15.7893,
+      "residual_max": 75.9913
+    },
+    {
+      "file": "Altos_4.csv",
+      "split": "train",
+      "rmse": 24.6004,
+      "mse": 605.1818,
+      "residual_mean": 18.9638,
+      "residual_std": 15.6703,
+      "residual_min": -13.3058,
+      "residual_max": 75.1913
+    },
+    {
+      "file": "BRandom1.csv",
+      "split": "train",
+      "rmse": 11.7053,
+      "mse": 137.0134,
+      "residual_mean": 8.2638,
+      "residual_std": 8.29,
+      "residual_min": -13.4519,
+      "residual_max": 42.2793
+    },
+    {
+      "file": "BRandom2.csv",
+      "split": "train",
+      "rmse": 11.7003,
+      "mse": 136.8963,
+      "residual_mean": 8.2992,
+      "residual_std": 8.2474,
+      "residual_min": -16.965,
+      "residual_max": 42.1598
+    },
+    {
+      "file": "BRandom_me2.csv",
+      "split": "train",
+      "rmse": 14.6279,
+      "mse": 213.9768,
+      "residual_mean": 4.1669,
+      "residual_std": 14.0219,
+      "residual_min": -44.6979,
+      "residual_max": 47.6017
+    },
+    {
+      "file": "BRandom_me3.csv",
+      "split": "train",
+      "rmse": 15.374,
+      "mse": 236.3597,
+      "residual_mean": 7.5597,
+      "residual_std": 13.387,
+      "residual_min": -43.2465,
+      "residual_max": 56.353
+    },
+    {
+      "file": "BRandom_me4.csv",
+      "split": "train",
+      "rmse": 14.1228,
+      "mse": 199.4536,
+      "residual_mean": 7.7704,
+      "residual_std": 11.793,
+      "residual_min": -24.7882,
+      "residual_max": 54.8445
+    },
+    {
+      "file": "BRandom_me5.csv",
+      "split": "train",
+      "rmse": 14.452,
+      "mse": 208.8608,
+      "residual_mean": 7.8179,
+      "residual_std": 12.1549,
+      "residual_min": -25.1882,
+      "residual_max": 55.82
+    },
+    {
+      "file": "Control_2.csv",
+      "split": "train",
+      "rmse": 16.617,
+      "mse": 276.1246,
+      "residual_mean": 8.063,
+      "residual_std": 14.5297,
+      "residual_min": -37.9337,
+      "residual_max": 58.6697
+    },
+    {
+      "file": "Control_3.csv",
+      "split": "train",
+      "rmse": 16.9147,
+      "mse": 286.1062,
+      "residual_mean": 8.3251,
+      "residual_std": 14.7241,
+      "residual_min": -41.765,
+      "residual_max": 60.5899
+    },
+    {
+      "file": "Control_4.csv",
+      "split": "train",
+      "rmse": 17.0873,
+      "mse": 291.9774,
+      "residual_mean": 6.1347,
+      "residual_std": 15.9481,
+      "residual_min": -53.7037,
+      "residual_max": 72.0695
+    },
+    {
+      "file": "Control_5.csv",
+      "split": "train",
+      "rmse": 17.4569,
+      "mse": 304.7426,
+      "residual_mean": 6.1603,
+      "residual_std": 16.3338,
+      "residual_min": -49.3037,
+      "residual_max": 81.6695
+    },
+    {
+      "file": "Control_6.csv",
+      "split": "train",
+      "rmse": 17.1247,
+      "mse": 293.2542,
+      "residual_mean": 6.171,
+      "residual_std": 15.9741,
+      "residual_min": -52.5037,
+      "residual_max": 74.8695
+    },
+    {
+      "file": "Control_7.csv",
+      "split": "train",
+      "rmse": 13.6072,
+      "mse": 185.1554,
+      "residual_mean": 6.8718,
+      "residual_std": 11.7445,
+      "residual_min": -26.6517,
+      "residual_max": 40.3956
+    },
+    {
+      "file": "Control_8.csv",
+      "split": "train",
+      "rmse": 13.5977,
+      "mse": 184.8987,
+      "residual_mean": 6.8555,
+      "residual_std": 11.7431,
+      "residual_min": -25.0517,
+      "residual_max": 40.4967
+    },
+    {
+      "file": "Data_1.csv",
+      "split": "train",
+      "rmse": 13.7548,
+      "mse": 189.1937,
+      "residual_mean": 7.3494,
+      "residual_std": 11.6267,
+      "residual_min": -20.7843,
+      "residual_max": 41.9649
+    },
+    {
+      "file": "Data_10.csv",
+      "split": "train",
+      "rmse": 13.5812,
+      "mse": 184.45,
+      "residual_mean": 7.4657,
+      "residual_std": 11.3452,
+      "residual_min": -20.14,
+      "residual_max": 45.0357
+    },
+    {
+      "file": "Data_2.csv",
+      "split": "train",
+      "rmse": 13.9442,
+      "mse": 194.4402,
+      "residual_mean": 7.4775,
+      "residual_std": 11.7697,
+      "residual_min": -21.0391,
+      "residual_max": 45.2937
+    },
+    {
+      "file": "Data_3.csv",
+      "split": "train",
+      "rmse": 13.0139,
+      "mse": 169.3619,
+      "residual_mean": 7.3608,
+      "residual_std": 10.7322,
+      "residual_min": -19.9843,
+      "residual_max": 41.5649
+    },
+    {
+      "file": "Data_4.csv",
+      "split": "train",
+      "rmse": 13.645,
+      "mse": 186.1867,
+      "residual_mean": 7.5253,
+      "residual_std": 11.3823,
+      "residual_min": -21.1843,
+      "residual_max": 45.2937
+    },
+    {
+      "file": "Data_8.csv",
+      "split": "train",
+      "rmse": 13.0543,
+      "mse": 170.415,
+      "residual_mean": 7.4725,
+      "residual_std": 10.7041,
+      "residual_min": -19.4391,
+      "residual_max": 40.9905
+    },
+    {
+      "file": "Data_9.csv",
+      "split": "train",
+      "rmse": 13.6606,
+      "mse": 186.6126,
+      "residual_mean": 7.449,
+      "residual_std": 11.451,
+      "residual_min": -20.94,
+      "residual_max": 44.7649
+    },
+    {
+      "file": "Manual_1.csv",
+      "split": "train",
+      "rmse": 13.9229,
+      "mse": 193.8465,
+      "residual_mean": 7.463,
+      "residual_std": 11.7537,
+      "residual_min": -20.3843,
+      "residual_max": 43.6937
+    },
+    {
+      "file": "Manual_2.csv",
+      "split": "train",
+      "rmse": 14.2819,
+      "mse": 203.974,
+      "residual_mean": 7.402,
+      "residual_std": 12.2141,
+      "residual_min": -23.8391,
+      "residual_max": 47.2937
+    },
+    {
+      "file": "Manual_3.csv",
+      "split": "train",
+      "rmse": 13.9905,
+      "mse": 195.7333,
+      "residual_mean": 7.4257,
+      "residual_std": 11.8572,
+      "residual_min": -19.9843,
+      "residual_max": 43.1649
+    },
+    {
+      "file": "Altos_5.csv",
+      "split": "val",
+      "rmse": 24.1729,
+      "mse": 584.3306,
+      "residual_mean": 18.6331,
+      "residual_std": 15.3993,
+      "residual_min": -12.295,
+      "residual_max": 72.2091
+    },
+    {
+      "file": "BRandom_me.csv",
+      "split": "val",
+      "rmse": 14.1279,
+      "mse": 199.5974,
+      "residual_mean": 4.2484,
+      "residual_std": 13.474,
+      "residual_min": -44.1215,
+      "residual_max": 44.7701
+    },
+    {
+      "file": "Control_1.csv",
+      "split": "val",
+      "rmse": 16.7797,
+      "mse": 281.5575,
+      "residual_mean": 8.1004,
+      "residual_std": 14.6949,
+      "residual_min": -33.3798,
+      "residual_max": 52.5149
+    },
+    {
+      "file": "Data_5.csv",
+      "split": "val",
+      "rmse": 14.9457,
+      "mse": 223.3732,
+      "residual_mean": 7.5646,
+      "residual_std": 12.8899,
+      "residual_min": -20.94,
+      "residual_max": 48.0937
+    },
+    {
+      "file": "Rampa_1.csv",
+      "split": "val",
+      "rmse": 11.7486,
+      "mse": 138.0301,
+      "residual_mean": 5.9513,
+      "residual_std": 10.1298,
+      "residual_min": -16.4143,
+      "residual_max": 39.0404
+    },
+    {
+      "file": "Altos_3.csv",
+      "split": "test",
+      "rmse": 24.7626,
+      "mse": 613.1853,
+      "residual_mean": 19.2824,
+      "residual_std": 15.5362,
+      "residual_min": -10.2507,
+      "residual_max": 70.7913
+    },
+    {
+      "file": "Altos_6.csv",
+      "split": "test",
+      "rmse": 24.3503,
+      "mse": 592.9378,
+      "residual_mean": 18.6976,
+      "residual_std": 15.5993,
+      "residual_min": -16.5893,
+      "residual_max": 69.5621
+    },
+    {
+      "file": "BRandom4.csv",
+      "split": "test",
+      "rmse": 12.7894,
+      "mse": 163.5685,
+      "residual_mean": 8.8431,
+      "residual_std": 9.2395,
+      "residual_min": -26.177,
+      "residual_max": 39.944
+    },
+    {
+      "file": "Data_6.csv",
+      "split": "test",
+      "rmse": 13.6998,
+      "mse": 187.6838,
+      "residual_mean": 7.4902,
+      "residual_std": 11.4709,
+      "residual_min": -20.94,
+      "residual_max": 44.2357
+    },
+    {
+      "file": "Data_7.csv",
+      "split": "test",
+      "rmse": 13.5671,
+      "mse": 184.0671,
+      "residual_mean": 7.4645,
+      "residual_std": 11.3291,
+      "residual_min": -20.94,
+      "residual_max": 44.7649
+    },
+    {
+      "file": "Rampa_2.csv",
+      "split": "test",
+      "rmse": 11.0494,
+      "mse": 122.0888,
+      "residual_mean": 6.1832,
+      "residual_std": 9.1573,
+      "residual_min": -11.8527,
+      "residual_max": 33.0782
+    },
+    {
+      "file": "Rampa_3.csv",
+      "split": "test",
+      "rmse": 11.3331,
+      "mse": 128.4403,
+      "residual_mean": 6.3189,
+      "residual_std": 9.4081,
+      "residual_min": -11.5972,
+      "residual_max": 37.4379
+    }
+  ],
+  "mean_rmse": 15.7624
+}

@@ -24,13 +24,13 @@ AutoROM --accept-license
 The selected model is stored as a W&B Artifact:
 
 ```bash
-wandb artifact get vasquezale0817-itcr/pahm-proyecto2-stage0/qbert_dqn_alejandro_400k:v0 --root stage0/alejandro_qbert/models
+wandb artifact get vasquezale0817-itcr/pahm-proyecto2-stage0/qbert_dqn_alejandro_400k:v0 --root Etapa0_Alejandro/alejandro_qbert/models
 ```
 
 ## Demo
 
 ```bash
-python stage0/alejandro_qbert/scripts/demo_qbert_dqn.py --model stage0/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
+python Etapa0_Alejandro/alejandro_qbert/scripts/demo_qbert_dqn.py --model Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
 ```
 
 Controls:
@@ -42,13 +42,13 @@ Controls:
 ## Evaluate
 
 ```bash
-python stage0/alejandro_qbert/scripts/evaluate_qbert.py --agent dqn --model stage0/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip --episodes 50 --max-steps 1000000 --episode-source monitor --run-label qbert_eval_dqn_400k_50ep
+python Etapa0_Alejandro/alejandro_qbert/scripts/evaluate_qbert.py --agent dqn --model Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip --episodes 50 --max-steps 1000000 --episode-source monitor --run-label qbert_eval_dqn_400k_50ep
 ```
 
 Random baseline:
 
 ```bash
-python stage0/alejandro_qbert/scripts/evaluate_qbert.py --agent random --episodes 10 --episode-source monitor --run-label qbert_eval_random_10ep
+python Etapa0_Alejandro/alejandro_qbert/scripts/evaluate_qbert.py --agent random --episodes 10 --episode-source monitor --run-label qbert_eval_random_10ep
 ```
 
 ## Train
@@ -56,7 +56,7 @@ python stage0/alejandro_qbert/scripts/evaluate_qbert.py --agent random --episode
 The original selected model came from a 500k-timestep run with checkpoints every 100k timesteps. To reproduce the same training setup:
 
 ```bash
-python stage0/alejandro_qbert/scripts/train_qbert_dqn.py --timesteps 500000 --checkpoint-freq 100000 --run-label qbert_dqn_500k --wandb online --device auto
+python Etapa0_Alejandro/alejandro_qbert/scripts/train_qbert_dqn.py --timesteps 500000 --checkpoint-freq 100000 --run-label qbert_dqn_500k --wandb online --device auto
 ```
 
 For W&B online mode, set `WANDB_ENTITY` or configure `wandb.entity` in `configs/qbert_dqn.json`.

@@ -2,8 +2,25 @@
 # EL5857 Aprendizaje Automático
 # Escuela de Ingeniería Electrónica
 # I Semestre 2026
-# Versión 0.1.1
+# Versión 0.2.0
 # Proyecto 2
+"""PAHMFastModel: modelo físico-híbrido del PAHM con célula RK4 vectorizada.
+
+El modelo expone dos clases:
+
+* ``PAHMPhysicsCell``: integra un paso de Runge-Kutta 4 sobre la ODE del
+  PAHM con tres parámetros físicos aprendibles (``α``, ``β``, ``γ``) en
+  espacio logarítmico y una ``residual_net`` opcional para corregir el
+  error de modelado.  Los parámetros físicos pueden congelarse vía
+  ``freeze_physics`` (CON-1).
+* ``PAHMFastModel``: desenrolla la célula RK4 a lo largo de la secuencia de
+  control ``u``; sirve para rollout en lazo abierto y como base del
+  estimador de viento (cuando el residual está apagado).
+
+El predictor predice ``[θ, θ̇]`` en **radianes**.  Los scripts que comparan
+contra ground-truth en grados aplican ``np.rad2deg`` en la capa de
+reporte (ver ``scripts/run_ode_baseline.py``).
+"""
 
 import torch
 import torch.nn as nn
@@ -54,6 +71,26 @@ class PAHMPhysicsCell(nn.Module):
             "gamma (gravity)": self.gamma.item()
         }
 
+    def freeze_physics(self):
+        """Freeze log_alpha, log_beta, log_gamma so they are not updated."""
+        self.log_alpha.requires_grad_(False)
+        self.log_beta.requires_grad_(False)
+        self.log_gamma.requires_grad_(False)
+
+    def unfreeze_physics(self):
+        """Unfreeze log_alpha, log_beta, log_gamma for training."""
+        self.log_alpha.requires_grad_(True)
+        self.log_beta.requires_grad_(True)
+        self.log_gamma.requires_grad_(True)
+
+    def physics_frozen(self):
+        """Return True if all physical parameters have requires_grad=False."""
+        return (
+            not self.log_alpha.requires_grad
+            and not self.log_beta.requires_grad
+            and not self.log_gamma.requires_grad
+        )
+
     def _dynamics(self, state, u, tau):
         """Calcula las derivadas [theta_dot, theta_ddot]"""
         theta = state[:, 0:1]
@@ -94,6 +131,7 @@ class PAHMFastModel(nn.Module):
         super().__init__()
         self.cell = PAHMPhysicsCell(dt=dt)
         self.device = device
+        self.to(device)  # move all parameters to the target device
         
     def forward(self, t, u_sequences, initial_state=None, tau_ext=None):
         """
@@ -134,6 +172,18 @@ class PAHMFastModel(nn.Module):
     def use_residual(self, val): self.cell.use_residual = val
     
     def get_physical_parameters(self): return self.cell.get_physical_parameters()
+    
+    def freeze_physics(self):
+        """Freeze physical parameters (log_alpha, log_beta, log_gamma)."""
+        self.cell.freeze_physics()
+
+    def unfreeze_physics(self):
+        """Unfreeze physical parameters for training."""
+        self.cell.unfreeze_physics()
+
+    def physics_frozen(self):
+        """Return True if all physical parameters are frozen."""
+        return self.cell.physics_frozen()
     
     def estimate_state_from_angles(self, times, angles):
         """

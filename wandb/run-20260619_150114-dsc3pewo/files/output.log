@@ -1,0 +1,15 @@
+📊  W&B inicializado: https://wandb.ai/mar05mora-tec-costa-rica/pahm-rl-stage3/runs/dsc3pewo
+Using cpu device
+🏋️  Iniciando entrenamiento...
+Logging to /home/mariano-m/Desktop/Proyecto02_AA/proyecto-2-py2-glmpv/gym_wrapper/../results/stage3/e3_robust_final/PPO_1
+[2K---------------------------------━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m8,032/1,000,000 [0m [ [33m0:00:03[0m < [36m0:07:02[0m , [31m2,356 it/s[0m ]
+| rollout/           |          |
+|    ep_len_mean     | 15.4     |
+|    ep_rew_mean     | 0.916    |
+| time/              |          |
+|    fps             | 2336     |
+|    iterations      | 1        |
+|    time_elapsed    | 3        |
+|    total_timesteps | 8192     |
+---------------------------------
+[2K[35m   1%[0m [38;2;249;38;114m━[0m[38;5;237m╺[0m[38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m9,996/1,000,000 [0m [ [33m0:05:57[0m < [36m0:33:28[0m , [31m493 it/s[0m ]

@@ -1,0 +1,19 @@
+{
+  "variant": "naive",
+  "algo": "ppo",
+  "total_timesteps": 500000,
+  "n_envs": 4,
+  "seed": 42,
+  "use_wind": false,
+  "wind_source": "process",
+  "elapsed_s": 2037.8116602897644,
+  "model_path": "/content/proyecto-2-py2-glmpv/pahm_model/pahm_fast_v2_best.pth",
+  "final_model": "/content/proyecto-2-py2-glmpv/gym_wrapper/../results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip",
+  "best_model": "/content/proyecto-2-py2-glmpv/gym_wrapper/../results/stage3/pahm_naive_ppo_1781912608/best_model/best_model.zip",
+  "hardware": {
+    "cpu": 2,
+    "torch_version": "2.11.0+cu128",
+    "cuda_available": true,
+    "gpu": "Tesla T4"
+  }
+}

@@ -50,16 +50,29 @@ uv run python Etapa0_Fabian/fabian_boxing/scripts/demo.py \
 
 ## Entrenar
 
-Valores por defecto en `scripts/train.py` (ver `configs/boxing_dqn.json`),
+Todos los hiperparámetros se leen desde `configs/boxing_dqn.json` (NFR-1: fuente única),
 sobreescribibles por CLI:
 
 ```bash
-uv run python Etapa0_Fabian/fabian_boxing/scripts/train.py --steps 1000000 --lr 1e-4 --gamma 0.99 --run-name boxing-dqn-1M
+uv run python Etapa0_Fabian/fabian_boxing/scripts/train.py --steps 1000000 --run-name boxing-dqn-1M
 ```
 
-La semilla se fija desde `configs/boxing_dqn.json` (`"seed": 42`, NFR-4) y se aplica a
-Python, NumPy, PyTorch, el entorno y el propio DQN. Es sobreescribible por CLI añadiendo
-`--seed <int>` cuando se implemente, o editando el config.
+Soporta `--config <path>` para usar un config distinto, `--seed <int>` (NFR-4),
+`--lr`, `--gamma`, `--buffer-size`, `--batch-size`, `--learning-starts`, `--resume`.
+
+## Barrido de hiperparámetros (sweep)
+
+El sweep empírico de 5 configuraciones está formalizado en `configs/sweep_configs.json`
+y se ejecuta con:
+
+```bash
+cd Etapa0_Fabian/fabian_boxing
+uv run python scripts/sweep.py
+uv run python scripts/sweep.py --timesteps 20000 --seed 42
+```
+
+Cada configuración varía un solo hiperparámetro con `configs/sweep_configs.json`, corre
+20 000 pasos, y se registra en W&B con `run_name` distintivo.
 
 ## Evaluación con telemetría (NFR-2)
 

@@ -8,7 +8,7 @@ Este archivo documenta la finalización de la **Etapa 0** del Proyecto 2 (*Induc
 
 Para reproducir los resultados o visualizar las diferentes políticas del agente en tiempo real, colócate en la carpeta del módulo:
 ```bash
-cd /home/alonso11/Documents/TEC2026/Aprendizaje_automatico/proyecto2/boxing-dqn
+cd Etapa0_Fabian/fabian_boxing
 ```
 
 ### 1. Sistema de Demostración (Análisis Cualitativo)
@@ -16,33 +16,33 @@ Ejecuta el agente en modo determinista (explotando al máximo la política apren
 
 * **Agente Óptimo Completamente Entrenado (1M pasos):**
   ```bash
-  uv run python demo.py --model boxing_dqn_final --slow
+  uv run python scripts/demo.py --model models/boxing_dqn_final --slow
   ```
 * **Línea Base del Sweep (Inicio de coordinación, 20k pasos):**
   ```bash
-  uv run python demo.py --model sweep-baseline_final --slow
+  uv run python scripts/demo.py --model models/sweep-baseline_final --slow
   ```
 * **Modelo Miope / Corto Plazo (Sin secuencias largas, $\gamma=0.70$):**
   ```bash
-  uv run python demo.py --model sweep-gamma-0.70_final --slow
+  uv run python scripts/demo.py --model models/sweep-gamma-0.70_final --slow
   ```
 * **Modelo con Tasa de Aprendizaje Alta (Movimientos inestables/erráticos, $\eta=10^{-3}$):**
   ```bash
-  uv run python demo.py --model sweep-lr-1e-3_final --slow
+  uv run python scripts/demo.py --model models/sweep-lr-1e-3_final --slow
   ```
 * **Modelo con Buffer Pequeño (Sesgo de correlación temporal, $|D|=1k$):**
   ```bash
-  uv run python demo.py --model sweep-tiny-buffer_final --slow
+  uv run python scripts/demo.py --model models/sweep-tiny-buffer_final --slow
   ```
 * **Modelo con Lote Pequeño (Actualizaciones con alto ruido en gradiente, $|B|=4$):**
   ```bash
-  uv run python demo.py --model sweep-tiny-batch_final --slow
+  uv run python scripts/demo.py --model models/sweep-tiny-batch_final --slow
   ```
 
 ### 2. Sistema de Entrenamiento
 Si deseas lanzar un nuevo entrenamiento, puedes usar los valores por defecto (establecidos en `train.py`) o configurar tus propios hiperparámetros desde la consola:
 ```bash
-uv run python train.py --steps 20000 --lr 1e-4 --gamma 0.99 --run-name mi-corrida-prueba
+uv run python scripts/train.py --steps 20000 --lr 1e-4 --gamma 0.99 --run-name mi-corrida-prueba
 ```
 
 ---

@@ -21,7 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from typing import Dict, Any
+from typing import Any
 
 import gymnasium as gym
 import ale_py
@@ -38,12 +38,12 @@ CONFIG_PATH = os.path.join(
 DEFAULT_MODEL = "models/boxing_dqn_final"
 
 
-def load_config() -> Dict[str, Any]:
+def load_config() -> dict[str, Any]:
     with open(CONFIG_PATH, encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def make_env(cfg: Dict[str, Any], seed: int) -> VecEnv:
+def make_env(cfg: dict[str, Any], seed: int) -> VecEnv:
     gym.register_envs(ale_py)
 
     def _init() -> gym.Env:
@@ -61,13 +61,12 @@ def make_env(cfg: Dict[str, Any], seed: int) -> VecEnv:
     return env
 
 
-def evaluate(model_path: str, n_episodes: int, cfg: Dict[str, Any], seed: int) -> list[float]:
+def evaluate(model_path: str, n_episodes: int, cfg: dict[str, Any], seed: int) -> list[float]:
     set_random_seed(seed)
     env = make_env(cfg, seed)
     model = DQN.load(model_path, env=env, device="cpu")
 
     rewards: list[float] = []
-    lengths: list[int] = []
     obs = env.reset()
     for ep in range(1, n_episodes + 1):
         done = False
@@ -79,7 +78,6 @@ def evaluate(model_path: str, n_episodes: int, cfg: Dict[str, Any], seed: int) -
             total_reward += float(reward[0])
             steps += 1
         rewards.append(total_reward)
-        lengths.append(steps)
         wandb.log(
             {
                 "eval/episode_reward": total_reward,
@@ -90,7 +88,6 @@ def evaluate(model_path: str, n_episodes: int, cfg: Dict[str, Any], seed: int) -
         obs = env.reset()
 
     env.close()
-    _ = rewards, lengths
     return rewards
 
 

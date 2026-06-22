@@ -1,0 +1,58 @@
+{
+  "_comment": "Configuraciones del barrido empirico de hiperparametros (Etapa 0). Cada entrada sobrescribe selectivamente el config base boxing_dqn.json. Todas corren 20 000 pasos para comparar el efecto de un solo hiperparametro a la vez.",
+  "base_config": "../boxing_dqn.json",
+  "sweep_timesteps": 20000,
+  "sweep_seed": 42,
+  "configs": [
+    {
+      "name": "sweep-baseline",
+      "overrides": {
+        "learning_rate": 1e-4,
+        "gamma": 0.99,
+        "buffer_size": 100000,
+        "batch_size": 32
+      },
+      "diagnostic": "Linea base estable. Perdida acotada, decaimiento regular de exploracion."
+    },
+    {
+      "name": "sweep-gamma-0.70",
+      "overrides": {
+        "learning_rate": 1e-4,
+        "gamma": 0.70,
+        "buffer_size": 100000,
+        "batch_size": 32
+      },
+      "diagnostic": "Miopia. El valor objetivo decae rapido, perdidas artificialmente bajas."
+    },
+    {
+      "name": "sweep-lr-1e-3",
+      "overrides": {
+        "learning_rate": 1e-3,
+        "gamma": 0.99,
+        "buffer_size": 100000,
+        "batch_size": 32
+      },
+      "diagnostic": "Actualizacion agresiva. Mayor ruido y picos de perdida. Riesgo de divergencia."
+    },
+    {
+      "name": "sweep-tiny-buffer",
+      "overrides": {
+        "learning_rate": 1e-4,
+        "gamma": 0.99,
+        "buffer_size": 1000,
+        "batch_size": 32
+      },
+      "diagnostic": "Correlacion temporal. Mini-batches con datos sucesivos muy parecidos. Perdida inestable."
+    },
+    {
+      "name": "sweep-tiny-batch",
+      "overrides": {
+        "learning_rate": 1e-4,
+        "gamma": 0.99,
+        "buffer_size": 100000,
+        "batch_size": 4
+      },
+      "diagnostic": "Gradientes ruidosos. Muestrear 4 transiciones genera varianza enorme."
+    }
+  ]
+}

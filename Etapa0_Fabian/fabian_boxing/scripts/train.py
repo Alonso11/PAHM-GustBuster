@@ -2,49 +2,54 @@
 
 Este script implementa el lazo principal de entrenamiento de un agente
 Deep Q-Network (DQN) en el entorno Atari de Gymnasium Boxing-v5.
-Sigue los principios SOLID de diseño de software y las directrices de estilo PEP 8.
+
+Todos los hiperparámetros se leen desde ``configs/boxing_dqn.json`` (fuente
+única de verdad, NFR-1) y pueden sobrescribirse por línea de comandos.
 
 Principios SOLID aplicados:
 - SRP (Single Responsibility Principle): Cada clase/función tiene una única
-  responsabilidad. `WandbCallback` registra telemetría, `make_env` instancia y
-  envuelve el entorno, y `train` gestiona el bucle de optimización del agente.
-- OCP (Open/Closed Principle): `WandbCallback` extiende la funcionalidad de
-  `BaseCallback` de Stable-Baselines3 sin modificar su código interno.
-- LSP (Liskov Substitution Principle): `WandbCallback` puede ser utilizado en cualquier
-  lugar donde se requiera un `BaseCallback`.
+  responsabilidad. ``WandbCallback`` registra telemetría, ``make_env``
+  instancia y envuelve el entorno, y ``train`` gestiona el bucle de
+  optimización del agente.
+- OCP (Open/Closed Principle): ``WandbCallback`` extiende la funcionalidad de
+  ``BaseCallback`` de Stable-Baselines3 sin modificar su código interno.
+- DIP (Dependency Inversion Principle): ``train`` depende de un diccionario
+  de configuración abstracto (``cfg``), no de constantes hardcodeadas.
 """
 
-import os
 import argparse
-from typing import Dict, Any, Optional
+import json
+import os
+from typing import Any
+
 import gymnasium as gym
 import ale_py
+import wandb
 from stable_baselines3 import DQN
 from stable_baselines3.common.atari_wrappers import AtariWrapper
-from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.vec_env import VecFrameStack, DummyVecEnv, VecEnv
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
+from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.utils import set_random_seed
-import wandb
+from stable_baselines3.common.vec_env import DummyVecEnv, VecEnv, VecFrameStack
 
-# ── Hiperparámetros de Referencia (Basados en Nature 2015) ──────────
-HYPERPARAMS: Dict[str, Any] = {
-    "env_id": "ALE/Boxing-v5",
-    "total_timesteps": 1_000_000,
-    "learning_rate": 1e-4,
-    "buffer_size": 100_000,
-    "learning_starts": 10_000,
-    "batch_size": 32,
-    "gamma": 0.99,
-    "target_update_interval": 1_000,
-    "exploration_fraction": 0.1,  # Fracción de pasos para decaer épsilon
-    "exploration_final_eps": 0.05,
-    "train_freq": 4,
-    "gradient_steps": 1,
-    "checkpoint_freq": 50_000,
-    "n_stack": 4,
-    "seed": 42,
-}
+DEFAULT_CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "configs", "boxing_dqn.json"
+)
+
+
+# ── Carga de configuración (NFR-1: fuente única) ────────────────────
+def load_config(config_path: str) -> dict[str, Any]:
+    """Carga y valida el JSON de hiperparámetros.
+
+    Args:
+        config_path: Ruta al archivo JSON de configuración.
+
+    Returns:
+        Diccionario con todos los hiperparámetros del agente DQN.
+    """
+    with open(config_path, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    return cfg
 
 
 # ── Callback W&B (SRP: Registro de Telemetría) ──────────────────────
@@ -57,30 +62,16 @@ class WandbCallback(BaseCallback):
     """
 
     def __init__(self, verbose: int = 0) -> None:
-        """Inicializa el callback de telemetría.
-
-        Args:
-            verbose: Nivel de detalle del registro del logger interno.
-        """
         super().__init__(verbose)
         self.episode_rewards: list[float] = []
 
     def _on_step(self) -> bool:
-        """Método invocado en cada paso del entorno.
-
-        Monitorea el diccionario 'info' para capturar el término de episodios
-        y registrar las métricas de recompensa y longitud promedio en W&B.
-
-        Returns:
-            bool: True para continuar con el entrenamiento del modelo.
-        """
         for info in self.locals.get("infos", []):
             if "episode" in info:
                 ep_reward: float = info["episode"]["r"]
                 ep_length: int = info["episode"]["l"]
                 self.episode_rewards.append(ep_reward)
 
-                # Calcular media móvil de los últimos 100 episodios
                 recent_rewards = self.episode_rewards[-100:]
                 mean_reward = sum(recent_rewards) / min(
                     len(self.episode_rewards), 100
@@ -95,11 +86,6 @@ class WandbCallback(BaseCallback):
         return True
 
     def _on_rollout_end(self) -> None:
-        """Método invocado al finalizar cada ciclo de recolección (rollout).
-
-        Extrae el último valor de pérdida de entrenamiento de la red Q y
-        lo envía a W&B.
-        """
         if "train/loss" in self.model.logger.name_to_value:
             loss_val = self.model.logger.name_to_value["train/loss"]
             wandb.log({
@@ -108,13 +94,14 @@ class WandbCallback(BaseCallback):
 
 
 # ── Construcción del entorno (SRP: Factoría de Entornos) ─────────────
-def make_env(render: bool = False) -> VecEnv:
+def make_env(cfg: dict[str, Any], render: bool = False) -> VecEnv:
     """Instancia y aplica los wrappers necesarios al entorno de Boxing.
 
-    Aplica escala de grises, redimensionamiento a 84x84 y frame skip mediante
-    AtariWrapper, y apila los fotogramas para capturar velocidad y dirección.
+    Lee ``cfg["game"]`` y ``cfg["n_stack"]`` desde la configuración.
 
     Args:
+        cfg: Diccionario de hiperparámetros (debe contener ``game`` y
+            ``n_stack``).
         render: Si es True, activa la renderización visual 'human'.
 
     Returns:
@@ -124,75 +111,76 @@ def make_env(render: bool = False) -> VecEnv:
     render_mode = "human" if render else None
 
     def _init() -> gym.Env:
-        env = gym.make(HYPERPARAMS["env_id"], render_mode=render_mode)
+        env = gym.make(cfg["game"], render_mode=render_mode)
         env = AtariWrapper(env)
-        # Monitor expone info["episode"] (recompensa/longitud por episodio),
-        # imprescindible para que WandbCallback registre ep_rew_mean.
         env = Monitor(env)
         return env
 
     env = DummyVecEnv([_init])
-    env = VecFrameStack(env, n_stack=HYPERPARAMS["n_stack"])
+    env = VecFrameStack(env, n_stack=cfg["n_stack"])
     return env
 
 
 # ── Entrenamiento principal (SRP: Gestión del Lazo de Control) ────────
 def train(
+    cfg: dict[str, Any],
     render: bool = False,
-    resume_path: Optional[str] = None,
-    lr: Optional[float] = None,
-    gamma: Optional[float] = None,
-    steps: Optional[int] = None,
-    run_name: str = "dqn-boxing-run",
-    buffer_size: Optional[int] = None,
-    batch_size: Optional[int] = None,
-    learning_starts: Optional[int] = None,
+    resume_path: str | None = None,
+    overrides: dict[str, Any] | None = None,
 ) -> None:
     """Ejecuta el ciclo de entrenamiento completo del agente DQN.
 
-    Inicializa la conexión con W&B, instancia el entorno de simulación,
-    configura la política convolucional profunda y ejecuta la optimización.
+    Todos los hiperparámetros provienen de ``cfg``; los ``overrides`` (CLI)
+    se aplican encima para permitir experimentación rápida sin editar el
+    JSON.
 
     Args:
+        cfg: Diccionario de configuración cargado desde JSON.
         render: Activa renderizado visual durante el entrenamiento.
         resume_path: Ruta a un checkpoint anterior para continuar entrenando.
-        lr: Tasa de aprendizaje de la red neuronal.
-        gamma: Factor de descuento temporal.
-        steps: Pasos de simulación totales a entrenar.
-        run_name: Nombre asignado a la corrida en Weights & Biases.
-        buffer_size: Tamaño máximo del buffer de experiencia.
-        batch_size: Tamaño del lote de entrenamiento.
-        learning_starts: Cantidad de pasos aleatorios previos al entrenamiento.
+        overrides: Diccionario con valores a sobrescribir (lr, gamma, steps,
+            buffer_size, batch_size, learning_starts, seed, run_name).
     """
-    # Sobrescribir hiperparámetros si se especifican vía argumentos
-    if lr is not None:
-        HYPERPARAMS["learning_rate"] = lr
-    if gamma is not None:
-        HYPERPARAMS["gamma"] = gamma
-    if steps is not None:
-        HYPERPARAMS["total_timesteps"] = steps
-    if buffer_size is not None:
-        HYPERPARAMS["buffer_size"] = buffer_size
-    if batch_size is not None:
-        HYPERPARAMS["batch_size"] = batch_size
-    if learning_starts is not None:
-        HYPERPARAMS["learning_starts"] = learning_starts
+    if overrides is None:
+        overrides = {}
 
-    # ── Reproducibilidad (NFR-4): fijar semillas de Python, NumPy y PyTorch,
-    #    además de la semilla del entorno vectorizado y del propio DQN.
-    seed: int = HYPERPARAMS["seed"]
+    run_name = overrides.pop("run_name", "dqn-boxing-run")
+
+    # Aplicar sobrescrituras del CLI sobre la configuración base
+    override_map = {
+        "lr": "learning_rate",
+        "gamma": "gamma",
+        "steps": "total_timesteps",
+        "buffer_size": "buffer_size",
+        "batch_size": "batch_size",
+        "learning_starts": "learning_starts",
+        "seed": "seed",
+    }
+    for cli_key, cfg_key in override_map.items():
+        val = overrides.pop(cli_key, None)
+        if val is not None:
+            cfg = {**cfg, cfg_key: val}
+
+    # ── Reproducibilidad (NFR-4)
+    seed: int = cfg["seed"]
     set_random_seed(seed, using_cuda=None)
     print(f"[INFO] Semilla fijada (NFR-4): {seed}")
+    print(f"[INFO] Config cargada desde JSON | game={cfg['game']} | "
+          f"lr={cfg['learning_rate']} | gamma={cfg['gamma']} | "
+          f"buffer={cfg['buffer_size']} | batch={cfg['batch_size']}")
 
     # Iniciar Weights & Biases
+    wandb_project = cfg.get("wandb_project", "boxing-dqn")
+    wandb_entity = cfg.get("wandb_entity")
     run = wandb.init(
-        project="boxing-dqn",
-        config=HYPERPARAMS,
+        project=wandb_project,
+        entity=wandb_entity,
+        config=cfg,
         name=run_name,
         save_code=True,
     )
 
-    env = make_env(render=render)
+    env = make_env(cfg, render=render)
     env.seed(seed)
     env.action_space.seed(seed)
 
@@ -201,18 +189,18 @@ def train(
         model = DQN.load(resume_path, env=env)
     else:
         model = DQN(
-            policy="CnnPolicy",
+            policy=cfg.get("policy", "CnnPolicy"),
             env=env,
-            learning_rate=HYPERPARAMS["learning_rate"],
-            buffer_size=HYPERPARAMS["buffer_size"],
-            learning_starts=HYPERPARAMS["learning_starts"],
-            batch_size=HYPERPARAMS["batch_size"],
-            gamma=HYPERPARAMS["gamma"],
-            target_update_interval=HYPERPARAMS["target_update_interval"],
-            exploration_fraction=HYPERPARAMS["exploration_fraction"],
-            exploration_final_eps=HYPERPARAMS["exploration_final_eps"],
-            train_freq=HYPERPARAMS["train_freq"],
-            gradient_steps=HYPERPARAMS["gradient_steps"],
+            learning_rate=cfg["learning_rate"],
+            buffer_size=cfg["buffer_size"],
+            learning_starts=cfg["learning_starts"],
+            batch_size=cfg["batch_size"],
+            gamma=cfg["gamma"],
+            target_update_interval=cfg["target_update_interval"],
+            exploration_fraction=cfg["exploration_fraction"],
+            exploration_final_eps=cfg["exploration_final_eps"],
+            train_freq=cfg["train_freq"],
+            gradient_steps=cfg["gradient_steps"],
             seed=seed,
             verbose=1,
             tensorboard_log=f"runs/{run.id}",
@@ -223,20 +211,20 @@ def train(
     callbacks = [
         WandbCallback(),
         CheckpointCallback(
-            save_freq=HYPERPARAMS["checkpoint_freq"],
+            save_freq=cfg.get("checkpoint_freq", 50_000),
             save_path="./checkpoints/",
             name_prefix="boxing_dqn",
         ),
     ]
 
-    print(f"[INFO] Entrenando por {HYPERPARAMS['total_timesteps']:,} pasos...")
+    total_steps = cfg["total_timesteps"]
+    print(f"[INFO] Entrenando por {total_steps:,} pasos...")
     model.learn(
-        total_timesteps=HYPERPARAMS["total_timesteps"],
+        total_timesteps=total_steps,
         callback=callbacks,
         progress_bar=True,
     )
 
-    # Evitamos sobrescribir el modelo base usando el nombre de la corrida
     model.save(f"{run_name}_final")
     print(f"[INFO] Modelo guardado como {run_name}_final.zip")
 
@@ -247,7 +235,13 @@ def train(
 # ── Entry point ────────────────────────────────────────────────────
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Entrenamiento Boxing DQN con overrides de hiperparámetros"
+        description="Entrenamiento Boxing DQN desde config JSON (NFR-1)"
+    )
+    parser.add_argument(
+        "--config",
+        type=str,
+        default=DEFAULT_CONFIG_PATH,
+        help="Ruta al archivo JSON de configuración (default: configs/boxing_dqn.json)",
     )
     parser.add_argument(
         "--render",
@@ -264,37 +258,43 @@ if __name__ == "__main__":
         "--lr",
         type=float,
         default=None,
-        help="Tasa de aprendizaje (learning rate) personalizada"
+        help="Tasa de aprendizaje (sobrescribe el config)"
     )
     parser.add_argument(
         "--gamma",
         type=float,
         default=None,
-        help="Factor de descuento (gamma) personalizado"
+        help="Factor de descuento (sobrescribe el config)"
     )
     parser.add_argument(
         "--steps",
         type=int,
         default=None,
-        help="Cantidad de pasos de simulación totales para entrenar"
+        help="Pasos totales a entrenar (sobrescribe el config)"
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Semilla de reproducibilidad (sobrescribe el config, NFR-4)"
     )
     parser.add_argument(
         "--run-name",
         type=str,
         default="dqn-boxing-run",
-        help="Nombre de la corrida para Weights & Biases"
+        help="Nombre de la corrida para W&B"
     )
     parser.add_argument(
         "--buffer-size",
         type=int,
         default=None,
-        help="Capacidad de almacenamiento del Replay Buffer"
+        help="Capacidad del Replay Buffer (sobrescribe el config)"
     )
     parser.add_argument(
         "--batch-size",
         type=int,
         default=None,
-        help="Tamaño de lote (batch size) para optimización"
+        help="Tamaño de lote para optimización (sobrescribe el config)"
     )
     parser.add_argument(
         "--learning-starts",
@@ -304,14 +304,18 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
+    cfg = load_config(args.config)
+
+    overrides: dict[str, Any] = {"run_name": args.run_name}
+    for key in ("lr", "gamma", "steps", "seed", "buffer_size",
+                "batch_size", "learning_starts"):
+        val = getattr(args, key, None)
+        if val is not None:
+            overrides[key] = val
+
     train(
+        cfg=cfg,
         render=args.render,
         resume_path=args.resume,
-        lr=args.lr,
-        gamma=args.gamma,
-        steps=args.steps,
-        run_name=args.run_name,
-        buffer_size=args.buffer_size,
-        batch_size=args.batch_size,
-        learning_starts=args.learning_starts,
+        overrides=overrides,
     )

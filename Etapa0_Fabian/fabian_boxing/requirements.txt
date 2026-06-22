@@ -1,0 +1,9 @@
+# Etapa 0 — Boxing DQN dependencies
+# Ejecutar: pip install -r requirements.txt
+stable-baselines3>=2.8.0
+ale-py>=0.12.0
+gymnasium[atari]>=1.2.3
+shimmy>=2.0.0
+autorom>=0.6.1
+wandb>=0.27.0
+pytest>=9.0.0

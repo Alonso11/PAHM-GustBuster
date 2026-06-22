@@ -172,11 +172,11 @@ def parse_args():
     p.add_argument("--eval_freq", type=int, default=10_000)
     p.add_argument("--no_wandb", action="store_true")
     p.add_argument(
-        "--wind_source", choices=["process", "gmm_sampler"], default="process",
+        "--wind_source", choices=["process", "gmm_sampler"], default="gmm_sampler",
         help=(
             "Fuente de la perturbación de viento para la variante robust "
-            "(FR-12). 'process'=patrones analíticos de WindProcess (default). "
-            "'gmm_sampler'=regímenes muestreados del GMM de la Etapa 2 "
+            "(FR-12). 'process'=patrones analíticos de WindProcess. "
+            "'gmm_sampler'=regímenes muestreados del GMM de la Etapa 2 (default para --variant robust) "
             "(FR-11, results/stage2/gmm/gmm_k4.pkl)."
         ),
     )

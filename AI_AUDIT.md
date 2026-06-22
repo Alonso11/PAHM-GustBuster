@@ -1,72 +1,98 @@
 # AI Audit — Proyecto 2
 
 Registro del uso de asistentes de IA en el proyecto, para trazabilidad de
-ingenieria y defensa academica.
+ingeniería y defensa académica. Requerido por CON-4 del enunciado.
 
-## Herramientas
+## Herramientas utilizadas
 
-Registro detallado del ecosistema completo en `READMEFINAL.md § AI AUDIT`.
-Resumen:
+| Herramienta | Rol principal |
+|---|---|
+| Claude (Anthropic) | Arquitectura, depuración, documentación, revisión de contratos |
+| ChatGPT (OpenAI) | Generación de código iterativo, consolidación de ramas, corrección de contratos |
+| Gemini / Gemini CLI | Consultas rápidas en terminal, diagnósticos en entorno local |
+| GitHub Copilot | Autocompletado en tiempo real, boilerplate |
 
-- **Claude / Claude Code** (Anthropic) — arquitectura, depuración, documentación.
-- **ChatGPT / Codex** (OpenAI) — generación de código iterativo, consolidación
-  de ramas Stage 1/2/3, revisión de evidencia, alineación de tests,
-  corrección de contratos y preparación de cierre de etapa.
-- **Gemini / Gemini CLI** (Google) — consultas rápidas en terminal, diagnósticos.
-- **GitHub Copilot** — autocompletado en tiempo real, boilerplate.
-- **W&B** para logging de experimentos (no generativo).
+W&B se utilizó para logging de experimentos (no es herramienta generativa).
 
-## Uso en la Etapa 1
+---
 
-- **Diagnóstico del estimador de viento:** análisis asistido por IA de por qué el
-  estimador rendía 1.3 % → identificación de las dos causas (residual encendido +
-  BPTT completo con gradiente desvanecido).
-- **Implementación de truncated BPTT** en `pahm_model/pahm_estimator.py`
-  (`tbptt_window`, detach de estado/hidden) — diseñado y revisado con IA.
-- **Evaluador** `evaluate_stage1.py`: lógica para omitir `residual_baseline` cuando el
-  residual no se entrenó (`_residual_is_trained`).
-- **Documentación:** actualización del `README.md` y este reporte de cierre.
-- **Consolidación final:** integración de la validación de recuperación de viento
-  (#21), generador sintético, tests asociados y corrección de evaluadores para
-  respetar `physics_checkpoint` al validar física calibrada.
+## Uso por etapa
 
-## Uso en la Etapa 2
-
-- **Revision de contratos publicos:** apoyo para verificar que las interfaces de
-  `pahm_model/stage2/` fueran testeables y reutilizables: features, GMM, VAE,
-  validacion ARI/NMI y muestreador de perturbaciones.
-- **Tests unitarios:** asistencia para agregar pruebas rapidas y reproducibles de
-  Etapa 2, sin reentrenar modelos ni depender de datasets grandes.
-- **Correccion puntual de reproducibilidad:** los tests detectaron que
-  `GMMWindModel.sample(random_state=...)` aplicaba el seed despues de muestrear.
-  Se corrigio aplicando temporalmente el `random_state` antes de `sample(...)` y
-  restaurandolo despues.
-- **Decision GMM/VAE:** la validacion sintetica reporta mejor ARI para VAE, pero
-  el consumidor de Etapa 2 usa GMM como baseline funcional porque ofrece sampling
-  directo y estable. Esta decision queda documentada como reemplazable por un
-  decodificador VAE si el equipo lo requiere.
-- **Validacion de gates:** se verifico `ruff` sobre `pahm_model` y la suite
-  `pytest` antes de integrar los cambios a la rama `etapa2`.
-
-## Supervisión humana
-
-Todo el código generado o sugerido por IA fue **revisado, ejecutado y validado** por
-el equipo antes de integrarse. Los resultados numericos provienen de ejecuciones
-reales reproducibles, no de texto generado.
-
-Para Etapa 1, el resultado honesto adoptado para reporte es la mejora de
-**55.9 %** del estimador de viento sobre la ODE pura con fisica calibrada
-congelada. La mejora anterior de 72.4 % se descarto para la narrativa final
-porque comparaba contra una ODE descalibrada e inflaba el efecto del estimador.
-La recuperacion sintetica se reporta en modo filtro, con **7/7 patrones**
-recuperados y correlaciones aproximadas de 0.92-0.98.
-
-Las decisiones de diseño (residual apagado en Etapa 1, ventana de TBPTT,
-uso de modo filtro para recuperar viento sintetico, y GMM como consumidor
-baseline en Etapa 2 aunque VAE gane en ARI) fueron tomadas y verificadas por el
-equipo.
-
-## Etapa 0
+### Etapa 0 — Inducción DQN (individual)
 
 Los agentes DQN de la Etapa 0 (entregables individuales en ramas `stage0/*`) usaron
-Stable-Baselines3; el uso de IA en esa etapa se documenta en cada entregable.
+Stable-Baselines3. El uso de IA en esa etapa se documenta en cada entregable
+(`Etapa0_*/README.md`).
+
+### Etapa 1 — Estimador de viento
+
+- **Diagnóstico del estimador:** análisis asistido por Claude de por qué el estimador
+  rendía 1.3% → identificación de las dos causas (residual encendido + BPTT completo
+  con gradiente desvanecido).
+- **Implementación de truncated BPTT** en `pahm_model/pahm_estimator.py`
+  (`tbptt_window`, detach de estado/hidden) — diseñado con asistencia de Claude y
+  revisado manualmente.
+- **Evaluador** `evaluate_stage1.py`: lógica para reportar las tres configuraciones
+  (ODE pura, ODE+residual, ODE+estimador) sobre el conjunto de prueba retenido.
+- **Documentación:** `results/stage1/stage1_closure_report.md` y `requirements_check.md`.
+- **Validación sintética:** `eval_synthetic_filter.py` para verificar recuperación de
+  τ_w conocido en modo filtro (7/7 patrones, correlación 0.92–0.98).
+
+### Etapa 2 — Representación no supervisada
+
+- **Revisión de contratos públicos:** apoyo para verificar que las interfaces de
+  `pahm_model/stage2/` fueran testeables y reutilizables: `features.py`, `gmm_model.py`,
+  `vae_model.py`, `validate_clustering.py`, `wind_sampler.py`.
+- **Tests unitarios:** asistencia para agregar pruebas rápidas y reproducibles de
+  Etapa 2 sin reentrenar modelos ni depender de datasets grandes.
+- **Corrección de reproducibilidad:** los tests detectaron que `GMMWindModel.sample(random_state=...)`
+  aplicaba el seed después de muestrear. Se corrigió aplicando temporalmente el
+  `random_state` antes de `sample(...)` y restaurándolo después.
+- **Consumidor FR-11:** diseño del `WindPerturbationSampler` (`pahm_model/stage2/wind_sampler.py`)
+  como consumidor explícito de la representación GMM, integrado en `PAHMRLEnv`
+  via `wind_source="gmm_sampler"`.
+
+### Etapa 3 — Control robusto con RL
+
+- **Integración GMM→RL:** asistencia para conectar `WindPerturbationSampler` con
+  `PAHMRLEnv` y `train_rl.py` mediante el parámetro `--wind_source gmm_sampler`,
+  de modo que el entrenamiento robusto pueda usar perturbaciones muestreadas del
+  GMM de la Etapa 2 (FR-11).
+- **Evaluador cuantitativo:** `gym_wrapper/evaluate_rl.py` para comparar controladores
+  naive vs robusto con métricas de seguimiento, tiempo de estabilización y sobreimpulso.
+- **Documentación de la demo:** `gym_wrapper/demo_rl.py` con acoplamiento de la
+  política en el modo RL de la interfaz gráfica.
+
+---
+
+## Estrategias de prompting
+
+Se empleó una estrategia de **"Prompting Estructural"** basada en tres pilares:
+
+1. **Contextualización total:** se alimentó a las IAs con contexto acumulativo
+   (scripts base, logs de terminal, capturas de requisitos) para evitar ambigüedad.
+2. **Criterios de aceptación objetivos:** restricciones explícitas como
+   *"respetar principios SOLID"*, *"ruff sin errores"*, *"integrar logs en W&B"*,
+   transformando la asistencia en validación técnica.
+3. **Separación de esferas:** distinción clara entre consultas conceptuales
+   (viabilidad algorítmica, estimación de tiempos) y tareas técnicas de implementación.
+
+---
+
+## Validación humana
+
+Todo el código generado o sugerido por IA fue **revisado, ejecutado y validado**
+por el equipo antes de integrarse al repositorio. Los resultados numéricos provienen
+de ejecuciones reales reproducibles, no de texto generado.
+
+Decisiones clave tomadas y verificadas por el equipo (no delegadas a IA):
+
+- Residual apagado en Etapa 1 (`use_residual=False`) para que τ̂_w sea la única corrección.
+- Ventana de TBPTT (`tbptt_window=200`) para resolver el gradiente desvanecido.
+- Modo filtro para verificar recuperación sintética de viento (vs lazo abierto).
+- GMM como consumidor baseline en Etapa 2 aunque VAE gane en ARI sintético,
+  porque GMM ofrece sampling directo y estable para Etapa 3.
+- Física calibrada (`pahm_fast_v2_best.pth`) como punto de partida para congelar
+  α, β, γ (CON-1 = congelar la *física conocida*, no el init por defecto).
+
+Cada integrante es responsable de comprender y defender el código de su área.

@@ -12,20 +12,20 @@ Repositorio para el proyecto sobre aprendizaje reforzado
 ## Preparación del entorno
 ```
 uv sync        # Instala todas las dependencias desde uv.lock
-
 ```
 
 ## Estructura del repositorio
 
-Se debe descargar la carpeta Datos.zip en la raiz del repositorio. Se puede hacer mediante el siguiente comando o de manera manual descargando el archivo zip desde el tec digital. EL repositorio ya incluye la carpeta Datos ubicada correctamente, este paso es solamente necesario si ese no fuera el caso.
+Se debe descargar la carpeta Datos.zip en la raiz del repositorio. Se puede hacer mediante el siguiente comando o de manera manual descargando el archivo zip desde el tec digital. El repositorio ya incluye la carpeta Datos ubicada correctamente; este paso es solamente necesario si ese no fuera el caso.
 
 ```
 bash scripts/setup_data.sh
 ```
 
-El directorio local despúes de clonar el repo debe tener la siguiente estructura:
+El directorio local después de clonar el repo debe tener la siguiente estructura:
 ```text
 .
+├── AI_AUDIT.md
 ├── Etapa0_Alejandro/
 │   └── alejandro_qbert/
 ├── Etapa0_David/
@@ -39,6 +39,7 @@ El directorio local despúes de clonar el repo debe tener la siguiente estructur
 │   └── data/
 ├── gym_wrapper/
 ├── pahm_model/
+│   └── stage2/          ← consumidor FR-11: wind_sampler.py, gmm_model.py, ...
 ├── results/
 ├── scripts/
 ├── wandb/
@@ -54,7 +55,7 @@ El directorio local despúes de clonar el repo debe tener la siguiente estructur
 ```
 
 ## Ejecución de la etapa 0
-Para la ejecución de los juegos desde la raiz del proyecto, se requieren los siguientes comandos:
+Para la ejecución de los juegos desde la raíz del proyecto, se requieren los siguientes comandos:
 ### Descargar la biblioteca para integrar SB3 con ale-py
 
 ```
@@ -133,7 +134,7 @@ uv run python pahm_model/train_wind_estimator.py \
   --checkpoint-dir results/stage1/run_tbptt \
   --run-name stage1-tbptt
 ```
-Evaluar el modelo
+Evaluar el modelo (comparación ODE pura / ODE+residual / ODE+estimador)
 ```
 uv run python pahm_model/evaluate_stage1.py \
   --config configs/stage1_tbptt.json \
@@ -143,28 +144,92 @@ uv run python pahm_model/evaluate_stage1.py \
 
 ## Ejecución de la etapa 2
 
-Extraer viento
+Extraer señales de viento estimadas τ̂_w(t) para todas las trayectorias
 ```
 uv run python pahm_model/extract_wind_signals.py --config configs/stage2_config.json -v
 ```
-Extraer features
+Extraer features (17 características estadísticas y espectrales por ventana)
 ```
 uv run python pahm_model/build_wind_features.py --config configs/stage2_config.json -v
 ```
-Entrenar GMM (incluyendo BIC sweep automático)
+Entrenar GMM con BIC sweep automático (produce `results/stage2/gmm/gmm_k4.pkl`)
 ```
 uv run python pahm_model/train_gmm.py --config configs/stage2_config.json -v
 ```
-Entrenar VAE (opcional)
-
+Entrenar VAE (opcional, produce `results/stage2/vae/vae_d8.pt`)
 ```
 uv run python pahm_model/train_vae.py \
   --config configs/stage2_config.json -v
 ```
+Construir dataset sintético etiquetado para validación ARI/NMI (FR-10)
+```
+uv run python pahm_model/build_synthetic_labeled.py --config configs/stage2_config.json -v
+```
 
 ## Ejecución de la etapa 3 / Demostración del sistema funcional
 
-Para ver el controlador ingenuo (Naive):
+### Conexión Etapa 2 → Etapa 3 (FR-11)
+
+El módulo `pahm_model/stage2/wind_sampler.py` implementa `WindPerturbationSampler`,
+el consumidor de la representación GMM de la Etapa 2. Este sampler carga el modelo
+`results/stage2/gmm/gmm_k4.pkl`, muestrea un régimen de viento de sus componentes,
+extrae targets interpretables (sesgo, amplitud, frecuencia dominante) y sintetiza
+series temporalmente suaves via proceso OU. La clase `PAHMRLEnv` en
+`gym_wrapper/pahm_rl_env.py` acepta `wind_source="gmm_sampler"` para inyectar estas
+perturbaciones durante el entrenamiento RL.
+
+### Entrenamiento del controlador ingenuo (sin viento)
+
+```
+cd gym_wrapper && python3 train_rl.py \
+    --model ../pahm_model/pahm_ode_v4_best.pth \
+    --variant naive \
+    --algo ppo \
+    --total_timesteps 500000
+```
+
+### Entrenamiento del controlador robusto con patrones analíticos (WindProcess)
+
+```
+cd gym_wrapper && python3 train_rl.py \
+    --model ../pahm_model/pahm_ode_v4_best.pth \
+    --variant robust \
+    --wind_source process \
+    --algo ppo \
+    --total_timesteps 500000
+```
+
+### Entrenamiento del controlador robusto con GMM de Etapa 2 (FR-11)
+
+El siguiente comando usa directamente el `WindPerturbationSampler` que consume
+el GMM entrenado en la Etapa 2. Las perturbaciones son muestreadas de los 4
+componentes aprendidos (calma, ráfaga, sostenido, turbulento) en lugar de los
+patrones analíticos fijos de `WindProcess`.
+
+```
+cd gym_wrapper && python3 train_rl.py \
+    --model ../pahm_model/pahm_ode_v4_best.pth \
+    --variant robust \
+    --wind_source gmm_sampler \
+    --gmm_path ../results/stage2/gmm/gmm_k4.pkl \
+    --scaler_path ../results/stage2/gmm/scaler.npz \
+    --algo ppo \
+    --total_timesteps 500000
+```
+
+### Evaluación cuantitativa naive vs robusto (FR-18)
+
+```
+cd gym_wrapper && SDL_VIDEODRIVER=dummy python3 evaluate_rl.py \
+    --ode-model ../pahm_model/pahm_ode_v4_best.pth \
+    --naive-model ../results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip \
+    --robust-model ../results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip \
+    --wind-source process \
+    --episodes-per-case 5 \
+    --out-dir ../results/stage3/evaluation
+```
+
+### Demo interactiva: controlador ingenuo
 
 ```
 cd gym_wrapper && python3 demo_rl.py \
@@ -172,35 +237,10 @@ cd gym_wrapper && python3 demo_rl.py \
     --rl_model ../results/stage3/pahm_naive_ppo_1781912608/final_model_naive.zip
 ```
 
-Para ver el controlador robusto:
+### Demo interactiva: controlador robusto
 
 ```
 cd gym_wrapper && python3 demo_rl.py \
     --ode_model ../pahm_model/pahm_ode_v4_best.pth \
     --rl_model ../results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip
 ```
-
-## AI AUDIT
-
-Esta sección documenta la metodología de trabajo asistido por Inteligencia Artificial empleada durante el desarrollo del Proyecto 2. El proceso no se limitó a una herramienta única, sino a un ecosistema sinérgico de asistentes especializados, cada uno cumpliendo una función crítica en el ciclo de vida del desarrollo.
-
-### Ecosistema de Herramientas IA
-Para optimizar el flujo de trabajo, se integraron las siguientes herramientas:
-* **Claude (Anthropic):** Utilizado como arquitecto principal y estratega de alto nivel. Su capacidad de razonamiento contextual fue fundamental para entender el código base y los requisitos académicos complejos a partir de capturas de pantalla y archivos de configuración.
-* **ChatGPT (OpenAI):** Empleado como copiloto para tareas de generación de código iterativo y resolución de errores sintácticos rápidos, permitiendo un desarrollo más ágil.
-* **Gemini (Google) & Gemini CLI:** Aprovechado para consultas rápidas integradas directamente en la terminal, lo que minimizó el cambio de contexto al realizar diagnósticos rápidos en el entorno local.
-* **GitHub Copilot:** Actuó como asistente de autocompletado en tiempo real, manteniendo la coherencia estilística del código y acelerando la implementación de patrones repetitivos (boilerplate).
-
-### Metodología de Interacción
-La eficacia de estas herramientas dependió de una estrategia de "Prompting Estructural", basada en tres pilares:
-
-1. **Contextualización Total:** En lugar de solicitar parches aislados, se alimentó a las IAs con un contexto acumulativo. Al subir scripts base, logs de terminal y capturas de pantalla de los requisitos, se evitó la ambigüedad, permitiendo que la IA propusiera soluciones alineadas con la arquitectura global del proyecto.
-2. **Criterios de Aceptación Objetivos:** Se aplicó una técnica de "solicitud basada en resultados". Se establecieron restricciones estrictas como *“que cumpla con pylint 10/10”*, *“que respete los principios SOLID”* o *“que integre logs en W&B”*. Esto transformó la asistencia en una validación técnica, forzando a la IA a priorizar la calidad sobre la inmediatez.
-3. **Separación de Esferas:** Se estableció una distinción clara entre consultas conceptuales (viabilidad algorítmica, estimación de tiempos de entrenamiento) y tareas técnicas (. Esta separación permitió obtener respuestas conceptuales más profundas y soluciones de código más directas.
-
-### Estrategias de Depuración y Mejora Continua
-La IA no solo sirvió para escribir código, sino como un auditor de calidad constante:
-
-* **Validación de Dashboards:** Mediante el análisis visual de las curvas de W&B enviadas al chat, se logró diagnosticar problemas de timing en el registro de métricas mucho antes de que se convirtieran en cuellos de botella del proyecto.
-* **Debugging de Terminal:** El uso de Gemini CLI para interpretar errores de red o excepciones de ejecución permitió resolver problemas en el contenedor sin necesidad de abandonar el flujo de trabajo.
-* **Cuestionamiento de la Causa Raíz:** En lugar de buscar soluciones paliativas, se instó a los modelos a explicar el "porqué" de cada error. Este enfoque transformó el debugging en una instancia de aprendizaje.

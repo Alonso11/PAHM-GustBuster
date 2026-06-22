@@ -9,6 +9,7 @@ between predicted theta and observed theta.  Results are saved to
 ``results/stage1/baselines/``.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -175,11 +176,26 @@ class BaselineReporter:
         return "\n".join(lines)
 
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Open-loop pure-ODE baseline runner (no residual, no wind).",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument("--data-dir", default=DATA_DIR,
+                        help="Dataset directory containing the CSV files.")
+    parser.add_argument("--splits", default=SPLITS_PATH,
+                        help="Path to the splits.json file.")
+    parser.add_argument("--output-dir", default=OUTPUT_DIR,
+                        help="Directory for baseline report, plots and JSON.")
+    return parser.parse_args()
+
+
 def main():
     """CLI entry point."""
-    data_dir = sys.argv[1] if len(sys.argv) > 1 else DATA_DIR
-    splits_path = sys.argv[2] if len(sys.argv) > 2 else SPLITS_PATH
-    output_dir = sys.argv[3] if len(sys.argv) > 3 else OUTPUT_DIR
+    args = _parse_args()
+    data_dir = args.data_dir
+    splits_path = args.splits
+    output_dir = args.output_dir
 
     dt = 0.02
 

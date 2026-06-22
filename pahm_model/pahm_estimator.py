@@ -17,11 +17,15 @@ Forward flow
 
 from __future__ import annotations
 
+import logging
+
 import torch
 import torch.nn as nn
 
 from wind_estimator import WindEstimator
 from pahm_fast import PAHMFastModel
+
+_logger = logging.getLogger(__name__)
 
 
 class PAHMEstimatorModel(nn.Module):
@@ -120,10 +124,9 @@ class PAHMEstimatorModel(nn.Module):
                     )
                 getattr(cell, name).copy_(state[key].to(device))
                 loaded[name] = float(torch.exp(state[key]).item())
-        print(
-            f"  Física calibrada cargada de {checkpoint_path}: "
-            f"α={loaded['log_alpha']:.2f} β={loaded['log_beta']:.3f} "
-            f"γ={loaded['log_gamma']:.2f}"
+        _logger.info(
+            "Física calibrada cargada de %s: α=%.2f β=%.3f γ=%.2f",
+            checkpoint_path, loaded['log_alpha'], loaded['log_beta'], loaded['log_gamma']
         )
 
     @staticmethod
@@ -234,6 +237,17 @@ class PAHMEstimatorModel(nn.Module):
     # ------------------------------------------------------------------
     # Convenience wrappers
     # ------------------------------------------------------------------
+
+    @property
+    def last_tau_w(self) -> torch.Tensor:
+        """Último τ̂_w producido por ``forward`` (shape ``(batch, seq-1, 1)``).
+
+        Acceso público al ``_last_tau_w`` privado, para que los evaluadores
+        (``evaluate_stage1``, ``evaluate_wind_recovery``, ``eval_synthetic``)
+        no alcancen atributo protegido.  Si ``forward`` aún no se ha
+        llamado, lanza ``AttributeError`` tal como el original.
+        """
+        return self._last_tau_w
 
     def freeze_physics(self) -> None:
         """Freeze physical parameters in the ODE cell."""

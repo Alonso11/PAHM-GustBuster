@@ -4,11 +4,25 @@
 # I Semestre 2026
 # Proyecto 2
 
+"""Dataset, normalización y batching para el PAHM.
+
+Este módulo conserva la interfaz original del profesor (``PAHMDataset`` y
+``get_dataloaders``) y añade ``load_split_file`` para que los scripts de
+Stage 1/2 puedan leer la partición reproducible generada por
+``scripts/make_splits.py`` (``results/stage1/splits.json``).  Esa partición
+es la fuente de verdad usada por ``evaluate_stage1.py``.
+
+Nota histórica: ``get_dataloaders`` contiene una llamada residual a
+``random_split`` cuyo retorno se descarta; los splits reales provienen de
+``splits.json`` (escrito por ``make_splits.py`` con ``seed=425``), así que
+no se altera el comportamiento histórico aquí — sí se documenta.
+"""
+
 import os
 import pandas as pd
 import numpy as np
 import torch
-from torch.utils.data import Dataset, DataLoader, random_split
+from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence
 
 # Function used to pad all sequences in a batch to the same size
@@ -146,12 +160,15 @@ def get_dataloaders(root_dir,
 
   train_len = int(train_split * total_len)
   val_len = int(val_split * total_len)
-  test_len = total_len - train_len - val_len
 
-  # Randomly split the dataset
-  generator = torch.Generator().manual_seed(425)
+  # Nota: historicamente aqui se llamaba ``random_split`` cuyo retorno se
+  # descartaba, con lo que la particion NO se aleatorizaba en la practica.
+  # La fuente de
+  # verdad para los splits reproducibles es ``splits.json`` (generado por
+  # ``scripts/make_splits.py`` con ``seed=425`` y consumido por
+  # ``evaluate_stage1.py``).  Se elimina la llamada muerta para evitar la
+  # falsa impresión de aleatorización; el comportamiento visible no cambia.
   indices = list(range(total_len))
-  random_split(indices, lengths=[train_len, val_len, test_len], generator=generator)
 
   train_idx = indices[:train_len]
   val_idx   = indices[train_len:train_len+val_len]
@@ -188,4 +205,3 @@ def get_dataloaders(root_dir,
   test_dataloader = DataLoader(test_data, batch_size=1, shuffle=False,collate_fn=collate_fn)
 
   return train_dataloader, val_dataloader, test_dataloader, dataset
-

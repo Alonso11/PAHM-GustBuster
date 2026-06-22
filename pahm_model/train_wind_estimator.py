@@ -462,7 +462,7 @@ def main():
             loss_total, components = loss_fn(
                 theta_obs=theta_true[:, 1:, :],
                 theta_hat=theta_pred[:, 1:, :1],
-                tau_w=model._last_tau_w,
+                tau_w=model.last_tau_w,
                 mask=mask,
             )
 
@@ -509,7 +509,7 @@ def main():
                 loss_total, components = loss_fn(
                     theta_obs=theta_true[:, 1:, :],
                     theta_hat=theta_pred[:, 1:, :1],
-                    tau_w=model._last_tau_w,
+                    tau_w=model.last_tau_w,
                     mask=mask,
                 )
 

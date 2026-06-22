@@ -249,7 +249,7 @@ def _evaluate_synthetic(
         with torch.no_grad():
             theta_synth = model.ode_model(time, control, tau_ext=tau_true)[:, :, :1]
             theta_pred = model(time, control)[:, :, :1]
-            tau_est = model._last_tau_w
+            tau_est = model.last_tau_w
 
         limit = tau_est.shape[1]
         tau_true_np = pattern.tau[:limit]
@@ -304,7 +304,7 @@ def _evaluate_real(
         time = torch.linspace(0, (seq_len - 1) * cfg.ode.dt, seq_len, device=device)
         with torch.no_grad():
             model(time, control)
-            tau = model._last_tau_w.flatten().cpu().numpy()
+            tau = model.last_tau_w.flatten().cpu().numpy()
 
         smoothness = float(np.mean(np.diff(tau) ** 2)) if len(tau) > 1 else 0.0
         plot_path = _plot_real_tau(file_name, tau, cfg.ode.dt, output_dir)

@@ -491,7 +491,7 @@ class EstimatorRunner:
             self._model(time_tensor, u_tensor, initial_state)
 
         tau_w_hat: np.ndarray = (
-            self._model._last_tau_w  # pylint: disable=protected-access
+            self._model.last_tau_w
             .squeeze()
             .cpu()
             .numpy()

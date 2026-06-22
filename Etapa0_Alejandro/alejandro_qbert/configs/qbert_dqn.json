@@ -14,9 +14,9 @@
   "checkpoint_freq": 100000,
   "device": "auto",
   "paths": {
-    "checkpoints": "stage0/alejandro_qbert/models/checkpoints",
-    "logs": "stage0/alejandro_qbert/logs",
-    "final_model": "stage0/alejandro_qbert/models/qbert_dqn_alejandro_final.zip"
+    "checkpoints": "Etapa0_Alejandro/alejandro_qbert/models/checkpoints",
+    "logs": "Etapa0_Alejandro/alejandro_qbert/logs",
+    "final_model": "Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_final.zip"
   },
   "dqn": {
     "policy": "CnnPolicy",

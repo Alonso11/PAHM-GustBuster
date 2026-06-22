@@ -24,13 +24,13 @@ selected-stage0
 From the repository root:
 
 ```bash
-wandb artifact get vasquezale0817-itcr/pahm-proyecto2-stage0/qbert_dqn_alejandro_400k:v0 --root stage0/alejandro_qbert/models
+wandb artifact get vasquezale0817-itcr/pahm-proyecto2-stage0/qbert_dqn_alejandro_400k:v0 --root Etapa0_Alejandro/alejandro_qbert/models
 ```
 
 The expected local path after download is:
 
 ```text
-stage0/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
+Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
 ```
 
 Model `.zip` files are intentionally ignored by Git.

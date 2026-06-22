@@ -100,4 +100,6 @@ results/stage1/baselines/predictions/
 results/stage1/residuals/plots/
 results/stage1/residuals/arrays/
 results/stage1/synthetic/
-results/stage2/wind_signals/*.npz
+results/stage2/wind_signals/*.npz__pycache__/
+*.pyc
+wandb/

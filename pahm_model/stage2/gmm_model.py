@@ -159,10 +159,19 @@ class GMMWindModel:
         """
         self._require_fitted()
         rng = random_state if random_state is not None else self.random_state
-        samples, components = self._gmm.sample(n_samples)
-        # Re-seed if needed for reproducibility
-        if random_state is not None:
-            self._gmm.random_state = rng
+        # sklearn's GaussianMixture.sample() reads self._gmm.random_state
+        # fresh on every call (via check_random_state). The seed MUST be set
+        # before sampling, not after — otherwise this call uses whatever
+        # random_state was left over from fit() / a previous sample() call,
+        # and the override only takes effect starting from the *next* call.
+        # We also restore the original value afterwards so calling sample()
+        # never leaves a permanent side effect on the fitted model.
+        original_random_state = self._gmm.random_state
+        self._gmm.random_state = rng
+        try:
+            samples, components = self._gmm.sample(n_samples)
+        finally:
+            self._gmm.random_state = original_random_state
         return samples.astype(np.float32), components.astype(np.int32)
  
     # ── Model-selection criteria ──────────────────────────────────────────────

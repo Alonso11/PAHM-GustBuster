@@ -95,6 +95,7 @@ def make_env(
     gmm_path: str | None = None,
     scaler_path: str | None = None,
     max_episode_len: int = 4000,
+    include_cluster_obs: bool = False,
 ):
     """Crea una instancia del entorno envuelta en Monitor.
 
@@ -102,6 +103,10 @@ def make_env(
         "process"     -> WindProcess, patrones analíticos (default).
         "gmm_sampler" -> WindPerturbationSampler de la Etapa 2 (FR-11):
                          regímenes muestreados del GMM sobre τ̂_w.
+    include_cluster_obs:
+        Si True (y wind_source="gmm_sampler"), añade el one-hot del cluster
+        GMM a la observación del agente (5+K-dim). Default False para
+        preservar compatibilidad por defecto con checkpoints .zip 5-dim.
     """
 
     def _init():
@@ -115,6 +120,7 @@ def make_env(
             gmm_path=gmm_path,
             scaler_path=scaler_path,
             max_episode_len=max_episode_len,
+            include_cluster_obs=include_cluster_obs,
         )
         env = Monitor(env)
         return env
@@ -191,6 +197,19 @@ def parse_args():
              "Solo aplica con --wind_source gmm_sampler.",
     )
     p.add_argument(
+        "--no_cluster_obs", action="store_true",
+        help=(
+            "No añadir el one-hot del cluster GMM a la observación del "
+            "agente (deja la obs 5-dim; solo aplica con "
+            "--wind_source gmm_sampler). Por defecto, cuando "
+            "--wind_source=gmm_sampler, el cluster del régimen muestreado "
+            "se expone al agente (obs 5+K) para cerrar FR-11/L3.3: la "
+            "representación no supervisada de Etapa 2 es consumida tanto "
+            "por la dinámica como por la política. Use este flag sólo si "
+            "quiere reutilizar un checkpoint .zip 5-dim existente."
+        ),
+    )
+    p.add_argument(
         "--config",
         default=os.path.join(os.path.dirname(__file__), "config.json"),
         help="Ruta al config.json"
@@ -207,6 +226,11 @@ def main():
     # ── Configuración y rutas ─────────────────────────────────────────────────
     use_wind = args.variant == "robust"
     wind_source = args.wind_source if use_wind else "process"
+    # Por defecto el agente ve el cluster del régimen GMM (cierre FR-11/L3.3);
+    # --no_cluster_obs desactiva para reutilizar checkpoints 5-dim.
+    include_cluster_obs = (
+        use_wind and wind_source == "gmm_sampler" and not args.no_cluster_obs
+    )
     timestamp = int(time.time())
     src_tag = f"_{wind_source}" if use_wind else ""
     run_name = args.run_name or f"pahm_{args.variant}{src_tag}_{args.algo}_{timestamp}"
@@ -231,6 +255,11 @@ def main():
               + (" (Etapa 2 — FR-11)" if wind_source == "gmm_sampler" else ""))
     print(f"📁  Salida: {out_dir}")
     print(f"🔢  Pasos totales: {args.total_timesteps:,}  |  Entornos: {args.n_envs}")
+    if use_wind and wind_source == "gmm_sampler":
+        print(
+            f"🧭  cluster-obs: {include_cluster_obs} "
+            f"({'5+K' if include_cluster_obs else '5-dim retrocompat'})"
+        )
 
     # ── W&B ──────────────────────────────────────────────────────────────────
     wandb_run = None
@@ -248,6 +277,7 @@ def main():
                     "seed": args.seed,
                     "use_wind": use_wind,
                     "wind_source": wind_source,
+                    "include_cluster_obs": include_cluster_obs,
                 },
             )
             print("📊  W&B inicializado:", wandb_run.url)
@@ -262,7 +292,8 @@ def main():
     # Esto es lo que distingue al entrenamiento "robust" del "naive".
     base_env_fns = [
         make_env(model_path, config_path, use_wind, args.seed, i,
-                  wind_source=wind_source, gmm_path=gmm_path, scaler_path=scaler_path)
+                  wind_source=wind_source, gmm_path=gmm_path, scaler_path=scaler_path,
+                  include_cluster_obs=include_cluster_obs)
         for i in range(args.n_envs)
     ]
 
@@ -288,6 +319,7 @@ def main():
             wind_source=wind_source,
             gmm_path=gmm_path,
             scaler_path=scaler_path,
+            include_cluster_obs=include_cluster_obs,
         )
         return Monitor(env)
 
@@ -382,6 +414,7 @@ def main():
         "seed": args.seed,
         "use_wind": use_wind,
         "wind_source": wind_source,
+        "include_cluster_obs": include_cluster_obs,
         "elapsed_s": elapsed,
         "model_path": model_path,
         "final_model": final_path + ".zip",

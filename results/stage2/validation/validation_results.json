@@ -31,8 +31,8 @@
       ]
     },
     "VAE": {
-      "ari": 0.4959,
-      "nmi": 0.5611,
+      "ari": 0.4893,
+      "nmi": 0.5983,
       "confusion_matrix": [
         [
           65,
@@ -41,16 +41,16 @@
           0
         ],
         [
-          39,
+          36,
           0,
-          12,
-          14
+          1,
+          28
         ],
         [
-          1,
+          0,
           0,
           51,
-          13
+          14
         ],
         [
           0,
@@ -110,47 +110,47 @@
     },
     "VAE_real": {
       "0": {
-        "n_windows": 1507,
-        "dominant_traj": "Altos_3",
+        "n_windows": 3611,
+        "dominant_traj": "BRandom4",
         "traj_dist_top5": {
-          "Altos_3": 194,
-          "Altos_4": 193,
-          "Altos_5": 193,
-          "Altos_2": 192,
-          "Altos_1": 188
+          "BRandom4": 664,
+          "BRandom2": 357,
+          "BRandom1": 356,
+          "BRandom_me4": 137,
+          "BRandom_me5": 130
         }
       },
       "1": {
-        "n_windows": 3061,
+        "n_windows": 2112,
         "dominant_traj": "BRandom4",
         "traj_dist_top5": {
-          "BRandom4": 667,
-          "BRandom1": 357,
-          "BRandom2": 357,
-          "BRandom_me4": 137,
-          "BRandom_me5": 135
+          "BRandom4": 219,
+          "BRandom2": 154,
+          "BRandom1": 153,
+          "BRandom_me2": 112,
+          "BRandom_me": 108
         }
       },
       "2": {
-        "n_windows": 1703,
-        "dominant_traj": "Control_3",
+        "n_windows": 1193,
+        "dominant_traj": "Altos_2",
         "traj_dist_top5": {
-          "Control_3": 124,
-          "Control_2": 122,
-          "Control_1": 118,
-          "BRandom_me3": 96,
-          "Control_6": 87
+          "Altos_2": 184,
+          "Altos_3": 184,
+          "Altos_4": 182,
+          "Altos_5": 180,
+          "Altos_6": 175
         }
       },
       "3": {
-        "n_windows": 1931,
-        "dominant_traj": "BRandom4",
+        "n_windows": 1286,
+        "dominant_traj": "Control_3",
         "traj_dist_top5": {
-          "BRandom4": 217,
-          "BRandom2": 154,
-          "BRandom1": 148,
-          "BRandom_me": 107,
-          "BRandom_me2": 106
+          "Control_3": 88,
+          "Control_1": 85,
+          "Control_2": 82,
+          "Control_4": 80,
+          "Control_5": 76
         }
       }
     }

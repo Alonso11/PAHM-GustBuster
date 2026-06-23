@@ -1,13 +1,12 @@
 # ============================================================
-# .gitignore — RL Atari Assault / Proyecto 2
+# .gitignore — Proyecto 2
 # ============================================================
 # REGLA GENERAL:
 #   - Código fuente      → Sí se sube
-#   - Modelos entrenados → Sí se suben (flujo Colab → GitHub → PC)
-#                         (los .pth/.pt ya comprometidos se mantienen tracked)
+#   - Modelos entrenados → Sí se suben (.pth/.pt/.zip)
 #   - Dependencias       → No se suben (.venv, __pycache__)
 #   - Logs voluminosos   → No se suben (tensorboard, wandb)
-# Directorios de datos externos → No se suben
+#   - Datos externos     → No se suben
 # ============================================================
 
 # ------------------------------------------------------------
@@ -37,17 +36,16 @@ build/
 # Jupyter
 # ------------------------------------------------------------
 .ipynb_checkpoints/
-*.ipynb_checkpoints
 
 # ------------------------------------------------------------
-# Weights & Biases (logs locales, no subir)
+# Weights & Biases — en cualquier subdirectorio
 # ------------------------------------------------------------
-wandb/
+**/wandb/
 
 # ------------------------------------------------------------
-# TensorBoard (logs voluminosos, no subir)
+# TensorBoard — en cualquier subdirectorio
 # ------------------------------------------------------------
-logs/tensorboard/
+**/logs/
 *.tfevents.*
 
 # ------------------------------------------------------------
@@ -77,20 +75,15 @@ Desktop.ini
 *~
 
 # ------------------------------------------------------------
-# Videos generados (pueden ser muy pesados)
+# Videos generados
 # ------------------------------------------------------------
-videos/*.mp4
-videos/*.avi
-videos/*.gif
+**/videos/*.mp4
+**/videos/*.avi
+**/videos/*.gif
 
 # ------------------------------------------------------------
-# Datos externos y artefactos regenerables (Etapa 1/2)
+# Plots y arrays regenerables
 # ------------------------------------------------------------
-data/
-datos/
-Datos.zip
-
-# Plots y arrays regenerables por los scripts de evaluación
 results/**/*.png
 results/**/*.npz
 results/**/*.npy
@@ -100,8 +93,4 @@ results/stage1/baselines/predictions/
 results/stage1/residuals/plots/
 results/stage1/residuals/arrays/
 results/stage1/synthetic/
-results/stage2/wind_signals/*.npz__pycache__/
-*.pyc
-wandb/
-
-results/stage1/checkpoints/
+results/stage2/wind_signals/*.npz

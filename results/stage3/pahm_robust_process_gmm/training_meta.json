@@ -1,0 +1,34 @@
+{
+  "variant": "robust",
+  "algo": "ppo",
+  "total_timesteps": 500000,
+  "n_envs": 4,
+  "seed": 42,
+  "use_wind": true,
+  "wind_source": "gmm_sampler",
+  "include_cluster_obs": true,
+  "stage3_config": "/content/proyecto-2/configs/stage3_config.json",
+  "hparams": {
+    "policy": "MlpPolicy",
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.005,
+    "learning_rate": 0.0003,
+    "buffer_size": null,
+    "tau": null
+  },
+  "elapsed_s": 3807.7908129692078,
+  "model_path": "/content/proyecto-2/pahm_model/pahm_ode_v4_best.pth",
+  "final_model": "/content/proyecto-2/gym_wrapper/../results/stage3/pahm_robust_gmm_sampler_ppo_1782269041/final_model_robust.zip",
+  "best_model": "/content/proyecto-2/gym_wrapper/../results/stage3/pahm_robust_gmm_sampler_ppo_1782269041/best_model/best_model.zip",
+  "hardware": {
+    "cpu": 2,
+    "torch_version": "2.11.0+cu128",
+    "cuda_available": true,
+    "gpu": "Tesla T4"
+  }
+}

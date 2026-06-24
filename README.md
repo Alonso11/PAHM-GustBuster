@@ -92,7 +92,8 @@ python demo_dqn.py --checkpoint checkpoints/ckpt_02000000.pt --episodes 5
 ### Qbert
 
 ```
-python Etapa0_Alejandro/alejandro_qbert/scripts/demo_qbert_dqn.py --model Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k.zip
+python Etapa0_Alejandro/alejandro_qbert/scripts/demo_qbert_dqn.py \
+    --model Etapa0_Alejandro/alejandro_qbert/models/qbert_dqn_alejandro_400k_fixed.zip
 ```
 
 Modelo entrenado (W&B Artifact):
@@ -243,4 +244,12 @@ cd gym_wrapper && python3 demo_rl.py \
 cd gym_wrapper && python3 demo_rl.py \
     --ode_model ../pahm_model/pahm_ode_v4_best.pth \
     --rl_model ../results/stage3/pahm_robust_process_ppo_1781915165/final_model_robust.zip
+```
+
+### Demo interactiva: controlador robusto gmm
+
+```
+cd gym_wrapper && python3 demo_rl.py \
+    --ode_model ../pahm_model/pahm_ode_v4_best.pth \
+    --rl_model ../results/stage3/pahm_robust_process_gmm/final_model_robust.zip
 ```

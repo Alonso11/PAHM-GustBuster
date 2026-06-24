@@ -57,22 +57,47 @@ from wind_process import WindProcess
 # ── SB3 ──────────────────────────────────────────────────────────────────────
 from stable_baselines3 import PPO, SAC, A2C
 
+# ── Etapa 2: WindPerturbationSampler (FR-11, opcional) ───────────────────────
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, _REPO_ROOT)
+try:
+    from pahm_model.stage2.wind_sampler import WindPerturbationSampler, to_wind_magnitude
+    _STAGE2_AVAILABLE = True
+except ImportError:
+    _STAGE2_AVAILABLE = False
+
+_DEFAULT_GMM_PATH    = os.path.join(_REPO_ROOT, "results", "stage2", "gmm", "gmm_k4.pkl")
+_DEFAULT_SCALER_PATH = os.path.join(_REPO_ROOT, "results", "stage2", "gmm", "scaler.npz")
+
 ALGO_MAP = {"ppo": PPO, "sac": SAC, "a2c": A2C}
 PATTERN_MAP = {"Calm": "calm", "Gust": "gust", "Sust": "sustained", "Turb": "turbulent"}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 
-def build_rl_obs(theta: float, theta_dot: float, theta_ref: float) -> np.ndarray:
-    """Construye la observación extendida (5-dim) que espera el agente RL.
+def build_rl_obs(
+    theta: float,
+    theta_dot: float,
+    theta_ref: float,
+    cluster_label: int = 0,
+    n_clusters: int = 0,
+) -> np.ndarray:
+    """Construye la observación que espera el agente RL.
 
-    Debe ser idéntica a PAHMRLEnv._build_obs() para que la política funcione.
+    Si n_clusters > 0, añade el one-hot del cluster GMM (5+K dims),
+    idéntico a PAHMRLEnv._build_obs() con include_cluster_obs=True.
+    Si n_clusters == 0, devuelve la observación estándar de 5 dims.
     """
     error = theta - theta_ref
-    return np.array(
+    base = np.array(
         [np.sin(theta), np.cos(theta), theta_dot, np.sin(error), np.cos(error)],
         dtype=np.float32,
     )
+    if n_clusters > 0:
+        onehot = np.zeros(n_clusters, dtype=np.float32)
+        onehot[int(cluster_label) % n_clusters] = 1.0
+        return np.concatenate([base, onehot])
+    return base
 
 
 def parse_args():
@@ -119,6 +144,40 @@ def main():
     except Exception as e:
         print(f"❌ Error cargando política RL: {e}")
         return
+
+    # Detectar automáticamente si el modelo usa cluster_obs (5+K dims).
+    _policy_obs_dim = rl_policy.observation_space.shape[0]
+    _n_clusters_demo = max(0, _policy_obs_dim - 5)
+    _cluster_label_demo = 0
+    _wind_sampler_demo = None
+    _wind_mag_seq_demo = None
+    _wind_step_idx_demo = 0
+
+    if _n_clusters_demo > 0:
+        print(f"🧭  Modelo con cluster-obs detectado: {_policy_obs_dim} dims (K={_n_clusters_demo})")
+        if _STAGE2_AVAILABLE and os.path.exists(_DEFAULT_GMM_PATH):
+            _wind_sampler_demo = WindPerturbationSampler.from_artifacts(
+                gmm_path=_DEFAULT_GMM_PATH,
+                scaler_path=_DEFAULT_SCALER_PATH,
+                fs=1.0 / base_env.dt,
+                seed=0,
+            )
+            print("✅ WindPerturbationSampler cargado para demo (régimen real por episodio)")
+        else:
+            print("⚠️  Stage2 no disponible — usando cluster 0 fijo")
+    else:
+        print(f"📐  Modelo estándar: {_policy_obs_dim} dims")
+
+    def _draw_gmm_episode_demo(max_steps):
+        """Muestrea un episodio del GMM y devuelve (mag_seq, cluster_label)."""
+        tau, labels = _wind_sampler_demo.sample(n=1, length=max_steps, return_labels=True)
+        mag = to_wind_magnitude(tau[0], CONFIG["wind_patterns"]["max_wind_torque"])
+        return mag.astype(np.float32), int(labels[0])
+
+    # Muestrear episodio inicial si hay sampler real
+    if _wind_sampler_demo is not None:
+        _wind_mag_seq_demo, _cluster_label_demo = _draw_gmm_episode_demo(args.max_steps)
+        _wind_step_idx_demo = 0
 
     # ── PID (opcional, como comparador) ──────────────────────────────────────
     pid_controller = None
@@ -178,6 +237,15 @@ def main():
                     wind_process.set_pattern(PATTERN_MAP[mode])
                     last_wind_pattern = mode
                 w_mag, w_angle = wind_process.step(base_env.dt)
+            elif _wind_sampler_demo is not None and _wind_mag_seq_demo is not None:
+                # Usar secuencia real del GMM como viento en la demo
+                if _wind_step_idx_demo >= len(_wind_mag_seq_demo):
+                    _wind_mag_seq_demo, _cluster_label_demo = _draw_gmm_episode_demo(args.max_steps)
+                    _wind_step_idx_demo = 0
+                w_mag = float(_wind_mag_seq_demo[_wind_step_idx_demo])
+                _wind_step_idx_demo += 1
+                w_angle = 0.0
+                last_wind_pattern = None
             else:
                 w_mag, w_angle = man_mag, man_angle
                 last_wind_pattern = None
@@ -197,8 +265,12 @@ def main():
 
             elif controller.current_mode == "RL":
                 # ── Acoplamiento de la política RL (FR-16) ────────────────────
-                # Construir observación extendida (5-dim) que espera el agente.
-                rl_obs = build_rl_obs(theta, theta_dot, setpoint)
+                # Construir observación (5-dim o 5+K-dim según el modelo).
+                rl_obs = build_rl_obs(
+                    theta, theta_dot, setpoint,
+                    cluster_label=_cluster_label_demo,
+                    n_clusters=_n_clusters_demo,
+                )
                 action_arr, _ = rl_policy.predict(rl_obs, deterministic=True)
                 rl_action = float(np.clip(action_arr[0], 0.0, 1.0))
 
@@ -233,6 +305,12 @@ def main():
                 obs, _ = env.reset()
                 if pid_controller:
                     pid_controller.reset()
+                # Muestrear nuevo régimen GMM para el siguiente episodio
+                if _wind_sampler_demo is not None:
+                    _wind_mag_seq_demo, _cluster_label_demo = _draw_gmm_episode_demo(args.max_steps)
+                    _wind_step_idx_demo = 0
+                elif _n_clusters_demo > 0:
+                    _cluster_label_demo = np.random.randint(0, _n_clusters_demo)
 
     except Exception as e:
         print(f"💥 Error en runtime: {e}")

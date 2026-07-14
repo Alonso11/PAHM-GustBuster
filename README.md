@@ -6,6 +6,7 @@
 ![Stage](https://img.shields.io/badge/stage-3-blue)
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![PyTorch](https://img.shields.io/badge/pytorch-2.12-ee4c2c)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Robust Reinforcement Learning control for a Damped Pendulum with Motorized Propeller (PAHM) under wind disturbances.**
 
@@ -394,4 +395,4 @@ This project documents all AI-assisted development in [`AI_AUDIT.md`](AI_AUDIT.m
 
 ## License
 
-This project does not currently specify a license. Contact the team for usage permissions.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
